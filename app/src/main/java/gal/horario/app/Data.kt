@@ -72,6 +72,10 @@ object Data {
         e.apply()
     }
 
+    /** 0 = Lucent (translúcido, estilo Nothing OS 5.0), 1 = sólido. */
+    fun style(c: Context): Int = P(c).getInt("style", 0)
+    fun setStyle(c: Context, s: Int) { P(c).edit().putInt("style", s).apply() }
+
     fun load(c: Context): String { ensure(c); return P(c).getString("t_${activeId(c)}", "") ?: "" }
     fun save(c: Context, t: String) { ensure(c); P(c).edit().putString("t_${activeId(c)}", t).apply() }
     fun items(c: Context): List<Item> { loadColors(c); val l = parse(load(c)); assign(c, l); return l }

@@ -12,14 +12,26 @@ import android.text.Editable
 import android.text.TextWatcher
 import android.view.Gravity
 import android.view.View
+import android.view.ViewGroup
 import android.widget.*
 import java.util.Calendar
 
 class MainActivity : Activity() {
-    private val INK = Color.parseColor("#F4F0EA")
-    private val MUT = Color.parseColor("#A4AAC8")
-    private val CARD = Color.parseColor("#394068")
-    private val DARK = Color.parseColor("#1D2137")
+    private var INK = 0
+    private var MUT = 0
+    private var CARD = 0
+    private var CARD2 = 0
+    private var DARK = 0
+    private var BG = 0
+    private var ACT = 0
+    private var night = true
+    private val RED = Color.parseColor("#D71921")
+    private val dlg: Int get() = if (night) AlertDialog.THEME_DEVICE_DEFAULT_DARK else AlertDialog.THEME_DEVICE_DEFAULT_LIGHT
+
+    private fun applyFont(v: View) {
+        if (v is TextView && v.typeface !== Fonts.bold) v.typeface = Fonts.regular
+        if (v is ViewGroup) for (i in 0 until v.childCount) applyFont(v.getChildAt(i))
+    }
     private val REQ_IMPORT = 1
     private val REQ_EXPORT = 2
     private var items: MutableList<Item> = mutableListOf()
@@ -36,8 +48,19 @@ class MainActivity : Activity() {
 
     override fun onCreate(s: Bundle?) {
         super.onCreate(s)
-        window.statusBarColor = Color.parseColor("#2B3050")
-        window.navigationBarColor = DARK
+        Fonts.init(this)
+        val nm = resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK
+        night = nm == android.content.res.Configuration.UI_MODE_NIGHT_YES
+        if (night) {
+            INK = Color.parseColor("#F5F5F3"); MUT = Color.parseColor("#9C9CA4"); CARD = Color.parseColor("#1E1E22")
+            CARD2 = Color.parseColor("#2B2B31"); DARK = Color.parseColor("#0F0F11"); BG = Color.parseColor("#141416"); ACT = Color.parseColor("#3A3A42")
+        } else {
+            INK = Color.parseColor("#131316"); MUT = Color.parseColor("#66666E"); CARD = Color.parseColor("#FFFFFF")
+            CARD2 = Color.parseColor("#E6E6E3"); DARK = Color.parseColor("#F5F5F3"); BG = Color.parseColor("#ECECEA"); ACT = Color.parseColor("#D3D3CF")
+            window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+        }
+        window.statusBarColor = BG
+        window.navigationBarColor = BG
         items = Data.items(this).toMutableList()
         val dow = (Calendar.getInstance().get(Calendar.DAY_OF_WEEK) + 5) % 7
         day = if (dow < 5) dow else 0
@@ -45,17 +68,18 @@ class MainActivity : Activity() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             fitsSystemWindows = true
-            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.parseColor("#2B3050"), DARK))
+            setBackgroundColor(BG)
             setPadding(dp(18), dp(14), dp(18), dp(10))
         }
         root.addView(TextView(this).apply {
-            text = "O meu horario"; textSize = 30f; setTextColor(INK); typeface = Typeface.DEFAULT_BOLD
+            text = android.text.SpannableString("O meu horario ●").apply { setSpan(android.text.style.ForegroundColorSpan(RED), length - 1, length, 0) }
+            textSize = 30f; setTextColor(INK); typeface = Fonts.bold
         })
         root.addView(TextView(this).apply {
             text = "Elixe un día e toca unha clase para editala."; textSize = 14f; setTextColor(MUT)
         }, lp(-1, -2, b = 14))
         profilePill = TextView(this).apply {
-            textSize = 14f; setTextColor(INK); typeface = Typeface.DEFAULT_BOLD; background = round(CARD, 14)
+            textSize = 14f; setTextColor(INK); typeface = Fonts.bold; background = round(CARD, 20)
             setPadding(dp(14), dp(9), dp(14), dp(9)); setOnClickListener { showProfiles() }
         }
         root.addView(profilePill, lp(-2, -2, b = 12))
@@ -64,8 +88,8 @@ class MainActivity : Activity() {
         list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         root.addView(ScrollView(this).apply { addView(list); isVerticalScrollBarEnabled = false }, lp(-1, 0, wt = 1f))
         root.addView(TextView(this).apply {
-            text = "+  Engadir clase"; textSize = 17f; setTextColor(DARK); typeface = Typeface.DEFAULT_BOLD
-            gravity = Gravity.CENTER; background = round(Color.parseColor("#FFCF5C"), 18)
+            text = "+  Engadir clase"; textSize = 17f; setTextColor(Color.WHITE); typeface = Fonts.bold
+            gravity = Gravity.CENTER; background = round(RED, 28)
             setPadding(0, dp(15), 0, dp(15)); setOnClickListener { edit(null) }
         }, lp(-1, -2, t = 10))
         root.addView(TextView(this).apply {
@@ -73,11 +97,12 @@ class MainActivity : Activity() {
             textSize = 12f; setTextColor(MUT); gravity = Gravity.CENTER
         }, lp(-1, -2, t = 8))
         setContentView(root)
+        applyFont(root)
         render()
     }
 
     private fun pill(t: String, fn: () -> Unit) = TextView(this).apply {
-        text = t; textSize = 13f; setTextColor(INK); background = round(CARD, 14)
+        text = t; textSize = 13f; setTextColor(INK); background = round(CARD, 20)
         setPadding(dp(14), dp(9), dp(14), dp(9)); setOnClickListener { fn() }
     }
 
@@ -87,9 +112,9 @@ class MainActivity : Activity() {
         Data.SHORT.forEachIndexed { i, n ->
             val on = i == day
             tabs.addView(TextView(this).apply {
-                text = n; gravity = Gravity.CENTER; textSize = 14f; typeface = Typeface.DEFAULT_BOLD
+                text = n; gravity = Gravity.CENTER; textSize = 14f; typeface = Fonts.bold
                 setTextColor(if (on) DARK else INK)
-                background = round(if (on) INK else CARD, 14)
+                background = round(if (on) INK else CARD, 20)
                 setPadding(0, dp(11), 0, dp(11))
                 setOnClickListener { day = i; render() }
             }, lp(0, -2, l = if (i == 0) 0 else 5, wt = 1f))
@@ -106,14 +131,14 @@ class MainActivity : Activity() {
         rows.forEach { (idx, row) ->
             val card = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-                background = if (row.other) StripeDrawable(Color.TRANSPARENT, CARD, dp(18).toFloat(), dp(14).toFloat(), dp(9).toFloat()) else round(CARD, 18)
+                background = if (row.other) StripeDrawable(Color.TRANSPARENT, CARD, dp(24).toFloat(), dp(14).toFloat(), dp(9).toFloat()) else round(CARD, 24)
                 setPadding(dp(12), dp(12), dp(16), dp(12))
                 setOnClickListener { edit(idx) }
             }
             card.addView(View(this).apply { background = round(Data.color(row.name), 4) },
                 LinearLayout.LayoutParams(dp(6), dp(46)).apply { rightMargin = dp(14) })
             val tx = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-            tx.addView(TextView(this).apply { text = row.name; textSize = 19f; setTextColor(INK); typeface = Typeface.DEFAULT_BOLD })
+            tx.addView(TextView(this).apply { text = row.name; textSize = 19f; setTextColor(INK); typeface = Fonts.bold })
             val sub = listOf(row.detail, Data.roomLabel(row.room)).filter { s -> s.isNotEmpty() }.joinToString(" · ")
             if (sub.isNotEmpty()) tx.addView(TextView(this).apply { text = sub; textSize = 13f; setTextColor(MUT) })
             card.addView(tx, lp(0, -2, wt = 1f))
@@ -127,12 +152,19 @@ class MainActivity : Activity() {
         util.addView(pill("Exportar txt") { startExport() }, lp(-2, -2, r = 6))
         util.addView(pill("Borrar todo") { confirmClear() })
         list.addView(util, lp(-1, -2, t = 10, b = 10))
+        val util2 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
+        util2.addView(pill("Aspecto do widget: ${if (Data.style(this) == 0) "Lucent (translúcido)" else "Sólido"}") {
+            Data.setStyle(this, if (Data.style(this) == 0) 1 else 0); Refresh.all(this); render()
+        })
+        list.addView(util2, lp(-1, -2, b = 10))
+        applyFont(tabs); applyFont(list)
     }
 
     private fun ask(title: String, initial: String, ok: (String) -> Unit) {
         val et = EditText(this).apply { setText(initial); setSingleLine(); setSelection(initial.length) }
         val box = FrameLayout(this).apply { setPadding(dp(20), dp(8), dp(20), 0); addView(et) }
-        AlertDialog.Builder(this, AlertDialog.THEME_DEVICE_DEFAULT_DARK).setTitle(title).setView(box)
+        applyFont(box)
+        AlertDialog.Builder(this, dlg).setTitle(title).setView(box)
             .setPositiveButton("Aceptar") { _, _ -> val t = et.text.toString().trim(); if (t.isNotEmpty()) ok(t) }
             .setNegativeButton("Cancelar", null).show()
     }
@@ -143,7 +175,7 @@ class MainActivity : Activity() {
         val ps = Data.profiles(this); val act = Data.activeId(this)
         val labels = ps.map { (id, n) -> if (id == act) "✓  $n" else "     $n" } +
             listOf("+  Novo horario", "Duplicar o activo", "Renomear o activo", "Eliminar o activo")
-        AlertDialog.Builder(this, AlertDialog.THEME_DEVICE_DEFAULT_DARK).setTitle("Os teus horarios")
+        AlertDialog.Builder(this, dlg).setTitle("Os teus horarios")
             .setItems(labels.toTypedArray()) { _, w ->
                 when {
                     w < ps.size -> { Data.setActive(this, ps[w].first); reload() }
@@ -152,7 +184,7 @@ class MainActivity : Activity() {
                     w == ps.size + 2 -> ask("Renomear horario", Data.activeName(this)) { n -> Data.renameProfile(this, act, n); render() }
                     else -> {
                         if (ps.size <= 1) toast("Non podes eliminar o único horario")
-                        else AlertDialog.Builder(this, AlertDialog.THEME_DEVICE_DEFAULT_DARK)
+                        else AlertDialog.Builder(this, dlg)
                             .setMessage("Eliminar «${Data.activeName(this)}» con todas as súas clases?")
                             .setPositiveButton("Eliminar") { _, _ -> Data.deleteProfile(this, act); reload() }
                             .setNegativeButton("Cancelar", null).show()
@@ -192,7 +224,7 @@ class MainActivity : Activity() {
     private fun askImport(n: List<Item>) {
         if (n.isEmpty()) { toast("Non atopei clases válidas no ficheiro"); return }
         if (items.isEmpty()) { items = n.toMutableList(); commit(); toast("Importadas ${n.size} clases"); return }
-        AlertDialog.Builder(this, AlertDialog.THEME_DEVICE_DEFAULT_DARK)
+        AlertDialog.Builder(this, dlg)
             .setTitle("Importar ${n.size} clases")
             .setMessage("Xa tes clases gardadas. Que queres facer?")
             .setPositiveButton("Substituír") { _, _ -> items = n.toMutableList(); commit() }
@@ -202,21 +234,21 @@ class MainActivity : Activity() {
 
     private fun confirmClear() {
         if (items.isEmpty()) return
-        AlertDialog.Builder(this, AlertDialog.THEME_DEVICE_DEFAULT_DARK)
+        AlertDialog.Builder(this, dlg)
             .setMessage("Queres borrar todas as clases deste horario? Podes exportalas antes.")
             .setPositiveButton("Borrar") { _, _ -> items.clear(); commit() }
             .setNegativeButton("Cancelar", null).show()
     }
 
     private fun chip(t: String, c: Int, fn: () -> Unit) = TextView(this).apply {
-        text = t; textSize = 13f; setTextColor(Data.textOn(c)); typeface = Typeface.DEFAULT_BOLD
+        text = t; textSize = 13f; setTextColor(Data.textOn(c)); typeface = Fonts.bold
         background = round(c, 12); setPadding(dp(12), dp(7), dp(12), dp(7)); setOnClickListener { fn() }
     }
 
     private class Sess(var day: Int, var st: Int, var en: Int, var room: String = "")
 
     private fun pickTime(cur: Int, fn: (Int) -> Unit) =
-        TimePickerDialog(this, AlertDialog.THEME_DEVICE_DEFAULT_DARK, { _, h, m -> fn(h * 60 + m) }, cur / 60, cur % 60, true).show()
+        TimePickerDialog(this, dlg, { _, h, m -> fn(h * 60 + m) }, cur / 60, cur % 60, true).show()
 
     private fun edit(idx: Int?) {
         val old = idx?.let { items[it] }
@@ -242,8 +274,8 @@ class MainActivity : Activity() {
             addView(LinearLayout(this@MainActivity).apply { v.forEach { addView(it, lp(-2, -2, r = 6)) } })
         }
         fun sp(t: String, fn: () -> Unit) = TextView(this).apply {
-            text = t; textSize = 15f; setTextColor(INK); gravity = Gravity.CENTER; typeface = Typeface.DEFAULT_BOLD
-            background = round(Color.parseColor("#2B3050"), 10); setPadding(0, dp(10), 0, dp(10)); setOnClickListener { fn() }
+            text = t; textSize = 15f; setTextColor(INK); gravity = Gravity.CENTER; typeface = Fonts.bold
+            background = round(CARD2, 10); setPadding(0, dp(10), 0, dp(10)); setOnClickListener { fn() }
         }
 
         val sessBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -252,12 +284,12 @@ class MainActivity : Activity() {
             sess.forEachIndexed { i, s ->
                 val wrap = LinearLayout(this).apply {
                     orientation = LinearLayout.VERTICAL
-                    background = round(if (i == active) Color.parseColor("#4F5890") else CARD, 12)
+                    background = round(if (i == active) ACT else CARD, 12)
                     setPadding(dp(6), dp(6), dp(6), dp(6))
                 }
                 val r = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
                 r.addView(sp(Data.SHORT[s.day]) {
-                    AlertDialog.Builder(this, AlertDialog.THEME_DEVICE_DEFAULT_DARK).setItems(Data.DAYS) { _, w -> s.day = w; active = i; renderS() }.show()
+                    AlertDialog.Builder(this, dlg).setItems(Data.DAYS) { _, w -> s.day = w; active = i; renderS() }.show()
                 }, lp(0, -2, wt = 1.1f))
                 r.addView(sp(Data.fmt(s.st)) { pickTime(s.st) { v -> s.st = v; active = i; renderS() } }, lp(0, -2, l = 6, wt = 1f))
                 r.addView(TextView(this).apply { text = "–"; setTextColor(MUT); gravity = Gravity.CENTER }, lp(dp(18), -2))
@@ -278,6 +310,7 @@ class MainActivity : Activity() {
                 })
                 sessBox.addView(wrap, lp(-1, -2, b = 8))
             }
+            applyFont(sessBox)
         }
 
         if (used.isNotEmpty()) {
@@ -294,11 +327,11 @@ class MainActivity : Activity() {
         fun paintT() {
             tClase.setTextColor(if (!other) DARK else INK); tClase.background = round(if (!other) INK else CARD, 12)
             tOutra.setTextColor(if (other) DARK else INK)
-            tOutra.background = if (other) StripeDrawable(INK, Color.argb(55, 29, 33, 55), dp(12).toFloat(), dp(10).toFloat(), dp(3).toFloat())
-                                else StripeDrawable(CARD, Color.argb(45, 255, 255, 255), dp(12).toFloat(), dp(10).toFloat(), dp(3).toFloat())
+            tOutra.background = if (other) StripeDrawable(INK, Color.argb(70, 128, 128, 128), dp(12).toFloat(), dp(10).toFloat(), dp(3).toFloat())
+                                else StripeDrawable(CARD, Color.argb(70, 128, 128, 128), dp(12).toFloat(), dp(10).toFloat(), dp(3).toFloat())
         }
         listOf(tClase to "Clase", tOutra to "Outra (raiada)").forEach { (t, s) ->
-            t.text = s; t.gravity = Gravity.CENTER; t.textSize = 14f; t.typeface = Typeface.DEFAULT_BOLD
+            t.text = s; t.gravity = Gravity.CENTER; t.textSize = 14f; t.typeface = Fonts.bold
             t.setPadding(0, dp(11), 0, dp(11))
         }
         tClase.setOnClickListener { other = false; paintT() }
@@ -311,7 +344,7 @@ class MainActivity : Activity() {
         fun paintSw() = swatches.forEachIndexed { i, t ->
             t.background = GradientDrawable().apply {
                 cornerRadius = dp(12).toFloat(); setColor(Data.paletteColor(i))
-                if (picked == i) setStroke(dp(3), INK) else setStroke(dp(1), Color.parseColor("#55FFFFFF"))
+                if (picked == i) setStroke(dp(3), INK) else setStroke(dp(1), Color.argb(90, 128, 128, 128))
             }
         }
         for (rowN in 0..1) {
@@ -330,7 +363,7 @@ class MainActivity : Activity() {
         label("Sesións: día, hora e aula (cada sesión pode ter a súa)")
         box.addView(sessBox)
         box.addView(TextView(this).apply {
-            text = "+  Outro día ou hora"; textSize = 14f; setTextColor(INK); gravity = Gravity.CENTER; typeface = Typeface.DEFAULT_BOLD
+            text = "+  Outro día ou hora"; textSize = 14f; setTextColor(INK); gravity = Gravity.CENTER; typeface = Fonts.bold
             background = round(CARD, 12); setPadding(0, dp(10), 0, dp(10))
             setOnClickListener {
                 val l = sess.last()
@@ -344,7 +377,8 @@ class MainActivity : Activity() {
         }
         renderS()
 
-        val b = AlertDialog.Builder(this, AlertDialog.THEME_DEVICE_DEFAULT_DARK)
+        applyFont(box)
+        val b = AlertDialog.Builder(this, dlg)
             .setTitle(if (old == null) "Nova materia" else "Editar materia")
             .setView(ScrollView(this).apply { addView(box) })
             .setPositiveButton("Gardar", null).setNegativeButton("Cancelar", null)

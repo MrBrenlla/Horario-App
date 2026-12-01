@@ -36,6 +36,7 @@ object Refresh {
         val dow = (cal.get(Calendar.DAY_OF_WEEK) + 5) % 7
         val now = cal.get(Calendar.HOUR_OF_DAY) * 60 + cal.get(Calendar.MINUTE)
         val items = Data.items(ctx)
+        Renderer.configure(ctx)
         val bmp = if (kind == 0) Renderer.clock(w, h, items, if (dow < 5) dow else 0, now, dow < 5, dow)
                   else Renderer.schedule(w, h, items, if (dow < 5) dow else -1, now)
         val rv = RemoteViews(ctx.packageName, R.layout.widget_image)
