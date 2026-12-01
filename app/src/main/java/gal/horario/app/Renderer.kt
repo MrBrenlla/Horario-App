@@ -19,7 +19,7 @@ object Renderer {
     fun configure(ctx: Context) {
         Fonts.init(ctx)
         lucent = Data.style(ctx) == 0
-        val night = (ctx.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+        val night = Data.isNight(ctx)
         dark = night || !lucent
         if (lucent) {
             INK = Color.parseColor(if (dark) "#F5F5F3" else "#131316")
@@ -32,6 +32,9 @@ object Renderer {
             HL = Color.argb(38, 255, 255, 255); SH = DARK
         }
     }
+
+    fun iconTint(): Int = INK
+    fun darkStyle(): Boolean = dark
 
     private fun paint(c: Int) = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = c }
     private fun nextItem(items: List<Item>, dow: Int, now: Int): Pair<Item, Int>? {

@@ -25,6 +25,54 @@ class MainActivity : Activity() {
     private var BG = 0
     private var ACT = 0
     private var night = true
+    private lateinit var frame: FrameLayout
+    private lateinit var settingsView: LinearLayout
+    companion object { private var reopenSettings = false }
+
+    private fun showSettings() { renderSettings(); settingsView.visibility = View.VISIBLE }
+    private fun hideSettings() { settingsView.visibility = View.GONE }
+    override fun onBackPressed() {
+        if (::settingsView.isInitialized && settingsView.visibility == View.VISIBLE) hideSettings() else super.onBackPressed()
+    }
+
+    private fun seg(opts: List<String>, sel: Int, pick: (Int) -> Unit): LinearLayout {
+        val r = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        opts.forEachIndexed { i, t ->
+            val on = i == sel
+            r.addView(TextView(this).apply {
+                text = t; gravity = Gravity.CENTER; textSize = 14f; typeface = Fonts.bold
+                setTextColor(if (on) DARK else INK); background = round(if (on) INK else CARD, 20)
+                setPadding(dp(6), dp(12), dp(6), dp(12)); setOnClickListener { pick(i) }
+            }, lp(0, -2, l = if (i == 0) 0 else 6, wt = 1f))
+        }
+        return r
+    }
+
+    private fun renderSettings() {
+        val v = settingsView
+        v.removeAllViews()
+        fun head(t: String) = TextView(this).apply { text = t; textSize = 16f; setTextColor(INK); typeface = Fonts.bold }
+        fun note(t: String) = TextView(this).apply { text = t; textSize = 12f; setTextColor(MUT) }
+        v.addView(TextView(this).apply {
+            text = "‹  Axustes"; textSize = 28f; setTextColor(INK); typeface = Fonts.bold; setOnClickListener { hideSettings() }
+        }, lp(-1, -2, b = 18))
+        v.addView(head("Tema da app e do widget"), lp(-1, -2, b = 8))
+        v.addView(seg(listOf("Sistema", "Claro", "Escuro"), Data.theme(this)) { i ->
+            Data.setTheme(this, i); reopenSettings = true; Refresh.all(this); recreate()
+        }, lp(-1, -2, b = 6))
+        v.addView(note("«Sistema» segue o modo claro ou escuro do teléfono."), lp(-1, -2, b = 24))
+        v.addView(head("Aspecto do widget"), lp(-1, -2, b = 8))
+        v.addView(seg(listOf("Lucent (translúcido)", "Sólido"), Data.style(this)) { i ->
+            Data.setStyle(this, i); Refresh.all(this); renderSettings()
+        }, lp(-1, -2, b = 6))
+        v.addView(note("Lucent deixa ver o fondo e segue o estilo de Nothing OS 5.0. Sólido usa cores opacas."), lp(-1, -2, b = 24))
+        v.addView(head("Icono da app"), lp(-1, -2, b = 8))
+        v.addView(seg(listOf("Fixo", "Segundo o tema"), if (Data.iconAuto(this)) 1 else 0) { i ->
+            Data.setIconAuto(this, i == 1); Icon.sync(this); renderSettings()
+        }, lp(-1, -2, b = 6))
+        v.addView(note("O icono pasa á versión clara ou escura segundo o tema. Nalgúns lanzadores, ao cambialo pode desaparecer o atallo da pantalla principal e hai que volver poñelo. Actualízase ao abrir a app ou cando se refresca un widget."))
+        applyFont(v)
+    }
     private val RED = Color.parseColor("#D71921")
     private val dlg: Int get() = if (night) AlertDialog.THEME_DEVICE_DEFAULT_DARK else AlertDialog.THEME_DEVICE_DEFAULT_LIGHT
 
@@ -47,10 +95,10 @@ class MainActivity : Activity() {
     private fun toast(t: String) = Toast.makeText(this, t, Toast.LENGTH_SHORT).show()
 
     override fun onCreate(s: Bundle?) {
+        night = Data.isNight(this)
+        setTheme(if (night) android.R.style.Theme_DeviceDefault_NoActionBar else android.R.style.Theme_DeviceDefault_Light_NoActionBar)
         super.onCreate(s)
         Fonts.init(this)
-        val nm = resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK
-        night = nm == android.content.res.Configuration.UI_MODE_NIGHT_YES
         if (night) {
             INK = Color.parseColor("#F5F5F3"); MUT = Color.parseColor("#9C9CA4"); CARD = Color.parseColor("#1E1E22")
             CARD2 = Color.parseColor("#2B2B31"); DARK = Color.parseColor("#0F0F11"); BG = Color.parseColor("#141416"); ACT = Color.parseColor("#3A3A42")
@@ -62,6 +110,7 @@ class MainActivity : Activity() {
         window.statusBarColor = BG
         window.navigationBarColor = BG
         items = Data.items(this).toMutableList()
+        Icon.sync(this)
         val dow = (Calendar.getInstance().get(Calendar.DAY_OF_WEEK) + 5) % 7
         day = if (dow < 5) dow else 0
 
@@ -71,10 +120,13 @@ class MainActivity : Activity() {
             setBackgroundColor(BG)
             setPadding(dp(18), dp(14), dp(18), dp(10))
         }
-        root.addView(TextView(this).apply {
+        val head = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        head.addView(TextView(this).apply {
             text = android.text.SpannableString("O meu horario ●").apply { setSpan(android.text.style.ForegroundColorSpan(RED), length - 1, length, 0) }
             textSize = 30f; setTextColor(INK); typeface = Fonts.bold
-        })
+        }, lp(0, -2, wt = 1f))
+        head.addView(pill("Axustes") { showSettings() })
+        root.addView(head)
         root.addView(TextView(this).apply {
             text = "Elixe un día e toca unha clase para editala."; textSize = 14f; setTextColor(MUT)
         }, lp(-1, -2, b = 14))
@@ -96,9 +148,17 @@ class MainActivity : Activity() {
             text = "Widgets: mantén premida a pantalla principal › Widgets › Horario"
             textSize = 12f; setTextColor(MUT); gravity = Gravity.CENTER
         }, lp(-1, -2, t = 8))
-        setContentView(root)
+        settingsView = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; fitsSystemWindows = true; setBackgroundColor(BG)
+            setPadding(dp(18), dp(14), dp(18), dp(10)); visibility = View.GONE
+        }
+        frame = FrameLayout(this)
+        frame.addView(root, FrameLayout.LayoutParams(-1, -1))
+        frame.addView(settingsView, FrameLayout.LayoutParams(-1, -1))
+        setContentView(frame)
         applyFont(root)
         render()
+        if (reopenSettings) { reopenSettings = false; showSettings() }
     }
 
     private fun pill(t: String, fn: () -> Unit) = TextView(this).apply {
@@ -131,7 +191,7 @@ class MainActivity : Activity() {
         rows.forEach { (idx, row) ->
             val card = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-                background = if (row.other) StripeDrawable(Color.TRANSPARENT, CARD, dp(24).toFloat(), dp(14).toFloat(), dp(9).toFloat()) else round(CARD, 24)
+                background = if (row.other) StripeDrawable(Color.TRANSPARENT, CARD2, dp(24).toFloat(), dp(14).toFloat(), dp(9).toFloat()) else round(CARD, 24)
                 setPadding(dp(12), dp(12), dp(16), dp(12))
                 setOnClickListener { edit(idx) }
             }
@@ -152,16 +212,11 @@ class MainActivity : Activity() {
         util.addView(pill("Exportar txt") { startExport() }, lp(-2, -2, r = 6))
         util.addView(pill("Borrar todo") { confirmClear() })
         list.addView(util, lp(-1, -2, t = 10, b = 10))
-        val util2 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
-        util2.addView(pill("Aspecto do widget: ${if (Data.style(this) == 0) "Lucent (translúcido)" else "Sólido"}") {
-            Data.setStyle(this, if (Data.style(this) == 0) 1 else 0); Refresh.all(this); render()
-        })
-        list.addView(util2, lp(-1, -2, b = 10))
         applyFont(tabs); applyFont(list)
     }
 
     private fun ask(title: String, initial: String, ok: (String) -> Unit) {
-        val et = EditText(this).apply { setText(initial); setSingleLine(); setSelection(initial.length) }
+        val et = EditText(this).apply { setTextColor(INK); setHintTextColor(MUT); setText(initial); setSingleLine(); setSelection(initial.length) }
         val box = FrameLayout(this).apply { setPadding(dp(20), dp(8), dp(20), 0); addView(et) }
         applyFont(box)
         AlertDialog.Builder(this, dlg).setTitle(title).setView(box)
@@ -266,8 +321,8 @@ class MainActivity : Activity() {
         var active = if (old == null) 0 else sess.indexOfFirst { it.day == old.day && it.st == old.start }.coerceAtLeast(0)
 
         val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(20), dp(6), dp(20), 0) }
-        val name = EditText(this).apply { hint = "Materia"; setSingleLine(); setText(old?.name ?: "") }
-        val det = EditText(this).apply { hint = "Grupos, aula... (opcional)"; setSingleLine(); setText(old?.detail ?: "") }
+        val name = EditText(this).apply { hint = "Materia"; setTextColor(INK); setHintTextColor(MUT); setSingleLine(); setText(old?.name ?: "") }
+        val det = EditText(this).apply { hint = "Grupos, aula... (opcional)"; setTextColor(INK); setHintTextColor(MUT); setSingleLine(); setText(old?.detail ?: "") }
         fun label(t: String, top: Int = 12) { box.addView(TextView(this).apply { text = t; textSize = 12f; setTextColor(MUT) }, lp(-1, -2, t = top, b = 4)) }
         fun hrow(v: List<View>) = HorizontalScrollView(this).apply {
             isHorizontalScrollBarEnabled = false
@@ -300,7 +355,7 @@ class MainActivity : Activity() {
                 }, lp(dp(40), -2, l = 6))
                 wrap.addView(r)
                 wrap.addView(EditText(this).apply {
-                    hint = "Aula desta sesión (opcional)"; setSingleLine(); textSize = 14f; setText(s.room)
+                    hint = "Aula desta sesión (opcional)"; setTextColor(INK); setHintTextColor(MUT); setSingleLine(); textSize = 14f; setText(s.room)
                     addTextChangedListener(object : TextWatcher {
                         override fun afterTextChanged(e: Editable?) { s.room = e?.toString() ?: "" }
                         override fun beforeTextChanged(a: CharSequence?, st: Int, cn: Int, af: Int) {}

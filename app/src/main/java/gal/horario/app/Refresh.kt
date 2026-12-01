@@ -12,6 +12,7 @@ import java.util.Calendar
 
 object Refresh {
     fun all(ctx: Context) {
+        Icon.sync(ctx)
         val m = AppWidgetManager.getInstance(ctx)
         var n = 0
         listOf(ClockWidget::class.java to 0, ScheduleWidget::class.java to 1).forEach { (cls, kind) ->
@@ -41,6 +42,8 @@ object Refresh {
                   else Renderer.schedule(w, h, items, if (dow < 5) dow else -1, now)
         val rv = RemoteViews(ctx.packageName, R.layout.widget_image)
         rv.setImageViewBitmap(R.id.img, bmp)
+        rv.setInt(R.id.refresh, "setColorFilter", Renderer.iconTint())
+        rv.setInt(R.id.refresh, "setBackgroundResource", if (Renderer.darkStyle()) R.drawable.bg_refresh else R.drawable.bg_refresh_light)
         val open = PendingIntent.getActivity(ctx, 0, Intent(ctx, MainActivity::class.java),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         rv.setOnClickPendingIntent(R.id.root, open)

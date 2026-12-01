@@ -1,6 +1,7 @@
 package gal.horario.app
 
 import android.content.Context
+import android.content.res.Configuration
 import android.graphics.Color
 
 data class Item(val day: Int, val start: Int, val end: Int, val name: String, val detail: String, val room: String = "", val other: Boolean = false)
@@ -75,6 +76,20 @@ object Data {
     /** 0 = Lucent (translúcido, estilo Nothing OS 5.0), 1 = sólido. */
     fun style(c: Context): Int = P(c).getInt("style", 0)
     fun setStyle(c: Context, s: Int) { P(c).edit().putInt("style", s).apply() }
+
+    /** Tema: 0 = sistema, 1 = claro, 2 = escuro. */
+    fun theme(c: Context): Int = P(c).getInt("theme", 0)
+    fun setTheme(c: Context, t: Int) { P(c).edit().putInt("theme", t).apply() }
+    fun isNight(c: Context): Boolean = when (theme(c)) {
+        1 -> false
+        2 -> true
+        else -> (c.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+    }
+
+    fun iconAuto(c: Context): Boolean = P(c).getBoolean("iconAuto", false)
+    fun setIconAuto(c: Context, v: Boolean) { P(c).edit().putBoolean("iconAuto", v).apply() }
+    fun iconState(c: Context): Int = P(c).getInt("iconState", 0)
+    fun setIconState(c: Context, v: Int) { P(c).edit().putInt("iconState", v).apply() }
 
     fun load(c: Context): String { ensure(c); return P(c).getString("t_${activeId(c)}", "") ?: "" }
     fun save(c: Context, t: String) { ensure(c); P(c).edit().putString("t_${activeId(c)}", t).apply() }

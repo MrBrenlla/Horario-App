@@ -9,8 +9,20 @@ android {
         applicationId = "gal.horario.app"
         minSdk = 29
         targetSdk = 34
-        versionCode = 1
+        versionCode = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
         versionName = "1.0"
+    }
+    signingConfigs {
+        create("horario") {
+            storeFile = file("horario.jks")
+            storeType = "pkcs12"
+            storePassword = "horario-app"
+            keyAlias = "horario"
+            keyPassword = "horario-app"
+        }
+    }
+    buildTypes {
+        getByName("debug") { signingConfig = signingConfigs.getByName("horario") }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
