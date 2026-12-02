@@ -17,10 +17,10 @@ object Renderer {
     private val RED = Color.parseColor("#D71921")
 
     /** Escolle estilo (Lucent translúcido ou sólido) e claro/escuro segundo o sistema. */
-    fun configure(ctx: Context) {
+    fun configure(ctx: Context, sid: String) {
         Fonts.init(ctx)
         lucent = Data.style(ctx) == 0
-        nd = Data.days(ctx)
+        nd = Data.days(ctx, sid)
         val night = Data.isNight(ctx)
         dark = night || !lucent
         if (lucent) {

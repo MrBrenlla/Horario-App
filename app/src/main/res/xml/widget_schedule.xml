@@ -2,4 +2,4 @@
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:minWidth="250dp" android:minHeight="180dp" android:updatePeriodMillis="1800000"
     android:initialLayout="@layout/widget_image" android:resizeMode="horizontal|vertical"
-    android:widgetCategory="home_screen" android:description="@string/d_sched"/>
+    android:widgetCategory="home_screen" android:configure="gal.horario.app.ConfigActivity" android:widgetFeatures="reconfigurable" android:description="@string/d_sched"/>

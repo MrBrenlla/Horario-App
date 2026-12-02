@@ -50,10 +50,23 @@ object Data {
             .putString("t_1", p.getString("t", "")).putString("c_1", p.getString("c", "")).apply()
     }
     private fun idList(c: Context): List<String> { ensure(c); return (P(c).getString("ids", "1") ?: "1").split(",").filter { it.isNotEmpty() } }
-    fun activeId(c: Context): String { val l = idList(c); val a = P(c).getString("active", "1") ?: "1"; return if (a in l) a else l.first() }
+    /** Horario que mostran os widgets que non teñen unha escolla propia (por exemplo, os colocados en versións antigas). */
+    fun defaultId(c: Context): String { val l = idList(c); val a = P(c).getString("active", "1") ?: "1"; return if (a in l) a else l.first() }
     fun profiles(c: Context): List<Pair<String, String>> = idList(c).map { it to (P(c).getString("n_$it", "Horario") ?: "Horario") }
-    fun activeName(c: Context): String = profiles(c).firstOrNull { it.first == activeId(c) }?.second ?: "Horario"
-    fun setActive(c: Context, id: String) { P(c).edit().putString("active", id).apply() }
+    fun name(c: Context, id: String): String = P(c).getString("n_$id", "Horario") ?: "Horario"
+
+    /** Cada widget lembra que horario mostra. Se non ten escolla ou o horario xa non existe, usa o predeterminado. */
+    fun widgetSchedule(c: Context, wid: Int): String {
+        val s = P(c).getString("w_$wid", null)
+        return if (s != null && s in idList(c)) s else defaultId(c)
+    }
+    fun setWidgetSchedule(c: Context, wid: Int, id: String) { P(c).edit().putString("w_$wid", id).apply() }
+    fun clearWidget(c: Context, wid: Int) { P(c).edit().remove("w_$wid").apply() }
+
+    fun summary(c: Context, id: String): String {
+        val l = parse(load(c, id)); val r = if (days(c, id) == 7) "L–D" else "L–V"
+        return if (l.isEmpty()) "Baleiro · $r" else "${l.size} sesións · ${l.map { it.name.lowercase() }.distinct().size} materias · $r"
+    }
     fun renameProfile(c: Context, id: String, name: String) { P(c).edit().putString("n_$id", name).apply() }
 
     fun addProfile(c: Context, name: String, copyFrom: String?): String {
@@ -70,7 +83,7 @@ object Data {
         val l = idList(c); if (l.size <= 1) return
         val rest = l - id
         val e = P(c).edit().putString("ids", rest.joinToString(",")).remove("n_$id").remove("t_$id").remove("c_$id").remove("d_$id")
-        if (activeId(c) == id) e.putString("active", rest.first())
+        if (defaultId(c) == id) e.putString("active", rest.first())
         e.apply()
     }
 
@@ -79,8 +92,8 @@ object Data {
     fun setStyle(c: Context, s: Int) { P(c).edit().putInt("style", s).apply() }
 
     /** Días do horario activo: 5 (luns a venres) ou 7 (luns a domingo). */
-    fun days(c: Context): Int = P(c).getInt("d_${activeId(c)}", 5)
-    fun setDays(c: Context, n: Int) { P(c).edit().putInt("d_${activeId(c)}", n).apply() }
+    fun days(c: Context, id: String): Int = P(c).getInt("d_$id", 5)
+    fun setDays(c: Context, id: String, n: Int) { P(c).edit().putInt("d_$id", n).apply() }
 
     /** Tema: 0 = sistema, 1 = claro, 2 = escuro. */
     fun theme(c: Context): Int = P(c).getInt("theme", 0)
@@ -96,19 +109,23 @@ object Data {
     fun iconState(c: Context): Int = P(c).getInt("iconState", 0)
     fun setIconState(c: Context, v: Int) { P(c).edit().putInt("iconState", v).apply() }
 
-    fun load(c: Context): String { ensure(c); return P(c).getString("t_${activeId(c)}", "") ?: "" }
-    fun save(c: Context, t: String) { ensure(c); P(c).edit().putString("t_${activeId(c)}", t).apply() }
-    fun items(c: Context): List<Item> { loadColors(c); val l = parse(load(c)); assign(c, l); return l }
-    fun saveItems(c: Context, l: List<Item>) { save(c, serialize(l)); loadColors(c); assign(c, l) }
+    private var colorsFor = ""
+    fun load(c: Context, id: String): String { ensure(c); return P(c).getString("t_$id", "") ?: "" }
+    fun save(c: Context, id: String, t: String) { ensure(c); P(c).edit().putString("t_$id", t).apply() }
+    fun items(c: Context, id: String): List<Item> { loadColors(c, id); val l = parse(load(c, id)); assign(c, id, l); return l }
+    fun saveItems(c: Context, id: String, l: List<Item>) { save(c, id, serialize(l)); loadColors(c, id); assign(c, id, l) }
+    /** Carga as cores do horario dado (cada horario ten as súas). */
+    fun useColors(c: Context, id: String) { if (colorsFor != id) loadColors(c, id) }
 
-    private fun loadColors(c: Context) {
-        cmap = (P(c).getString("c_${activeId(c)}", "") ?: "").lines().mapNotNull {
+    private fun loadColors(c: Context, id: String) {
+        colorsFor = id
+        cmap = (P(c).getString("c_$id", "") ?: "").lines().mapNotNull {
             val p = it.split("\t"); if (p.size == 2) p[0] to (p[1].toIntOrNull() ?: return@mapNotNull null) else null
         }.toMap()
     }
 
     /** Cada materia recibe unha cor distinta (e unha forma igual de distinta) e mantense estable. */
-    private fun assign(c: Context, l: List<Item>) {
+    private fun assign(c: Context, id: String, l: List<Item>) {
         val names = l.map { key(it.name) }.distinct()
         val out = mutableMapOf<String, Int>(); val used = mutableSetOf<Int>()
         names.forEach { n -> val e = cmap[n]; if (e != null && e in PALETTE.indices && e !in used) { out[n] = e; used.add(e) } }
@@ -120,21 +137,21 @@ object Data {
         }
         if (out != cmap) {
             cmap = out
-            persist(c, out)
+            persist(c, id, out)
         }
     }
 
-    private fun persist(c: Context, m: Map<String, Int>) {
-        P(c).edit().putString("c_${activeId(c)}", m.entries.joinToString("\n") { "${it.key}\t${it.value}" }).apply()
+    private fun persist(c: Context, id: String, m: Map<String, Int>) {
+        P(c).edit().putString("c_$id", m.entries.joinToString("\n") { "${it.key}\t${it.value}" }).apply()
     }
 
     /** Fixa a cor dunha materia. Se outra materia xa a tiña, troca a súa cor pola anterior desta. */
-    fun setColor(c: Context, name: String, idx: Int) {
-        loadColors(c)
+    fun setColor(c: Context, id: String, name: String, idx: Int) {
+        loadColors(c, id)
         val m = cmap.toMutableMap(); val k = key(name); val old = m[k]
         val other = m.entries.firstOrNull { it.value == idx && it.key != k }?.key
         if (other != null) { if (old != null) m[other] = old else m.remove(other) }
-        m[k] = idx; cmap = m; persist(c, m)
+        m[k] = idx; cmap = m; persist(c, id, m)
     }
 
     /** Agrupa os días que comparten hora, materia e detalle nunha soa liña. */

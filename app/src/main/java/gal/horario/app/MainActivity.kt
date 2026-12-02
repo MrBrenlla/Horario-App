@@ -9,6 +9,7 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.text.Editable
+import android.text.TextUtils
 import android.text.TextWatcher
 import android.view.Gravity
 import android.view.View
@@ -16,6 +17,9 @@ import android.view.ViewGroup
 import android.widget.*
 import java.util.Calendar
 
+/**
+ * Pantallas: 0 Inicio (lista de horarios) · 1 Editor dun horario · 2 Opcións do horario · 3 Axustes da app.
+ */
 class MainActivity : Activity() {
     private var INK = 0
     private var MUT = 0
@@ -25,15 +29,55 @@ class MainActivity : Activity() {
     private var BG = 0
     private var ACT = 0
     private var night = true
-    private val nd: Int get() = Data.days(this)
-    private lateinit var frame: FrameLayout
+    private val RED = Color.parseColor("#D71921")
+    private val dlg: Int get() = if (night) AlertDialog.THEME_DEVICE_DEFAULT_DARK else AlertDialog.THEME_DEVICE_DEFAULT_LIGHT
+
+    private var sid = ""                       // horario aberto no editor
+    private val nd: Int get() = Data.days(this, sid)
+    private var items: MutableList<Item> = mutableListOf()
+    private var day = 0
+    private var screen = 0
+    private val REQ_IMPORT = 1
+    private val REQ_EXPORT = 2
+
+    private lateinit var homeView: LinearLayout
+    private lateinit var editorView: LinearLayout
+    private lateinit var optionsView: LinearLayout
     private lateinit var settingsView: LinearLayout
+    private lateinit var tabs: LinearLayout
+    private lateinit var list: LinearLayout
+    private lateinit var edTitle: TextView
+
     companion object { private var reopenSettings = false }
 
-    private fun showSettings() { renderSettings(); settingsView.visibility = View.VISIBLE }
-    private fun hideSettings() { settingsView.visibility = View.GONE }
-    override fun onBackPressed() {
-        if (::settingsView.isInitialized && settingsView.visibility == View.VISIBLE) hideSettings() else super.onBackPressed()
+    // ---------- axudas de interface ----------
+    private fun applyFont(v: View) {
+        if (v is TextView && v.typeface !== Fonts.bold) v.typeface = Fonts.regular
+        if (v is ViewGroup) for (i in 0 until v.childCount) applyFont(v.getChildAt(i))
+    }
+    private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
+    private fun round(c: Int, r: Int) = GradientDrawable().apply { setColor(c); cornerRadius = dp(r).toFloat() }
+    private fun lp(w: Int, h: Int, l: Int = 0, t: Int = 0, r: Int = 0, b: Int = 0, wt: Float = 0f) =
+        LinearLayout.LayoutParams(w, h, wt).apply { setMargins(dp(l), dp(t), dp(r), dp(b)) }
+    private fun toast(t: String) = Toast.makeText(this, t, Toast.LENGTH_SHORT).show()
+
+    private fun pill(t: String, fn: () -> Unit) = TextView(this).apply {
+        text = t; textSize = 13f; setTextColor(INK); background = round(CARD, 20)
+        setPadding(dp(14), dp(9), dp(14), dp(9)); setOnClickListener { fn() }
+    }
+    private fun sectionHead(t: String) = TextView(this).apply { text = t; textSize = 16f; setTextColor(INK); typeface = Fonts.bold }
+    private fun note(t: String) = TextView(this).apply { text = t; textSize = 12f; setTextColor(MUT) }
+    private fun bigButton(t: String, fn: () -> Unit) = TextView(this).apply {
+        text = t; textSize = 17f; setTextColor(Color.WHITE); typeface = Fonts.bold
+        gravity = Gravity.CENTER; background = round(RED, 28)
+        setPadding(0, dp(15), 0, dp(15)); setOnClickListener { fn() }
+    }
+    private fun screenView() = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL; fitsSystemWindows = true; setBackgroundColor(BG)
+        setPadding(dp(18), dp(14), dp(18), dp(10)); visibility = View.GONE
+    }
+    private fun back(t: String, to: Int) = TextView(this).apply {
+        text = "‹  $t"; textSize = 26f; setTextColor(INK); typeface = Fonts.bold; setOnClickListener { go(to) }
     }
 
     private fun seg(opts: List<String>, sel: Int, pick: (Int) -> Unit): LinearLayout {
@@ -49,56 +93,28 @@ class MainActivity : Activity() {
         return r
     }
 
-    private fun renderSettings() {
-        val v = settingsView
-        v.removeAllViews()
-        fun head(t: String) = TextView(this).apply { text = t; textSize = 16f; setTextColor(INK); typeface = Fonts.bold }
-        fun note(t: String) = TextView(this).apply { text = t; textSize = 12f; setTextColor(MUT) }
-        v.addView(TextView(this).apply {
-            text = "‹  Axustes"; textSize = 28f; setTextColor(INK); typeface = Fonts.bold; setOnClickListener { hideSettings() }
-        }, lp(-1, -2, b = 18))
-        v.addView(head("Tema da app e do widget"), lp(-1, -2, b = 8))
-        v.addView(seg(listOf("Sistema", "Claro", "Escuro"), Data.theme(this)) { i ->
-            Data.setTheme(this, i); reopenSettings = true; Refresh.all(this); recreate()
-        }, lp(-1, -2, b = 6))
-        v.addView(note("«Sistema» segue o modo claro ou escuro do teléfono."), lp(-1, -2, b = 24))
-        v.addView(head("Días do horario «${Data.activeName(this)}»"), lp(-1, -2, b = 8))
-        v.addView(seg(listOf("5 días (L–V)", "7 días (L–D)"), if (nd == 7) 1 else 0) { i ->
-            Data.setDays(this, if (i == 1) 7 else 5); Refresh.all(this); renderSettings(); render()
-        }, lp(-1, -2, b = 6))
-        v.addView(note("Se pasas a 5 días, as clases de sábado e domingo non se borran: só se ocultan."), lp(-1, -2, b = 24))
-        v.addView(head("Aspecto do widget"), lp(-1, -2, b = 8))
-        v.addView(seg(listOf("Lucent (translúcido)", "Sólido"), Data.style(this)) { i ->
-            Data.setStyle(this, i); Refresh.all(this); renderSettings()
-        }, lp(-1, -2, b = 6))
-        v.addView(note("Lucent deixa ver o fondo e segue o estilo de Nothing OS 5.0. Sólido usa cores opacas."), lp(-1, -2, b = 24))
-        v.addView(head("Icono da app"), lp(-1, -2, b = 8))
-        v.addView(seg(listOf("Fixo", "Segundo o tema"), if (Data.iconAuto(this)) 1 else 0) { i ->
-            Data.setIconAuto(this, i == 1); Icon.sync(this); renderSettings()
-        }, lp(-1, -2, b = 6))
-        v.addView(note("O icono pasa á versión clara ou escura segundo o tema. Nalgúns lanzadores, ao cambialo pode desaparecer o atallo da pantalla principal e hai que volver poñelo. Actualízase ao abrir a app ou cando se refresca un widget."))
-        applyFont(v)
+    private fun ask(title: String, initial: String, ok: (String) -> Unit) {
+        val et = EditText(this).apply { setTextColor(INK); setHintTextColor(MUT); setText(initial); setSingleLine(); setSelection(initial.length) }
+        val box = FrameLayout(this).apply { setPadding(dp(20), dp(8), dp(20), 0); addView(et) }
+        applyFont(box)
+        AlertDialog.Builder(this, dlg).setTitle(title).setView(box)
+            .setPositiveButton("Aceptar") { _, _ -> val t = et.text.toString().trim(); if (t.isNotEmpty()) ok(t) }
+            .setNegativeButton("Cancelar", null).show()
     }
-    private val RED = Color.parseColor("#D71921")
-    private val dlg: Int get() = if (night) AlertDialog.THEME_DEVICE_DEFAULT_DARK else AlertDialog.THEME_DEVICE_DEFAULT_LIGHT
 
-    private fun applyFont(v: View) {
-        if (v is TextView && v.typeface !== Fonts.bold) v.typeface = Fonts.regular
-        if (v is ViewGroup) for (i in 0 until v.childCount) applyFont(v.getChildAt(i))
+    // ---------- navegación ----------
+    private fun go(s: Int) {
+        screen = s
+        homeView.visibility = if (s == 0) View.VISIBLE else View.GONE
+        editorView.visibility = if (s == 1) View.VISIBLE else View.GONE
+        optionsView.visibility = if (s == 2) View.VISIBLE else View.GONE
+        settingsView.visibility = if (s == 3) View.VISIBLE else View.GONE
+        when (s) { 0 -> renderHome(); 1 -> render(); 2 -> renderOptions(); else -> renderSettings() }
     }
-    private val REQ_IMPORT = 1
-    private val REQ_EXPORT = 2
-    private var items: MutableList<Item> = mutableListOf()
-    private lateinit var tabs: LinearLayout
-    private lateinit var profilePill: TextView
-    private lateinit var list: LinearLayout
-    private var day = 0
 
-    private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
-    private fun round(c: Int, r: Int) = GradientDrawable().apply { setColor(c); cornerRadius = dp(r).toFloat() }
-    private fun lp(w: Int, h: Int, l: Int = 0, t: Int = 0, r: Int = 0, b: Int = 0, wt: Float = 0f) =
-        LinearLayout.LayoutParams(w, h, wt).apply { setMargins(dp(l), dp(t), dp(r), dp(b)) }
-    private fun toast(t: String) = Toast.makeText(this, t, Toast.LENGTH_SHORT).show()
+    override fun onBackPressed() {
+        when (screen) { 2 -> go(1); 1, 3 -> go(0); else -> super.onBackPressed() }
+    }
 
     override fun onCreate(s: Bundle?) {
         night = Data.isNight(this)
@@ -115,66 +131,88 @@ class MainActivity : Activity() {
         }
         window.statusBarColor = BG
         window.navigationBarColor = BG
-        items = Data.items(this).toMutableList()
         Icon.sync(this)
-        val dow = (Calendar.getInstance().get(Calendar.DAY_OF_WEEK) + 5) % 7
-        day = if (dow < nd) dow else 0
 
-        val root = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            fitsSystemWindows = true
-            setBackgroundColor(BG)
-            setPadding(dp(18), dp(14), dp(18), dp(10))
-        }
-        val head = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-        head.addView(TextView(this).apply {
-            text = android.text.SpannableString("O meu horario ●").apply { setSpan(android.text.style.ForegroundColorSpan(RED), length - 1, length, 0) }
-            textSize = 30f; setTextColor(INK); typeface = Fonts.bold
-        }, lp(0, -2, wt = 1f))
-        head.addView(pill("Axustes") { showSettings() })
-        root.addView(head)
-        root.addView(TextView(this).apply {
-            text = "Elixe un día e toca unha clase para editala."; textSize = 14f; setTextColor(MUT)
-        }, lp(-1, -2, b = 14))
-        profilePill = TextView(this).apply {
-            textSize = 14f; setTextColor(INK); typeface = Fonts.bold; background = round(CARD, 20)
-            setPadding(dp(14), dp(9), dp(14), dp(9)); setOnClickListener { showProfiles() }
-        }
-        root.addView(profilePill, lp(-2, -2, b = 12))
-        tabs = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        root.addView(tabs, lp(-1, -2, b = 12))
-        list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        root.addView(ScrollView(this).apply { addView(list); isVerticalScrollBarEnabled = false }, lp(-1, 0, wt = 1f))
-        root.addView(TextView(this).apply {
-            text = "+  Engadir clase"; textSize = 17f; setTextColor(Color.WHITE); typeface = Fonts.bold
-            gravity = Gravity.CENTER; background = round(RED, 28)
-            setPadding(0, dp(15), 0, dp(15)); setOnClickListener { edit(null) }
-        }, lp(-1, -2, t = 10))
-        root.addView(TextView(this).apply {
-            text = "Widgets: mantén premida a pantalla principal › Widgets › Horario"
-            textSize = 12f; setTextColor(MUT); gravity = Gravity.CENTER
-        }, lp(-1, -2, t = 8))
-        settingsView = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL; fitsSystemWindows = true; setBackgroundColor(BG)
-            setPadding(dp(18), dp(14), dp(18), dp(10)); visibility = View.GONE
-        }
-        frame = FrameLayout(this)
-        frame.addView(root, FrameLayout.LayoutParams(-1, -1))
-        frame.addView(settingsView, FrameLayout.LayoutParams(-1, -1))
+        homeView = screenView(); editorView = screenView(); optionsView = screenView(); settingsView = screenView()
+        buildEditor()
+        val frame = FrameLayout(this)
+        listOf(homeView, editorView, optionsView, settingsView).forEach { frame.addView(it, FrameLayout.LayoutParams(-1, -1)) }
         setContentView(frame)
-        applyFont(root)
-        render()
-        if (reopenSettings) { reopenSettings = false; showSettings() }
+        if (reopenSettings) { reopenSettings = false; go(3) } else go(0)
+        handleIntent(intent)
     }
 
-    private fun pill(t: String, fn: () -> Unit) = TextView(this).apply {
-        text = t; textSize = 13f; setTextColor(INK); background = round(CARD, 20)
-        setPadding(dp(14), dp(9), dp(14), dp(9)); setOnClickListener { fn() }
+    override fun onNewIntent(i: Intent) { super.onNewIntent(i); setIntent(i); handleIntent(i) }
+
+    /** Tocar un widget abre directamente o horario que ese widget mostra. */
+    private fun handleIntent(i: Intent?) {
+        if (i == null) return
+        val want = i.getStringExtra("sid") ?: return
+        i.removeExtra("sid")
+        if (Data.profiles(this).any { it.first == want }) openSchedule(want)
+    }
+
+    private fun openSchedule(id: String) {
+        sid = id
+        items = Data.items(this, id).toMutableList()
+        val dow = (Calendar.getInstance().get(Calendar.DAY_OF_WEEK) + 5) % 7
+        day = if (dow < nd) dow else 0
+        go(1)
+    }
+
+    // ---------- 0 · inicio ----------
+    private fun renderHome() {
+        val v = homeView
+        v.removeAllViews()
+        val head = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        head.addView(TextView(this).apply {
+            text = android.text.SpannableString("Horarios ●").apply { setSpan(android.text.style.ForegroundColorSpan(RED), length - 1, length, 0) }
+            textSize = 30f; setTextColor(INK); typeface = Fonts.bold
+        }, lp(0, -2, wt = 1f))
+        head.addView(pill("Axustes") { go(3) })
+        v.addView(head, lp(-1, -2, b = 6))
+        v.addView(note("Toca un horario para editalo. Cada widget pode mostrar un horario distinto."), lp(-1, -2, b = 14))
+        val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        Data.profiles(this).forEach { (id, name) ->
+            val card = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL; background = round(CARD, 24)
+                setPadding(dp(20), dp(18), dp(20), dp(18)); setOnClickListener { openSchedule(id) }
+            }
+            card.addView(TextView(this).apply { text = name; textSize = 20f; setTextColor(INK); typeface = Fonts.bold })
+            card.addView(TextView(this).apply { text = Data.summary(this@MainActivity, id); textSize = 13f; setTextColor(MUT) }, lp(-1, -2, t = 2))
+            col.addView(card, lp(-1, -2, b = 10))
+        }
+        v.addView(ScrollView(this).apply { addView(col); isVerticalScrollBarEnabled = false }, lp(-1, 0, wt = 1f))
+        v.addView(bigButton("+  Novo horario") {
+            ask("Nome do novo horario", "") { n -> openSchedule(Data.addProfile(this, n, null)) }
+        }, lp(-1, -2, t = 10))
+        v.addView(note("Para engadir un widget: mantén premida a pantalla principal › Widgets › Horario. Ao colocalo escolles que horario mostra."), lp(-1, -2, t = 8))
+        applyFont(v)
+    }
+
+    // ---------- 1 · editor ----------
+    private fun buildEditor() {
+        val v = editorView
+        val head = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        edTitle = TextView(this).apply {
+            textSize = 26f; setTextColor(INK); typeface = Fonts.bold; setSingleLine(); ellipsize = TextUtils.TruncateAt.END
+            setOnClickListener { go(0) }
+        }
+        head.addView(edTitle, lp(0, -2, r = 8, wt = 1f))
+        head.addView(pill("Opcións") { go(2) })
+        v.addView(head, lp(-1, -2, b = 12))
+        tabs = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        v.addView(tabs, lp(-1, -2, b = 12))
+        list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        v.addView(ScrollView(this).apply { addView(list); isVerticalScrollBarEnabled = false }, lp(-1, 0, wt = 1f))
+        v.addView(bigButton("+  Engadir clase") { edit(null) }, lp(-1, -2, t = 10))
+        applyFont(v)
     }
 
     private fun render() {
         if (day >= nd) day = 0
-        profilePill.text = "${Data.activeName(this)}  ▾"
+        Data.useColors(this, sid)
+        edTitle.text = "‹  ${Data.name(this, sid)}"
         tabs.removeAllViews()
         Data.SHORT.take(nd).forEachIndexed { i, n ->
             val on = i == day
@@ -190,7 +228,7 @@ class MainActivity : Activity() {
         val rows = items.withIndex().filter { it.value.day == day }.sortedBy { it.value.start }
         if (rows.isEmpty()) {
             list.addView(TextView(this).apply {
-                text = if (items.isEmpty()) "O horario está baleiro.\nEngade clases ou importa un ficheiro .txt."
+                text = if (items.isEmpty()) "Este horario está baleiro.\nEngade clases, ou importa un ficheiro .txt desde «Opcións»."
                        else "Sen clases este día."
                 textSize = 15f; setTextColor(MUT); gravity = Gravity.CENTER
             }, lp(-1, -2, t = 50, b = 24))
@@ -214,48 +252,88 @@ class MainActivity : Activity() {
             })
             list.addView(card, lp(-1, -2, b = 8))
         }
-        val util = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
-        util.addView(pill("Importar txt") { startImport() }, lp(-2, -2, r = 6))
-        util.addView(pill("Exportar txt") { startExport() }, lp(-2, -2, r = 6))
-        util.addView(pill("Borrar todo") { confirmClear() })
-        list.addView(util, lp(-1, -2, t = 10, b = 10))
         applyFont(tabs); applyFont(list)
     }
 
-    private fun ask(title: String, initial: String, ok: (String) -> Unit) {
-        val et = EditText(this).apply { setTextColor(INK); setHintTextColor(MUT); setText(initial); setSingleLine(); setSelection(initial.length) }
-        val box = FrameLayout(this).apply { setPadding(dp(20), dp(8), dp(20), 0); addView(et) }
-        applyFont(box)
-        AlertDialog.Builder(this, dlg).setTitle(title).setView(box)
-            .setPositiveButton("Aceptar") { _, _ -> val t = et.text.toString().trim(); if (t.isNotEmpty()) ok(t) }
+    // ---------- 2 · opcións do horario ----------
+    private fun renderOptions() {
+        val v = optionsView
+        v.removeAllViews()
+        v.addView(back("Opcións", 1), lp(-1, -2, b = 14))
+        val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        col.addView(sectionHead("Nome"), lp(-1, -2, b = 8))
+        val et = EditText(this).apply {
+            setText(Data.name(this@MainActivity, sid)); setSingleLine(); setTextColor(INK); setHintTextColor(MUT)
+            background = round(CARD, 16); setPadding(dp(16), dp(12), dp(16), dp(12))
+            addTextChangedListener(object : TextWatcher {
+                override fun afterTextChanged(e: Editable?) {
+                    val t = e?.toString()?.trim() ?: ""
+                    if (t.isNotEmpty()) Data.renameProfile(this@MainActivity, sid, t)
+                }
+                override fun beforeTextChanged(a: CharSequence?, st: Int, cn: Int, af: Int) {}
+                override fun onTextChanged(a: CharSequence?, st: Int, bf: Int, cn: Int) {}
+            })
+        }
+        col.addView(et, lp(-1, -2, b = 24))
+        col.addView(sectionHead("Días do horario"), lp(-1, -2, b = 8))
+        col.addView(seg(listOf("5 días (L–V)", "7 días (L–D)"), if (nd == 7) 1 else 0) { i ->
+            Data.setDays(this, sid, if (i == 1) 7 else 5); Refresh.all(this); renderOptions()
+        }, lp(-1, -2, b = 6))
+        col.addView(note("Se pasas a 5 días, as clases de sábado e domingo non se borran: só se ocultan."), lp(-1, -2, b = 24))
+        col.addView(sectionHead("Clases deste horario"), lp(-1, -2, b = 8))
+        val r1 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        r1.addView(pill("Importar txt") { startImport() }, lp(-2, -2, r = 6))
+        r1.addView(pill("Exportar txt") { startExport() }, lp(-2, -2, r = 6))
+        r1.addView(pill("Borrar todo") { confirmClear() })
+        col.addView(r1, lp(-1, -2, b = 24))
+        col.addView(sectionHead("Horario"), lp(-1, -2, b = 8))
+        val r2 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        r2.addView(pill("Duplicar") {
+            val id = Data.addProfile(this, Data.name(this, sid) + " (copia)", sid)
+            toast("Horario duplicado"); openSchedule(id)
+        }, lp(-2, -2, r = 6))
+        r2.addView(pill("Eliminar horario") { confirmDelete() }.apply { setTextColor(RED) })
+        col.addView(r2, lp(-1, -2, b = 10))
+        v.addView(ScrollView(this).apply { addView(col); isVerticalScrollBarEnabled = false }, lp(-1, 0, wt = 1f))
+        applyFont(v)
+    }
+
+    private fun confirmDelete() {
+        if (Data.profiles(this).size <= 1) { toast("Non podes eliminar o único horario"); return }
+        AlertDialog.Builder(this, dlg)
+            .setMessage("Eliminar «${Data.name(this, sid)}» con todas as súas clases?")
+            .setPositiveButton("Eliminar") { _, _ -> Data.deleteProfile(this, sid); Refresh.all(this); go(0) }
             .setNegativeButton("Cancelar", null).show()
     }
 
-    private fun reload() { items = Data.items(this).toMutableList(); Refresh.all(this); render() }
-
-    private fun showProfiles() {
-        val ps = Data.profiles(this); val act = Data.activeId(this)
-        val labels = ps.map { (id, n) -> if (id == act) "✓  $n" else "     $n" } +
-            listOf("+  Novo horario", "Duplicar o activo", "Renomear o activo", "Eliminar o activo")
-        AlertDialog.Builder(this, dlg).setTitle("Os teus horarios")
-            .setItems(labels.toTypedArray()) { _, w ->
-                when {
-                    w < ps.size -> { Data.setActive(this, ps[w].first); reload() }
-                    w == ps.size -> ask("Nome do novo horario", "") { n -> Data.setActive(this, Data.addProfile(this, n, null)); reload() }
-                    w == ps.size + 1 -> { val n = Data.activeName(this) + " (copia)"; Data.setActive(this, Data.addProfile(this, n, act)); reload() }
-                    w == ps.size + 2 -> ask("Renomear horario", Data.activeName(this)) { n -> Data.renameProfile(this, act, n); render() }
-                    else -> {
-                        if (ps.size <= 1) toast("Non podes eliminar o único horario")
-                        else AlertDialog.Builder(this, dlg)
-                            .setMessage("Eliminar «${Data.activeName(this)}» con todas as súas clases?")
-                            .setPositiveButton("Eliminar") { _, _ -> Data.deleteProfile(this, act); reload() }
-                            .setNegativeButton("Cancelar", null).show()
-                    }
-                }
-            }.show()
+    // ---------- 3 · axustes da app ----------
+    private fun renderSettings() {
+        val v = settingsView
+        v.removeAllViews()
+        v.addView(back("Axustes", 0), lp(-1, -2, b = 18))
+        v.addView(sectionHead("Tema da app e dos widgets"), lp(-1, -2, b = 8))
+        v.addView(seg(listOf("Sistema", "Claro", "Escuro"), Data.theme(this)) { i ->
+            Data.setTheme(this, i); reopenSettings = true; Refresh.all(this); recreate()
+        }, lp(-1, -2, b = 6))
+        v.addView(note("«Sistema» segue o modo claro ou escuro do teléfono."), lp(-1, -2, b = 24))
+        v.addView(sectionHead("Aspecto dos widgets"), lp(-1, -2, b = 8))
+        v.addView(seg(listOf("Lucent (translúcido)", "Sólido"), Data.style(this)) { i ->
+            Data.setStyle(this, i); Refresh.all(this); renderSettings()
+        }, lp(-1, -2, b = 6))
+        v.addView(note("Lucent deixa ver o fondo e segue o estilo de Nothing OS 5.0. Sólido usa cores opacas."), lp(-1, -2, b = 24))
+        v.addView(sectionHead("Icono da app"), lp(-1, -2, b = 8))
+        v.addView(seg(listOf("Fixo", "Segundo o tema"), if (Data.iconAuto(this)) 1 else 0) { i ->
+            Data.setIconAuto(this, i == 1); Icon.sync(this); renderSettings()
+        }, lp(-1, -2, b = 6))
+        v.addView(note("O icono pasa á versión clara ou escura segundo o tema. Nalgúns lanzadores, ao cambialo pode desaparecer o atallo da pantalla principal e hai que volver poñelo. Actualízase ao abrir a app ou cando se refresca un widget."))
+        applyFont(v)
     }
 
-    private fun commit() { if (items.any { it.day > 4 } && Data.days(this) < 7) Data.setDays(this, 7); Data.saveItems(this, items); Refresh.all(this); render() }
+    // ---------- datos ----------
+    private fun commit() {
+        if (items.any { it.day > 4 } && Data.days(this, sid) < 7) Data.setDays(this, sid, 7)
+        Data.saveItems(this, sid, items); Refresh.all(this); render()
+    }
 
     private fun startImport() {
         startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), REQ_IMPORT)
@@ -265,7 +343,7 @@ class MainActivity : Activity() {
         if (items.isEmpty()) { toast("Aínda non hai clases para exportar"); return }
         startActivityForResult(Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
             .setType("text/plain").putExtra(Intent.EXTRA_TITLE,
-                Data.activeName(this).filter { ch -> ch.isLetterOrDigit() || ch == ' ' || ch == '_' || ch == '-' }.ifBlank { "horario" } + ".txt"), REQ_EXPORT)
+                Data.name(this, sid).filter { ch -> ch.isLetterOrDigit() || ch == ' ' || ch == '_' || ch == '-' }.ifBlank { "horario" } + ".txt"), REQ_EXPORT)
     }
 
     override fun onActivityResult(req: Int, res: Int, data: Intent?) {
@@ -285,12 +363,12 @@ class MainActivity : Activity() {
 
     private fun askImport(n: List<Item>) {
         if (n.isEmpty()) { toast("Non atopei clases válidas no ficheiro"); return }
-        if (items.isEmpty()) { items = n.toMutableList(); commit(); toast("Importadas ${n.size} clases"); return }
+        if (items.isEmpty()) { items = n.toMutableList(); commit(); toast("Importadas ${n.size} clases"); go(1); return }
         AlertDialog.Builder(this, dlg)
             .setTitle("Importar ${n.size} clases")
-            .setMessage("Xa tes clases gardadas. Que queres facer?")
-            .setPositiveButton("Substituír") { _, _ -> items = n.toMutableList(); commit() }
-            .setNeutralButton("Engadir") { _, _ -> items = (items + n).distinct().toMutableList(); commit() }
+            .setMessage("Este horario xa ten clases. Que queres facer?")
+            .setPositiveButton("Substituír") { _, _ -> items = n.toMutableList(); commit(); go(1) }
+            .setNeutralButton("Engadir") { _, _ -> items = (items + n).distinct().toMutableList(); commit(); go(1) }
             .setNegativeButton("Cancelar", null).show()
     }
 
@@ -298,7 +376,7 @@ class MainActivity : Activity() {
         if (items.isEmpty()) return
         AlertDialog.Builder(this, dlg)
             .setMessage("Queres borrar todas as clases deste horario? Podes exportalas antes.")
-            .setPositiveButton("Borrar") { _, _ -> items.clear(); commit() }
+            .setPositiveButton("Borrar") { _, _ -> items.clear(); commit(); toast("Clases borradas") }
             .setNegativeButton("Cancelar", null).show()
     }
 
@@ -313,6 +391,7 @@ class MainActivity : Activity() {
         TimePickerDialog(this, dlg, { _, h, m -> fn(h * 60 + m) }, cur / 60, cur % 60, true).show()
 
     private fun edit(idx: Int?) {
+        Data.useColors(this, sid)
         val old = idx?.let { items[it] }
         val group = if (old == null) emptyList<Item>() else items.filter { it.name == old.name && it.detail == old.detail }
         val slots = items.map { it.start to it.end }.distinct().sortedBy { it.first }
@@ -457,7 +536,7 @@ class MainActivity : Activity() {
                     items.removeAll(group.toSet())
                     sess.forEach { s -> items.add(Item(s.day, s.st, s.en, nm, dt, s.room.trim().replace(";", ","), other)) }
                     items = items.distinct().toMutableList()
-                    picked?.let { Data.setColor(this, nm, it) }
+                    picked?.let { Data.setColor(this, sid, nm, it) }
                     commit(); d.dismiss()
                 }
             }

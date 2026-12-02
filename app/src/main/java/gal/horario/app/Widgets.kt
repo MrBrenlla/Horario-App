@@ -12,6 +12,7 @@ abstract class BaseWidget(private val kind: Int) : AppWidgetProvider() {
         ids.forEach { Refresh.update(ctx, m, it, kind) }
         Refresh.schedule(ctx)
     }
+    override fun onDeleted(ctx: Context, ids: IntArray) { ids.forEach { Data.clearWidget(ctx, it) } }
     override fun onAppWidgetOptionsChanged(ctx: Context, m: AppWidgetManager, id: Int, o: Bundle) {
         Refresh.update(ctx, m, id, kind)
     }

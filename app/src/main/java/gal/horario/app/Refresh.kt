@@ -36,16 +36,17 @@ object Refresh {
         val cal = Calendar.getInstance()
         val dow = (cal.get(Calendar.DAY_OF_WEEK) + 5) % 7
         val now = cal.get(Calendar.HOUR_OF_DAY) * 60 + cal.get(Calendar.MINUTE)
-        val items = Data.items(ctx)
-        Renderer.configure(ctx)
-        val nd = Data.days(ctx)
+        val sid = Data.widgetSchedule(ctx, id)
+        val items = Data.items(ctx, sid)
+        Renderer.configure(ctx, sid)
+        val nd = Data.days(ctx, sid)
         val bmp = if (kind == 0) Renderer.clock(w, h, items, if (dow < nd) dow else 0, now, dow < nd, dow)
                   else Renderer.schedule(w, h, items, if (dow < nd) dow else -1, now)
         val rv = RemoteViews(ctx.packageName, R.layout.widget_image)
         rv.setImageViewBitmap(R.id.img, bmp)
         rv.setInt(R.id.refresh, "setColorFilter", Renderer.iconTint())
         rv.setInt(R.id.refresh, "setBackgroundResource", if (Renderer.darkStyle()) R.drawable.bg_refresh else R.drawable.bg_refresh_light)
-        val open = PendingIntent.getActivity(ctx, 0, Intent(ctx, MainActivity::class.java),
+        val open = PendingIntent.getActivity(ctx, id, Intent(ctx, MainActivity::class.java).putExtra("sid", sid),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         rv.setOnClickPendingIntent(R.id.root, open)
         val ref = PendingIntent.getBroadcast(ctx, 2, Intent(ctx, TickReceiver::class.java).setAction(TickReceiver.REFRESH),
