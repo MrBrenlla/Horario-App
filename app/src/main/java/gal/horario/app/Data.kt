@@ -7,8 +7,8 @@ import android.graphics.Color
 data class Item(val day: Int, val start: Int, val end: Int, val name: String, val detail: String, val room: String = "", val other: Boolean = false)
 
 object Data {
-    val DAYS = arrayOf("Luns", "Martes", "Mércores", "Xoves", "Venres")
-    val SHORT = arrayOf("Lun", "Mar", "Mér", "Xov", "Ven")
+    val DAYS = arrayOf("Luns", "Martes", "Mércores", "Xoves", "Venres", "Sábado", "Domingo")
+    val SHORT = arrayOf("Lun", "Mar", "Mér", "Xov", "Ven", "Sáb", "Dom")
     const val BG = "#1D2137"
     /** 12 cores moi separadas en tono e en luminosidade (as primeiras son as máis distintas entre si). */
     private val PALETTE = listOf("#FFD23F", "#2F6BFF", "#F2F2F2", "#FF7A1A", "#00B386", "#7A3FC0",
@@ -61,14 +61,15 @@ object Data {
         val id = ((l.mapNotNull { it.toIntOrNull() }.maxOrNull() ?: 0) + 1).toString()
         p.edit().putString("ids", (l + id).joinToString(",")).putString("n_$id", name)
             .putString("t_$id", if (copyFrom != null) p.getString("t_$copyFrom", "") else "")
-            .putString("c_$id", if (copyFrom != null) p.getString("c_$copyFrom", "") else "").apply()
+            .putString("c_$id", if (copyFrom != null) p.getString("c_$copyFrom", "") else "")
+            .putInt("d_$id", if (copyFrom != null) p.getInt("d_$copyFrom", 5) else 5).apply()
         return id
     }
 
     fun deleteProfile(c: Context, id: String) {
         val l = idList(c); if (l.size <= 1) return
         val rest = l - id
-        val e = P(c).edit().putString("ids", rest.joinToString(",")).remove("n_$id").remove("t_$id").remove("c_$id")
+        val e = P(c).edit().putString("ids", rest.joinToString(",")).remove("n_$id").remove("t_$id").remove("c_$id").remove("d_$id")
         if (activeId(c) == id) e.putString("active", rest.first())
         e.apply()
     }
@@ -76,6 +77,10 @@ object Data {
     /** 0 = Lucent (translúcido, estilo Nothing OS 5.0), 1 = sólido. */
     fun style(c: Context): Int = P(c).getInt("style", 0)
     fun setStyle(c: Context, s: Int) { P(c).edit().putInt("style", s).apply() }
+
+    /** Días do horario activo: 5 (luns a venres) ou 7 (luns a domingo). */
+    fun days(c: Context): Int = P(c).getInt("d_${activeId(c)}", 5)
+    fun setDays(c: Context, n: Int) { P(c).edit().putInt("d_${activeId(c)}", n).apply() }
 
     /** Tema: 0 = sistema, 1 = claro, 2 = escuro. */
     fun theme(c: Context): Int = P(c).getInt("theme", 0)
@@ -146,7 +151,7 @@ object Data {
 
     private fun mins(s: String): Int { val p = s.trim().split(":"); return p[0].trim().toInt() * 60 + p[1].trim().toInt() }
     private fun dayOf(s: String) = when (s.trim().lowercase().take(2)) {
-        "lu" -> 0; "ma" -> 1; "mé", "me" -> 2; "xo" -> 3; "ve" -> 4; else -> -1
+        "lu" -> 0; "ma" -> 1; "mé", "me" -> 2; "xo" -> 3; "ve" -> 4; "sa", "sá" -> 5; "do" -> 6; else -> -1
     }
 
     fun parse(t: String): List<Item> = t.lines().flatMap { l ->

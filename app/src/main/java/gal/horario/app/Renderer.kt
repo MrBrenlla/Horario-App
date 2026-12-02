@@ -10,6 +10,7 @@ object Renderer {
     private var LINE = Color.parseColor("#3B4268")
     private val DARK = Color.parseColor("#1D2137")
     private var lucent = false
+    private var nd = 5
     private var dark = true
     private var HL = Color.argb(38, 255, 255, 255)
     private var SH = Color.parseColor("#1D2137")
@@ -19,6 +20,7 @@ object Renderer {
     fun configure(ctx: Context) {
         Fonts.init(ctx)
         lucent = Data.style(ctx) == 0
+        nd = Data.days(ctx)
         val night = Data.isNight(ctx)
         dark = night || !lucent
         if (lucent) {
@@ -40,7 +42,7 @@ object Renderer {
     private fun nextItem(items: List<Item>, dow: Int, now: Int): Pair<Item, Int>? {
         for (k in 0..7) {
             val d = (dow + k) % 7
-            if (d > 4) continue
+            if (d >= nd) continue
             val c = items.filter { it.day == d && (k > 0 || it.start > now) }.minByOrNull { it.start }
             if (c != null) return c to k
         }
@@ -223,12 +225,12 @@ object Renderer {
         val (S, E) = Data.range(items)
         val (b, c) = base(w, h)
         val pad = w * 0.025f; val hh = h * 0.11f; val lw = w * 0.07f
-        val cw = (w - lw - pad) / 5f
+        val cw = (w - lw - pad) / nd
         val top = pad + hh; val ht = h - top - pad
         fun y(x: Int) = top + (x.coerceIn(S, E) - S) / (E - S).toFloat() * ht
         val tp = paint(INK).apply { textAlign = Paint.Align.CENTER; typeface = Fonts.bold }
         val mp = paint(MUT).apply { textAlign = Paint.Align.CENTER }
-        for (d in 0..4) {
+        for (d in 0 until nd) {
             val x0 = lw + d * cw
             if (d == today) c.drawRoundRect(x0 + 2, pad, x0 + cw - 2, pad + hh - 4, 12f, 12f, paint(if (lucent) RED else INK))
             tp.color = if (d == today) (if (lucent) Color.WHITE else DARK) else INK
@@ -245,9 +247,8 @@ object Renderer {
             c.drawText("$hr", lw / 2, y(hr * 60) + mp.textSize * 0.35f, mp)
         }
         val cp = Paint(Paint.ANTI_ALIAS_FLAG)
-        val bp = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 2.5f }
         val ip = paint(DARK).apply { textAlign = Paint.Align.CENTER }
-        items.forEach {
+        items.filter { it.day < nd }.forEach {
             val x0 = lw + it.day * cw + 2
             val r = RectF(x0, y(it.start) + 1, x0 + cw - 4, y(it.end) - 1)
             cp.color = Data.color(it.name)
@@ -255,9 +256,7 @@ object Renderer {
                 val col = cp.color
                 val rr = Color.red(col); val gg = Color.green(col); val bb = Color.blue(col)
                 if (it.other) drawStripes(c, r, 12f, Color.argb(170, rr, gg, bb), 18f, 6f)
-                else { cp.color = Color.argb(if (dark) 80 else 95, rr, gg, bb); c.drawRoundRect(r, 12f, 12f, cp); cp.color = col }
-                bp.color = Color.argb(if (it.other) 150 else 215, rr, gg, bb)
-                c.drawRoundRect(r, 12f, 12f, bp)
+                else { cp.color = Color.argb(if (dark) 125 else 135, rr, gg, bb); c.drawRoundRect(r, 12f, 12f, cp); cp.color = col }
             } else if (it.other) drawStripes(c, r, 10f, cp.color, 18f, 7f) else c.drawRoundRect(r, 10f, 10f, cp)
             if (r.height() > 14f) {
                 ip.color = if (lucent || it.other) INK else Data.textOn(cp.color)
@@ -266,7 +265,7 @@ object Renderer {
                     minOf(r.height() * 0.45f, cw * 0.22f))
             }
         }
-        if (today in 0..4 && now in S..E) {
+        if (today in 0 until nd && now in S..E) {
             val ly = y(now); val x0 = lw + today * cw
             val np = paint(if (lucent) RED else Color.WHITE).apply { strokeWidth = 3f }
             c.drawLine(x0, ly, x0 + cw, ly, np)

@@ -25,6 +25,7 @@ class MainActivity : Activity() {
     private var BG = 0
     private var ACT = 0
     private var night = true
+    private val nd: Int get() = Data.days(this)
     private lateinit var frame: FrameLayout
     private lateinit var settingsView: LinearLayout
     companion object { private var reopenSettings = false }
@@ -61,6 +62,11 @@ class MainActivity : Activity() {
             Data.setTheme(this, i); reopenSettings = true; Refresh.all(this); recreate()
         }, lp(-1, -2, b = 6))
         v.addView(note("«Sistema» segue o modo claro ou escuro do teléfono."), lp(-1, -2, b = 24))
+        v.addView(head("Días do horario «${Data.activeName(this)}»"), lp(-1, -2, b = 8))
+        v.addView(seg(listOf("5 días (L–V)", "7 días (L–D)"), if (nd == 7) 1 else 0) { i ->
+            Data.setDays(this, if (i == 1) 7 else 5); Refresh.all(this); renderSettings(); render()
+        }, lp(-1, -2, b = 6))
+        v.addView(note("Se pasas a 5 días, as clases de sábado e domingo non se borran: só se ocultan."), lp(-1, -2, b = 24))
         v.addView(head("Aspecto do widget"), lp(-1, -2, b = 8))
         v.addView(seg(listOf("Lucent (translúcido)", "Sólido"), Data.style(this)) { i ->
             Data.setStyle(this, i); Refresh.all(this); renderSettings()
@@ -112,7 +118,7 @@ class MainActivity : Activity() {
         items = Data.items(this).toMutableList()
         Icon.sync(this)
         val dow = (Calendar.getInstance().get(Calendar.DAY_OF_WEEK) + 5) % 7
-        day = if (dow < 5) dow else 0
+        day = if (dow < nd) dow else 0
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -167,9 +173,10 @@ class MainActivity : Activity() {
     }
 
     private fun render() {
+        if (day >= nd) day = 0
         profilePill.text = "${Data.activeName(this)}  ▾"
         tabs.removeAllViews()
-        Data.SHORT.forEachIndexed { i, n ->
+        Data.SHORT.take(nd).forEachIndexed { i, n ->
             val on = i == day
             tabs.addView(TextView(this).apply {
                 text = n; gravity = Gravity.CENTER; textSize = 14f; typeface = Fonts.bold
@@ -248,7 +255,7 @@ class MainActivity : Activity() {
             }.show()
     }
 
-    private fun commit() { Data.saveItems(this, items); Refresh.all(this); render() }
+    private fun commit() { if (items.any { it.day > 4 } && Data.days(this) < 7) Data.setDays(this, 7); Data.saveItems(this, items); Refresh.all(this); render() }
 
     private fun startImport() {
         startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), REQ_IMPORT)
@@ -344,7 +351,7 @@ class MainActivity : Activity() {
                 }
                 val r = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
                 r.addView(sp(Data.SHORT[s.day]) {
-                    AlertDialog.Builder(this, dlg).setItems(Data.DAYS) { _, w -> s.day = w; active = i; renderS() }.show()
+                    AlertDialog.Builder(this, dlg).setItems(Data.DAYS.sliceArray(0 until nd)) { _, w -> s.day = w; active = i; renderS() }.show()
                 }, lp(0, -2, wt = 1.1f))
                 r.addView(sp(Data.fmt(s.st)) { pickTime(s.st) { v -> s.st = v; active = i; renderS() } }, lp(0, -2, l = 6, wt = 1f))
                 r.addView(TextView(this).apply { text = "–"; setTextColor(MUT); gravity = Gravity.CENTER }, lp(dp(18), -2))
@@ -422,7 +429,7 @@ class MainActivity : Activity() {
             background = round(CARD, 12); setPadding(0, dp(10), 0, dp(10))
             setOnClickListener {
                 val l = sess.last()
-                sess.add(Sess(minOf(l.day + 1, 4), l.st, l.en, l.room)); active = sess.size - 1; renderS()
+                sess.add(Sess(minOf(l.day + 1, nd - 1), l.st, l.en, l.room)); active = sess.size - 1; renderS()
             }
         })
         if (slots.isNotEmpty()) {
