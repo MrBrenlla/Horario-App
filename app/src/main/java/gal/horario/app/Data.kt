@@ -87,9 +87,9 @@ object Data {
         e.apply()
     }
 
-    /** 0 = Lucent (translúcido, estilo Nothing OS 5.0), 1 = sólido. */
-    fun style(c: Context): Int = P(c).getInt("style", 0)
-    fun setStyle(c: Context, s: Int) { P(c).edit().putInt("style", s).apply() }
+    /** Aspecto dos widgets: 0 = Lucent (translúcido), 1 = Cores (opaco), 2 = Nothing (plano, letra de puntos). */
+    fun style(c: Context): Int = P(c).getInt("style2", 2)
+    fun setStyle(c: Context, s: Int) { P(c).edit().putInt("style2", s).apply() }
 
     /** Días do horario activo: 5 (luns a venres) ou 7 (luns a domingo). */
     fun days(c: Context, id: String): Int = P(c).getInt("d_$id", 5)

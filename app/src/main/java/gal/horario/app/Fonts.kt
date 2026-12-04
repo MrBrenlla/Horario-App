@@ -8,6 +8,7 @@ object Fonts {
     var regular: Typeface = Typeface.SANS_SERIF
     var bold: Typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
     var boldItalic: Typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD_ITALIC)
+    var dot: Typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
     private var done = false
 
     fun init(c: Context) {
@@ -17,6 +18,9 @@ object Fonts {
             regular = Typeface.createFromAsset(c.assets, "fonts/Geist-Regular.ttf")
             bold = Typeface.createFromAsset(c.assets, "fonts/Geist-Bold.ttf")
             boldItalic = Typeface.create(bold, Typeface.ITALIC)
+            dot = try {
+                Typeface.Builder(c.assets, "fonts/Doto.ttf").setFontVariationSettings("'wght' 700, 'ROND' 100").build() ?: bold
+            } catch (e: Exception) { bold }
         } catch (e: Exception) { }
     }
 }

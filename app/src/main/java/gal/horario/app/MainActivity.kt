@@ -317,10 +317,11 @@ class MainActivity : Activity() {
         }, lp(-1, -2, b = 6))
         v.addView(note("«Sistema» segue o modo claro ou escuro do teléfono."), lp(-1, -2, b = 24))
         v.addView(sectionHead("Aspecto dos widgets"), lp(-1, -2, b = 8))
-        v.addView(seg(listOf("Lucent (translúcido)", "Sólido"), Data.style(this)) { i ->
-            Data.setStyle(this, i); Refresh.all(this); renderSettings()
+        val styleIds = listOf(2, 0, 1)
+        v.addView(seg(listOf("Nothing", "Lucent", "Cores"), styleIds.indexOf(Data.style(this))) { i ->
+            Data.setStyle(this, styleIds[i]); Refresh.all(this); renderSettings()
         }, lp(-1, -2, b = 6))
-        v.addView(note("Lucent deixa ver o fondo e segue o estilo de Nothing OS 5.0. Sólido usa cores opacas."), lp(-1, -2, b = 24))
+        v.addView(note("Nothing: fondo plano e letra de puntos, como os widgets de Nothing OS 5.0. Lucent: translúcido. Cores: opaco, con cores fortes por materia."), lp(-1, -2, b = 24))
         v.addView(sectionHead("Icono da app"), lp(-1, -2, b = 8))
         v.addView(seg(listOf("Fixo", "Segundo o tema"), if (Data.iconAuto(this)) 1 else 0) { i ->
             Data.setIconAuto(this, i == 1); Icon.sync(this); renderSettings()

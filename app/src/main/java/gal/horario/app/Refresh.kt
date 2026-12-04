@@ -33,6 +33,7 @@ object Refresh {
         var h = (hd * d).toInt().coerceAtLeast(100)
         val s = Math.sqrt(380_000.0 / (w.toDouble() * h))
         if (s < 1) { w = (w * s).toInt(); h = (h * s).toInt() }
+        Renderer.px = w / wd.toFloat()
         val cal = Calendar.getInstance()
         val dow = (cal.get(Calendar.DAY_OF_WEEK) + 5) % 7
         val now = cal.get(Calendar.HOUR_OF_DAY) * 60 + cal.get(Calendar.MINUTE)

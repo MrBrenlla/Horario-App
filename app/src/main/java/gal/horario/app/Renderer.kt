@@ -10,6 +10,12 @@ object Renderer {
     private var LINE = Color.parseColor("#3B4268")
     private val DARK = Color.parseColor("#1D2137")
     private var lucent = false
+    private var nothing = false
+    private var NBG = Color.parseColor("#1D1D1F")
+    private var NCARD = Color.parseColor("#2C2C2F")
+    private var title = ""
+    /** Píxeles por dp no bitmap actual (para que o deseño Nothing teña tamaños constantes en dp). */
+    var px = 3f
     private var nd = 5
     private var dark = true
     private var HL = Color.argb(38, 255, 255, 255)
@@ -19,16 +25,27 @@ object Renderer {
     /** Escolle estilo (Lucent translúcido ou sólido) e claro/escuro segundo o sistema. */
     fun configure(ctx: Context, sid: String) {
         Fonts.init(ctx)
-        lucent = Data.style(ctx) == 0
+        val st = Data.style(ctx)
+        lucent = st == 0
+        nothing = st == 2
+        title = Data.name(ctx, sid)
         nd = Data.days(ctx, sid)
         val night = Data.isNight(ctx)
-        dark = night || !lucent
+        dark = if (nothing) night else (night || !lucent)
         if (lucent) {
             INK = Color.parseColor(if (dark) "#F5F5F3" else "#131316")
             MUT = Color.parseColor(if (dark) "#B4B4BC" else "#55555D")
             LINE = if (dark) Color.argb(110, 255, 255, 255) else Color.argb(100, 0, 0, 0)
             HL = if (dark) Color.argb(40, 255, 255, 255) else Color.argb(32, 0, 0, 0)
             SH = if (dark) Color.argb(200, 0, 0, 0) else Color.argb(200, 255, 255, 255)
+        } else if (nothing) {
+            NBG = Color.parseColor(if (dark) "#1D1D1F" else "#EDEDEE")
+            NCARD = Color.parseColor(if (dark) "#2C2C2F" else "#DDDDE0")
+            INK = Color.parseColor(if (dark) "#F4F4F4" else "#111113")
+            MUT = Color.parseColor(if (dark) "#8E8E93" else "#6D6D72")
+            LINE = Color.parseColor(if (dark) "#55555A" else "#B3B3B9")
+            HL = if (dark) Color.argb(34, 255, 255, 255) else Color.argb(28, 0, 0, 0)
+            SH = NBG
         } else {
             INK = Color.parseColor("#F4F0EA"); MUT = Color.parseColor("#A4AAC8"); LINE = Color.parseColor("#3B4268")
             HL = Color.argb(38, 255, 255, 255); SH = DARK
@@ -56,9 +73,12 @@ object Renderer {
     private fun base(w: Int, h: Int): Pair<Bitmap, Canvas> {
         val b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val c = Canvas(b)
-        val r = minOf(w, h) * (if (lucent) 0.11f else 0.09f)
+        val r = minOf(w, h) * (if (nothing) 0.16f else if (lucent) 0.11f else 0.09f)
         val p = Paint(Paint.ANTI_ALIAS_FLAG)
-        if (lucent) {
+        if (nothing) {
+            p.color = NBG
+            c.drawRoundRect(0f, 0f, w.toFloat(), h.toFloat(), r, r, p)
+        } else if (lucent) {
             p.color = if (dark) Color.argb(120, 16, 16, 20) else Color.argb(165, 246, 246, 244)
             c.drawRoundRect(0f, 0f, w.toFloat(), h.toFloat(), r, r, p)
             val bp = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -86,7 +106,7 @@ object Renderer {
         val oval = RectF(cx - rad, cy - rad, cx + rad, cy + rad)
         fun ang(x: Int) = -150f + (x - S) / (E - S).toFloat() * 300f
         val pa = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = sw; color = LINE }
-        if (lucent) {
+        if (lucent || nothing) {
             val dp0 = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 style = Paint.Style.STROKE; strokeWidth = sw * 0.16f; color = LINE; strokeCap = Paint.Cap.ROUND
                 pathEffect = DashPathEffect(floatArrayOf(0.1f, sw * 0.5f), 0f)
@@ -95,7 +115,8 @@ object Renderer {
         } else c.drawArc(oval, ang(S) - 90f, 300f, false, pa)
         val today = items.filter { it.day == day }.sortedBy { it.start }
         today.forEach {
-            pa.color = Data.color(it.name)
+            pa.strokeWidth = if (nothing) sw * 0.8f else sw
+            pa.color = if (nothing) (if (live && now >= it.start && now < it.end) RED else INK) else Data.color(it.name)
             val a0 = ang(it.start.coerceIn(S, E)); val a1 = ang(it.end.coerceIn(S, E))
             if (it.other) pa.pathEffect = DashPathEffect(floatArrayOf(sw * 0.3f, sw * 0.3f), 0f)
             c.drawArc(oval, a0 - 89f, a1 - a0 - 2f, false, pa)
@@ -106,9 +127,35 @@ object Renderer {
             val a = Math.toRadians(ang(now.coerceIn(S, E)).toDouble())
             val x = cx + (rad * Math.sin(a)).toFloat(); val y = cy - (rad * Math.cos(a)).toFloat()
             val lp = paint(if (lucent) RED else INK).apply { style = Paint.Style.STROKE; strokeWidth = m * 0.012f; strokeCap = Paint.Cap.ROUND }
-            c.drawLine(cx + (x - cx) * 0.62f, cy + (y - cy) * 0.62f, x, y, lp)
-            c.drawCircle(x, y, sw * 0.42f, paint(if (lucent) RED else INK))
+            if (!nothing) c.drawLine(cx + (x - cx) * 0.62f, cy + (y - cy) * 0.62f, x, y, lp)
+            c.drawCircle(x, y, sw * (if (nothing) 0.6f else 0.42f), paint(if (lucent || nothing) RED else INK))
         }
+        if (nothing) {
+            val tp = paint(INK).apply { textAlign = Paint.Align.CENTER; typeface = Fonts.bold }
+            val sp = paint(MUT).apply { textAlign = Paint.Align.CENTER; typeface = Fonts.regular }
+            if (cur != null) {
+                val left = cur.end - now
+                val lt = if (left >= 60) "${left / 60}H ${"%02d".format(left % 60)}M" else "${left}M"
+                fit(tp, cur.name, rad * 1.4f, rad * 0.26f)
+                c.drawText(cur.name, cx, cy - rad * 0.28f, tp)
+                val dp1 = paint(INK).apply { textAlign = Paint.Align.CENTER; typeface = Fonts.dot }
+                fit(dp1, lt, rad * 1.45f, rad * 0.55f)
+                c.drawText(lt, cx, cy + rad * 0.42f, dp1)
+                val rl = Data.roomLabel(cur.room)
+                if (rl.isNotEmpty()) { sp.textSize = rad * 0.15f; c.drawText(rl, cx, cy + rad * 0.74f, sp) }
+            } else {
+                val ttl = when {
+                    live && now < S -> "Antes de clase"
+                    live && now >= E -> "Rematou"
+                    live -> "Libre"
+                    else -> "${today.size} clases"
+                }
+                fit(tp, ttl, rad * 1.5f, rad * 0.3f)
+                sp.textSize = rad * 0.16f
+                c.drawText(if (live) "Agora" else Data.DAYS[day], cx, cy - rad * 0.4f, sp)
+                c.drawText(ttl, cx, cy + tp.textSize * 0.3f, tp)
+            }
+        } else {
         val tp = paint(INK).apply { textAlign = Paint.Align.CENTER; typeface = Fonts.bold }
         val sp = paint(MUT).apply { textAlign = Paint.Align.CENTER }
         val title = when {
@@ -126,6 +173,7 @@ object Renderer {
             val info = listOf(Data.roomLabel(cur.room), "quedan ${cur.end - now} min").filter { s -> s.isNotEmpty() }.joinToString(" · ")
             fit(sp, info, rad * 1.4f, rad * 0.16f)
             c.drawText(info, cx, cy + rad * 0.27f, sp)
+        }
         }
         val nextS = nextItem(items, dow, now)
         if (nextS != null) {
@@ -221,7 +269,75 @@ object Renderer {
         c.drawText(name, r.centerX(), r.centerY() + ip.textSize * 0.35f, ip)
     }
 
+    /** Horario semanal en estilo Nothing: fondo plano, letra de puntos, vermello só para o activo. */
+    private fun scheduleN(w: Int, h: Int, items: List<Item>, today: Int, now: Int): Bitmap {
+        val (S, E) = Data.range(items)
+        val (b, c) = base(w, h)
+        val u = px
+        val left = 12f * u; val right = w - 12f * u
+        val lw = 20f * u
+        val cw = (right - left - lw) / nd
+        val gridTop = 74f * u; val gridBot = h - 12f * u
+        fun y(x: Int) = gridTop + (x.coerceIn(S, E) - S) / (E - S).toFloat() * (gridBot - gridTop)
+
+        // título (nome do horario) e hueco para o botón de recargar
+        val t = title.uppercase()
+        val ascii = t.all { ch -> ch.code < 128 }
+        val tp = paint(INK).apply { typeface = if (ascii) Fonts.dot else Fonts.bold }
+        fit(tp, t, w - left - 54f * u, if (ascii) 20f * u else 16f * u)
+        c.drawText(t, left + 4f * u, 28f * u, tp)
+
+        // días
+        val letters = arrayOf("L", "M", "X", "X", "V", "S", "D")
+        val dp1 = paint(MUT).apply { typeface = Fonts.dot; textSize = 20f * u; textAlign = Paint.Align.CENTER }
+        for (d in 0 until nd) {
+            val cx = left + lw + d * cw + cw / 2f
+            if (d == today) { c.drawCircle(cx, 57f * u, 14f * u, paint(RED)); dp1.color = Color.WHITE } else dp1.color = MUT
+            c.drawText(letters[d], cx, 64f * u, dp1)
+        }
+
+        // horas
+        val hp = paint(MUT).apply { textAlign = Paint.Align.CENTER; textSize = 10f * u; typeface = Fonts.regular }
+        val gl = paint(LINE).apply { strokeWidth = 2f * u; strokeCap = Paint.Cap.ROUND; pathEffect = DashPathEffect(floatArrayOf(0.1f, 6f * u), 0f) }
+        for (hr in ((S + 59) / 60)..(E / 60)) {
+            c.drawLine(left + lw, y(hr * 60), right, y(hr * 60), gl)
+            c.drawText("$hr", left + lw / 2f, y(hr * 60) + 3.5f * u, hp)
+        }
+
+        // celas
+        val cp = paint(NCARD)
+        val ip = paint(INK).apply { textAlign = Paint.Align.CENTER }
+        val rad = minOf(cw * 0.16f, 10f * u)
+        val mr = Color.red(MUT); val mg = Color.green(MUT); val mb = Color.blue(MUT)
+        items.filter { it.day < nd }.forEach {
+            val x0 = left + lw + it.day * cw + 1.5f * u
+            val r = RectF(x0, y(it.start) + 1.5f * u, x0 + cw - 3f * u, y(it.end) - 1.5f * u)
+            if (r.height() < 8f * u) return@forEach
+            if (it.other) drawStripes(c, r, rad, Color.argb(110, mr, mg, mb), 7f * u, 2.4f * u)
+            else c.drawRoundRect(r, rad, rad, cp)
+            val tag = RectF(r.left + 4f * u, r.top + 6f * u, r.left + 7.5f * u, r.bottom - 6f * u)
+            if (tag.height() > 4f * u) c.drawRoundRect(tag, 2f * u, 2f * u, paint(Data.color(it.name)))
+            if (it.day == today && now >= it.start && now < it.end)
+                c.drawRoundRect(r, rad, rad, paint(RED).apply { style = Paint.Style.STROKE; strokeWidth = 2f * u })
+            ip.color = INK
+            if (it.other) ip.setShadowLayer(3f * u, 0f, 0f, NBG) else ip.clearShadowLayer()
+            cellText(c, ip, RectF(r.left + 9f * u, r.top, r.right, r.bottom),
+                it.name, listOf(it.detail, Data.roomLabel(it.room)).filter { s -> s.isNotEmpty() },
+                minOf(r.height() * 0.4f, cw * 0.2f))
+        }
+
+        // liña da hora actual
+        if (today in 0 until nd && now in S..E) {
+            val ly = y(now); val x0 = left + lw + today * cw
+            val np = paint(RED).apply { strokeWidth = 1.8f * u }
+            c.drawLine(x0, ly, x0 + cw, ly, np)
+            c.drawCircle(x0, ly, 3.5f * u, np)
+        }
+        return b
+    }
+
     fun schedule(w: Int, h: Int, items: List<Item>, today: Int, now: Int): Bitmap {
+        if (nothing) return scheduleN(w, h, items, today, now)
         val (S, E) = Data.range(items)
         val (b, c) = base(w, h)
         val pad = w * 0.025f; val hh = h * 0.11f; val lw = w * 0.07f
