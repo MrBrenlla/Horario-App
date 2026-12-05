@@ -106,7 +106,9 @@ object Renderer {
         val oval = RectF(cx - rad, cy - rad, cx + rad, cy + rad)
         fun ang(x: Int) = -150f + (x - S) / (E - S).toFloat() * 300f
         val pa = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = sw; color = LINE }
-        if (lucent || nothing) {
+        if (nothing) {
+            // en Nothing, a pista e as clases debúxanse máis abaixo como puntos
+        } else if (lucent) {
             val dp0 = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 style = Paint.Style.STROKE; strokeWidth = sw * 0.16f; color = LINE; strokeCap = Paint.Cap.ROUND
                 pathEffect = DashPathEffect(floatArrayOf(0.1f, sw * 0.5f), 0f)
@@ -115,6 +117,7 @@ object Renderer {
         } else c.drawArc(oval, ang(S) - 90f, 300f, false, pa)
         val today = items.filter { it.day == day }.sortedBy { it.start }
         today.forEach {
+            if (nothing) return@forEach
             pa.strokeWidth = if (nothing) sw * 0.8f else sw
             pa.color = if (nothing) (if (live && now >= it.start && now < it.end) RED else INK) else Data.color(it.name)
             val a0 = ang(it.start.coerceIn(S, E)); val a1 = ang(it.end.coerceIn(S, E))
@@ -123,7 +126,33 @@ object Renderer {
             pa.pathEffect = null
         }
         val cur = if (live) today.firstOrNull { now >= it.start && now < it.end } else null
-        if (live) {
+        if (nothing) {
+            // Anel de puntos: cada punto é un anaco do día. Clase = punto cheo, "outra" = punto oco,
+            // pausa = punto pequeno e apagado. Na clase actual, o xa pasado vai en vermello.
+            val n = 60
+            val dr = m * 0.0105f
+            val dot = paint(INK)
+            val hollow = paint(INK).apply { style = Paint.Style.STROKE; strokeWidth = dr * 0.55f }
+            for (i in 0 until n) {
+                val a = Math.toRadians((-150f + i * 300f / (n - 1)).toDouble())
+                val t = S + ((i + 0.5f) / n * (E - S)).toInt()
+                val px0 = cx + (rad * Math.sin(a)).toFloat(); val py0 = cy - (rad * Math.cos(a)).toFloat()
+                val slot = today.firstOrNull { s -> t >= s.start && t < s.end }
+                if (slot == null) { dot.color = LINE; c.drawCircle(px0, py0, dr * 0.45f, dot); continue }
+                val elapsed = live && slot === cur && t < now
+                val past = live && slot.end <= now
+                val bc = if (elapsed) RED else INK
+                val col = Color.argb(if (past) 80 else 255, Color.red(bc), Color.green(bc), Color.blue(bc))
+                if (slot.other) { hollow.color = col; c.drawCircle(px0, py0, dr * 0.85f, hollow) }
+                else { dot.color = col; c.drawCircle(px0, py0, dr, dot) }
+            }
+            if (live && now in S..E) {
+                val a = Math.toRadians(ang(now).toDouble())
+                val mk = paint(RED).apply { style = Paint.Style.STROKE; strokeWidth = dr * 0.6f }
+                c.drawCircle(cx + (rad * Math.sin(a)).toFloat(), cy - (rad * Math.cos(a)).toFloat(), dr * 2.1f, mk)
+            }
+        }
+        if (live && !nothing) {
             val a = Math.toRadians(ang(now.coerceIn(S, E)).toDouble())
             val x = cx + (rad * Math.sin(a)).toFloat(); val y = cy - (rad * Math.cos(a)).toFloat()
             val lp = paint(if (lucent) RED else INK).apply { style = Paint.Style.STROKE; strokeWidth = m * 0.012f; strokeCap = Paint.Cap.ROUND }
