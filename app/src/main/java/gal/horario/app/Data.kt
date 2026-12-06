@@ -92,6 +92,56 @@ object Data {
     fun style(c: Context): Int = P(c).getInt("style2", 2)
     fun setStyle(c: Context, s: Int) { P(c).edit().putInt("style2", s).apply() }
 
+    /** Contraste (1 a 21) entre dúas cores. */
+    fun contrastWith(a: Int, b: Int): Double { val x = rl(a); val y = rl(b); return (maxOf(x, y) + 0.05) / (minOf(x, y) + 0.05) }
+
+    // ---------- copia de seguridade ----------
+    private fun uniqueName(c: Context, name: String): String {
+        var n = name; var k = 2
+        while (profiles(c).any { it.second == n }) { n = "$name ($k)"; k++ }
+        return n
+    }
+
+    /** Todos os horarios nun só txt. As liñas "#@..." son comentarios para o lector normal de txt. */
+    fun exportAll(c: Context): String {
+        val sb = StringBuilder("# Copia de seguridade de Horario\n")
+        profiles(c).forEach { (id, name) ->
+            val l = items(c, id)
+            sb.append("#@horario;").append(name.replace(";", ",")).append(';').append(days(c, id)).append('\n')
+            l.map { it.name }.distinct().forEach { n ->
+                sb.append("#@cor;").append(n).append(';').append(String.format("#%06X", color(n) and 0xFFFFFF)).append('\n')
+            }
+            sb.append(serialize(l)).append('\n')
+        }
+        return sb.toString()
+    }
+
+    /** Importa unha copia: crea un horario novo por cada bloque. Devolve cantos creou. */
+    fun importAll(c: Context, text: String): Int {
+        val blocks = mutableListOf<Triple<String, Int, MutableList<String>>>()
+        text.lines().forEach { ln ->
+            val t = ln.trim()
+            if (t.startsWith("#@horario;")) {
+                val p = t.split(";")
+                blocks.add(Triple(p.getOrElse(1) { "Horario" }.ifBlank { "Horario" }, p.getOrNull(2)?.toIntOrNull() ?: 5, mutableListOf()))
+            } else if (blocks.isNotEmpty()) blocks.last().third.add(ln)
+        }
+        blocks.forEach { (name, nd, lines) ->
+            val its = parse(lines.joinToString("\n"))
+            val id = addProfile(c, uniqueName(c, name), null)
+            setDays(c, id, if (nd == 7 || its.any { it.day > 4 }) 7 else 5)
+            saveItems(c, id, its)
+            lines.forEach { ln ->
+                val t = ln.trim()
+                if (t.startsWith("#@cor;")) {
+                    val p = t.split(";")
+                    if (p.size >= 3) try { setCustomColor(c, id, p[1], Color.parseColor(p[2].trim())) } catch (e: Exception) { }
+                }
+            }
+        }
+        return blocks.size
+    }
+
     // ---------- personalización ----------
     fun fontMain(c: Context): String = P(c).getString("fontMain", "geist") ?: "geist"
     fun setFontMain(c: Context, k: String) { P(c).edit().putString("fontMain", k).apply() }

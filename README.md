@@ -1,3 +1,18 @@
-# Horario Widget
-App Android (minSdk 29) con dous widgets: Reloxo do dia e Horario semanal.
-Compilase en GitHub Actions: Actions > Compilar APK > artefacto horario-apk.
+# Horario
+
+App Android (Kotlin, sen dependencias) para ter o horario na pantalla principal.
+
+- Tres widgets: **Reloxo do día**, **Horario semanal** e **Seguinte clase**. Cada widget escolle o horario que mostra.
+- Varios horarios (5 ou 7 días), con importación e exportación en txt e copia de seguridade de todo.
+- Aspectos: Nothing (plano, letra de puntos), Lucent (translúcido) e Cores. Moi personalizable: letras, cores, formas do reloxo...
+
+## Compilar
+Sube o proxecto a GitHub: a pestana **Actions** compila o APK (artefacto `horario-apk`) e executa as probas
+unitarias (`app/src/test`), que non impiden xerar o APK. O APK asínase sempre coa mesma clave (`app/horario.jks`),
+así que cada versión instálase como actualización.
+
+## Formato do txt
+Mira `instrucciones_txt_horario.md`.
+
+## Licenzas
+Geist (Vercel) e Doto (Oliver Lalan) van incluídas en `app/src/main/assets/fonts` con licenza SIL OFL.

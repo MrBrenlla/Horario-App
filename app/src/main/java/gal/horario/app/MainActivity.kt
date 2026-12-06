@@ -40,6 +40,11 @@ class MainActivity : Activity() {
     private val REQ_IMPORT = 1
     private val REQ_EXPORT = 2
     private val REQ_FONT = 3
+    private val REQ_BK_EXPORT = 4
+    private val REQ_BK_IMPORT = 5
+    private lateinit var undoBar: TextView
+    private var undoItems: List<Item>? = null
+    private val ui = android.os.Handler(android.os.Looper.getMainLooper())
 
     private lateinit var homeView: LinearLayout
     private lateinit var editorView: LinearLayout
@@ -151,6 +156,7 @@ class MainActivity : Activity() {
     /** Tocar un widget abre directamente o horario que ese widget mostra. */
     private fun handleIntent(i: Intent?) {
         if (i == null) return
+        if (i.action == Intent.ACTION_VIEW && i.data != null) { val u = i.data!!; i.action = null; importFromView(u); return }
         val want = i.getStringExtra("sid") ?: return
         i.removeExtra("sid")
         if (Data.profiles(this).any { it.first == want }) openSchedule(want)
@@ -209,6 +215,15 @@ class MainActivity : Activity() {
         v.addView(tabs, lp(-1, -2, b = 12))
         list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         v.addView(ScrollView(this).apply { addView(list); isVerticalScrollBarEnabled = false }, lp(-1, 0, wt = 1f))
+        undoBar = TextView(this).apply {
+            textSize = 14f; setTextColor(INK); typeface = Fonts.bold; gravity = Gravity.CENTER
+            background = round(CARD2, 16); setPadding(dp(14), dp(12), dp(14), dp(12)); visibility = View.GONE
+            setOnClickListener {
+                undoItems?.let { items = it.toMutableList(); commit() }
+                undoItems = null; visibility = View.GONE
+            }
+        }
+        v.addView(undoBar, lp(-1, -2, t = 8))
         v.addView(bigButton("+  Engadir clase") { edit(null) }, lp(-1, -2, t = 10))
         applyFont(v)
     }
@@ -289,7 +304,10 @@ class MainActivity : Activity() {
         r1.addView(pill("Importar txt") { startImport() }, lp(-2, -2, r = 6))
         r1.addView(pill("Exportar txt") { startExport() }, lp(-2, -2, r = 6))
         r1.addView(pill("Borrar todo") { confirmClear() })
-        col.addView(r1, lp(-1, -2, b = 24))
+        col.addView(r1, lp(-1, -2, b = 8))
+        val r1b = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        r1b.addView(pill("Copiar un día a outros…") { copyDayDialog() })
+        col.addView(r1b, lp(-1, -2, b = 24))
         col.addView(sectionHead("Horario"), lp(-1, -2, b = 8))
         val r2 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         r2.addView(pill("Duplicar") {
@@ -332,6 +350,17 @@ class MainActivity : Activity() {
             Data.setIconAuto(this, i == 1); Icon.sync(this); renderSettings()
         }, lp(-1, -2, b = 6))
         v.addView(note("O icono pasa á versión clara ou escura segundo o tema. Nalgúns lanzadores, ao cambialo pode desaparecer o atallo da pantalla principal e hai que volver poñelo. Actualízase ao abrir a app ou cando se refresca un widget."))
+        v.addView(sectionHead("Copia de seguridade"), lp(-1, -2, t = 24, b = 8))
+        val bk = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        bk.addView(pill("Exportar todos os horarios") {
+            startActivityForResult(Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                .setType("text/plain").putExtra(Intent.EXTRA_TITLE, "horario-copia.txt"), REQ_BK_EXPORT)
+        }, lp(-2, -2, r = 6))
+        bk.addView(pill("Importar copia") {
+            startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), REQ_BK_IMPORT)
+        })
+        v.addView(bk, lp(-1, -2, b = 6))
+        v.addView(note("Garda todos os horarios, os días e as cores das materias nun só ficheiro."))
         applyFont(v)
     }
 
@@ -419,6 +448,7 @@ class MainActivity : Activity() {
         val hsv = FloatArray(3); Color.colorToHSV(initial, hsv)
         val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(20), dp(8), dp(20), 0) }
         val prev = View(this)
+        val warn = note("")
         val hex = EditText(this).apply { setSingleLine(); setTextColor(INK); setHintTextColor(MUT); hint = "#RRGGBB" }
         fun bar(mx: Int) = SeekBar(this).apply { max = mx; progressDrawable = android.graphics.drawable.ColorDrawable(0) }
         val hue = bar(360); val sat = bar(100); val vl = bar(100)
@@ -434,6 +464,8 @@ class MainActivity : Activity() {
             vl.background = grad(Color.BLACK, Color.HSVToColor(floatArrayOf(hsv[0], hsv[1], 1f)))
             hue.progress = hsv[0].toInt(); sat.progress = (hsv[1] * 100).toInt(); vl.progress = (hsv[2] * 100).toInt()
             if (!fromHex) hex.setText(String.format("#%06X", cur() and 0xFFFFFF))
+            val wbg = Color.parseColor(if (night) "#1D1D1F" else "#EDEDEE")
+            warn.text = if (Data.contrastWith(cur(), wbg) < 2.0) "Aviso: esta cor vese pouco sobre o fondo dos widgets." else ""
             busy = false
         }
         fun listen(b: SeekBar, set: (Float) -> Unit) = b.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
@@ -456,6 +488,7 @@ class MainActivity : Activity() {
         box.addView(note("Saturación"), lp(-1, -2)); box.addView(sat, lp(-1, dp(30), b = 8))
         box.addView(note("Brillo"), lp(-1, -2)); box.addView(vl, lp(-1, dp(30), b = 8))
         box.addView(hex)
+        box.addView(warn, lp(-1, -2, t = 6))
         sync(false)
         applyFont(box)
         AlertDialog.Builder(this, dlg).setTitle("Elixe unha cor").setView(box)
@@ -557,6 +590,55 @@ class MainActivity : Activity() {
         applyFont(v)
     }
 
+    // ---------- desfacer, copiar días, abrir ficheiros ----------
+    private fun showUndo(msg: String, snapshot: List<Item>) {
+        undoItems = snapshot
+        undoBar.text = "$msg  ·  DESFACER"
+        undoBar.visibility = View.VISIBLE
+        ui.removeCallbacksAndMessages(null)
+        ui.postDelayed({ undoBar.visibility = View.GONE; undoItems = null }, 7000)
+    }
+
+    private fun copyDayDialog() {
+        val dn = Data.DAYS.sliceArray(0 until nd)
+        AlertDialog.Builder(this, dlg).setTitle("Que día queres copiar?").setItems(dn) { _, from ->
+            if (items.none { it.day == from }) { toast("${dn[from]} non ten clases"); return@setItems }
+            val idx = (0 until nd).filter { it != from }
+            val names = idx.map { dn[it] }.toTypedArray()
+            val sel = BooleanArray(names.size)
+            AlertDialog.Builder(this, dlg).setTitle("Copiar ${dn[from]} a…")
+                .setMultiChoiceItems(names, sel) { _, i, on -> sel[i] = on }
+                .setPositiveButton("Copiar") { _, _ ->
+                    val src = items.filter { it.day == from }
+                    val add = idx.filterIndexed { i, _ -> sel[i] }.flatMap { d -> src.map { s -> s.copy(day = d) } }
+                    if (add.isEmpty()) toast("Non marcaches ningún día") else {
+                        val snap = items.toList()
+                        items = (items + add).distinct().toMutableList()
+                        commit(); go(1); showUndo("Día copiado", snap)
+                    }
+                }.setNegativeButton("Cancelar", null).show()
+        }.show()
+    }
+
+    /** "Abrir con Horario" desde un txt: crea un horario novo (ou restaura unha copia de seguridade). */
+    private fun importFromView(uri: android.net.Uri) {
+        try {
+            val t = contentResolver.openInputStream(uri)!!.bufferedReader(Charsets.UTF_8).use { it.readText() }.removePrefix("\uFEFF")
+            if (t.contains("#@horario;")) {
+                val k = Data.importAll(this, t)
+                toast("Importados $k horarios"); go(0); return
+            }
+            val n = Data.parse(t)
+            if (n.isEmpty()) { toast("Non atopei clases válidas no ficheiro"); return }
+            ask("Importar ${n.size} sesións como novo horario", "Horario importado") { name ->
+                val id = Data.addProfile(this, name, null)
+                if (n.any { it.day > 4 }) Data.setDays(this, id, 7)
+                Data.saveItems(this, id, n)
+                Refresh.all(this); openSchedule(id)
+            }
+        } catch (e: Exception) { toast("Non se puido ler o ficheiro") }
+    }
+
     // ---------- datos ----------
     private fun commit() {
         if (items.any { it.day > 4 } && Data.days(this, sid) < 7) Data.setDays(this, sid, 7)
@@ -587,6 +669,13 @@ class MainActivity : Activity() {
                 askImport(Data.parse(t.removePrefix("\uFEFF")))
             } else if (req == REQ_FONT) {
                 importFont(uri)
+            } else if (req == REQ_BK_EXPORT) {
+                contentResolver.openOutputStream(uri, "wt")!!.use { it.write(Data.exportAll(this).toByteArray(Charsets.UTF_8)) }
+                toast("Copia exportada")
+            } else if (req == REQ_BK_IMPORT) {
+                val t = contentResolver.openInputStream(uri)!!.bufferedReader(Charsets.UTF_8).use { it.readText() }.removePrefix("\uFEFF")
+                val n = Data.importAll(this, t)
+                if (n == 0) toast("Non parece unha copia de Horario") else { toast("Importados $n horarios"); go(0) }
             }
         } catch (e: Exception) { toast("Non se puido ler ou gardar o ficheiro") }
     }
@@ -606,7 +695,7 @@ class MainActivity : Activity() {
         if (items.isEmpty()) return
         AlertDialog.Builder(this, dlg)
             .setMessage("Queres borrar todas as clases deste horario? Podes exportalas antes.")
-            .setPositiveButton("Borrar") { _, _ -> items.clear(); commit(); toast("Clases borradas") }
+            .setPositiveButton("Borrar") { _, _ -> val snap = items.toList(); items.clear(); commit(); go(1); showUndo("Clases borradas", snap) }
             .setNegativeButton("Cancelar", null).show()
     }
 
@@ -770,7 +859,9 @@ class MainActivity : Activity() {
             .setTitle(if (old == null) "Nova materia" else "Editar materia")
             .setView(ScrollView(this).apply { addView(box) })
             .setPositiveButton("Gardar", null).setNegativeButton("Cancelar", null)
-        if (idx != null) b.setNeutralButton("Eliminar materia") { _, _ -> items.removeAll(group.toSet()); commit() }
+        if (idx != null) b.setNeutralButton("Eliminar materia") { _, _ ->
+            val snap = items.toList(); items.removeAll(group.toSet()); commit(); showUndo("Materia eliminada", snap)
+        }
         val d = b.create(); d.show()
         d.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
             val nm = name.text.toString().trim().replace(";", ",")

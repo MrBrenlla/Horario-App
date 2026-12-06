@@ -5,4 +5,6 @@
     <string name="d_clock">O teu día nun reloxo con arcos de cores</string>
     <string name="d_sched">O horario da semana completo</string>
     <string name="refresh">Recargar</string>
+    <string name="w_next">Seguinte clase</string>
+    <string name="d_next">Só a clase actual ou a seguinte, en grande</string>
 </resources>

@@ -20,6 +20,7 @@ abstract class BaseWidget(private val kind: Int) : AppWidgetProvider() {
 
 class ClockWidget : BaseWidget(0)
 class ScheduleWidget : BaseWidget(1)
+class NextWidget : BaseWidget(2)
 
 class TickReceiver : BroadcastReceiver() {
     companion object { const val REFRESH = "gal.horario.app.REFRESH" }

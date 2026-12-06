@@ -58,7 +58,7 @@ class ConfigActivity : Activity() {
     private fun pick(wid: Int, id: String) {
         Data.setWidgetSchedule(this, wid, id)
         val m = AppWidgetManager.getInstance(this)
-        val kind = if (m.getAppWidgetInfo(wid)?.provider?.className == ScheduleWidget::class.java.name) 1 else 0
+        val kind = Refresh.kindOf(m.getAppWidgetInfo(wid)?.provider?.className)
         Refresh.update(this, m, wid, kind)
         Refresh.schedule(this)
         setResult(RESULT_OK, Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, wid))

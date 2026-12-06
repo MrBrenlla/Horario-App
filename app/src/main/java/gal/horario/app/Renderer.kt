@@ -83,7 +83,7 @@ object Renderer {
     fun darkStyle(): Boolean = dark
 
     private fun paint(c: Int) = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = c }
-    private fun nextItem(items: List<Item>, dow: Int, now: Int): Pair<Item, Int>? {
+    fun nextItem(items: List<Item>, dow: Int, now: Int): Pair<Item, Int>? {
         for (k in 0..7) {
             val d = (dow + k) % 7
             if (d >= nd) continue
@@ -333,7 +333,9 @@ object Renderer {
     }
 
     /** Escribe nome + extras na cela, usando todo o alto: a letra máis grande na que caiba sen cortar palabras. */
-    private fun cellText(c: Canvas, ip: Paint, r: RectF, name: String, extras: List<String>, maxSize: Float) {
+    private fun cellText(c: Canvas, ip: Paint, r: RectF, name: String, extras: List<String>, maxSize: Float, left: Boolean = false) {
+        val tx = if (left) r.left else r.centerX()
+        ip.textAlign = if (left) Paint.Align.LEFT else Paint.Align.CENTER
         val maxW = r.width() * 0.9f
         val availH = r.height() - 6f
         val bold = Fonts.bold
@@ -351,10 +353,10 @@ object Renderer {
                 if (total <= availH) {
                     var y = r.centerY() - total / 2f + size * 0.95f
                     ip.typeface = bold; ip.textSize = size
-                    for (l in nl) { c.drawText(l, r.centerX(), y, ip); y += size * 1.15f }
+                    for (l in nl) { c.drawText(l, tx, y, ip); y += size * 1.15f }
                     y += gap - size * 0.95f + small * 0.95f
                     ip.typeface = Fonts.regular; ip.textSize = small
-                    for (blk in ex) for (l in blk) { c.drawText(l, r.centerX(), y, ip); y += small * 1.15f }
+                    for (blk in ex) for (l in blk) { c.drawText(l, tx, y, ip); y += small * 1.15f }
                     return
                 }
             }
@@ -362,7 +364,47 @@ object Renderer {
         }
         ip.typeface = bold
         fit(ip, name, maxW, 8f)
-        c.drawText(name, r.centerX(), r.centerY() + ip.textSize * 0.35f, ip)
+        c.drawText(name, tx, r.centerY() + ip.textSize * 0.35f, ip)
+    }
+
+    /** Tarxeta pequena: só a clase actual (co tempo que queda) ou a seguinte (coa súa hora). */
+    fun nextCard(w: Int, h: Int, items: List<Item>, dow: Int, now: Int): Bitmap {
+        val (b, c) = base(w, h)
+        val u = px
+        val pad = 14f * u
+        val today = if (dow < nd) items.filter { it.day == dow } else emptyList()
+        val cur = today.firstOrNull { now >= it.start && now < it.end }
+        val nx = if (cur == null) nextItem(items, dow, now) else null
+        val it0: Item? = cur ?: nx?.first
+        if (it0 == null) {
+            val tp = paint(INK).apply { typeface = Fonts.bold; textAlign = Paint.Align.CENTER }
+            fit(tp, "Sen clases", w - 2 * pad, h * 0.2f)
+            c.drawText("Sen clases", w / 2f, h / 2f + tp.textSize * 0.35f, tp)
+            return b
+        }
+        val lab = paint(MUT).apply { typeface = Fonts.regular; textSize = (h * 0.11f).coerceIn(9f * u, 12f * u) }
+        val label = if (cur != null) "AGORA" else when (nx!!.second) {
+            0 -> "SEGUINTE"
+            1 -> "MAÑÁ"
+            else -> "SEGUINTE · " + Data.SHORT[nx.first.day].uppercase()
+        }
+        var lx = pad
+        if (cur != null && (nothing || lucent)) { c.drawCircle(pad + 3.5f * u, pad + lab.textSize * 0.45f, 3.5f * u, paint(RED)); lx = pad + 12f * u }
+        c.drawText(label, lx, pad + lab.textSize * 0.85f, lab)
+        val tsz = (h * 0.26f).coerceIn(14f * u, 34f * u)
+        val tp = paint(INK).apply { typeface = if (nothing) Fonts.dot else Fonts.bold; textSize = tsz }
+        val tt = if (cur != null) { val l = cur.end - now; if (l >= 60) "${l / 60}H ${"%02d".format(l % 60)}M" else "${l}M" } else Data.fmt(it0.start)
+        fit(tp, tt, w - 2 * pad, tsz)
+        c.drawText(tt, pad, h - pad, tp)
+        val top = pad + lab.textSize * 1.5f
+        val bot = h - pad - tp.textSize * 1.3f
+        if (bot - top > 14f * u) {
+            c.drawRoundRect(RectF(pad, top, pad + 4f * u, bot), 2f * u, 2f * u, paint(Data.color(it0.name)))
+            val ip = paint(INK)
+            cellText(c, ip, RectF(pad + 11f * u, top, w - pad, bot), it0.name,
+                listOf(detailOf(it0), roomOf(it0)).filter { s -> s.isNotEmpty() }, minOf((bot - top) * 0.5f, 26f * u), true)
+        }
+        return b
     }
 
     /** Horario semanal en estilo Nothing: fondo plano, letra de puntos, vermello só para o activo. */
