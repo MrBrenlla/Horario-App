@@ -75,14 +75,15 @@ object Data {
         p.edit().putString("ids", (l + id).joinToString(",")).putString("n_$id", name)
             .putString("t_$id", if (copyFrom != null) p.getString("t_$copyFrom", "") else "")
             .putString("c_$id", if (copyFrom != null) p.getString("c_$copyFrom", "") else "")
-            .putInt("d_$id", if (copyFrom != null) p.getInt("d_$copyFrom", 5) else 5).apply()
+            .putInt("d_$id", if (copyFrom != null) p.getInt("d_$copyFrom", 5) else 5)
+            .putString("k_$id", if (copyFrom != null) p.getString("k_$copyFrom", "") else "").apply()
         return id
     }
 
     fun deleteProfile(c: Context, id: String) {
         val l = idList(c); if (l.size <= 1) return
         val rest = l - id
-        val e = P(c).edit().putString("ids", rest.joinToString(",")).remove("n_$id").remove("t_$id").remove("c_$id").remove("d_$id")
+        val e = P(c).edit().putString("ids", rest.joinToString(",")).remove("n_$id").remove("t_$id").remove("c_$id").remove("d_$id").remove("k_$id")
         if (defaultId(c) == id) e.putString("active", rest.first())
         e.apply()
     }
@@ -90,6 +91,46 @@ object Data {
     /** Aspecto dos widgets: 0 = Lucent (translúcido), 1 = Cores (opaco), 2 = Nothing (plano, letra de puntos). */
     fun style(c: Context): Int = P(c).getInt("style2", 2)
     fun setStyle(c: Context, s: Int) { P(c).edit().putInt("style2", s).apply() }
+
+    // ---------- personalización ----------
+    fun fontMain(c: Context): String = P(c).getString("fontMain", "geist") ?: "geist"
+    fun setFontMain(c: Context, k: String) { P(c).edit().putString("fontMain", k).apply() }
+    fun fontNum(c: Context): String = P(c).getString("fontNum", "dot") ?: "dot"
+    fun setFontNum(c: Context, k: String) { P(c).edit().putString("fontNum", k).apply() }
+    fun customFontName(c: Context): String = P(c).getString("fontCustomName", "") ?: ""
+    fun setCustomFontName(c: Context, n: String) { P(c).edit().putString("fontCustomName", n).apply() }
+    fun accent(c: Context): Int = P(c).getInt("accent", Color.parseColor("#D71921"))
+    fun setAccent(c: Context, v: Int) { P(c).edit().putInt("accent", v).apply() }
+    /** Esquinas dos widgets en %, ou -1 para o valor de cada aspecto. */
+    fun radius(c: Context): Int = P(c).getInt("radius", -1)
+    fun setRadius(c: Context, v: Int) { P(c).edit().putInt("radius", v).apply() }
+    /** Cor de fondo do aspecto Nothing (0 = automática segundo o tema). */
+    fun bgColor(c: Context): Int = P(c).getInt("bgColor", 0)
+    fun setBgColor(c: Context, v: Int) { P(c).edit().putInt("bgColor", v).apply() }
+    fun bgAlpha(c: Context): Int = P(c).getInt("bgAlpha", 100)
+    fun setBgAlpha(c: Context, v: Int) { P(c).edit().putInt("bgAlpha", v).apply() }
+    /** Forma do reloxo: 0 anel aberto, 1 círculo, 2 semicírculo, 3 liña (só aspecto Nothing). */
+    fun clockShape(c: Context): Int = P(c).getInt("clockShape", 0)
+    fun setClockShape(c: Context, v: Int) { P(c).edit().putInt("clockShape", v).apply() }
+    /** Marcas do reloxo no aspecto Nothing: 0 puntos, 1 raias, 2 arcos. */
+    fun clockMarks(c: Context): Int = P(c).getInt("clockMarks", 0)
+    fun setClockMarks(c: Context, v: Int) { P(c).edit().putInt("clockMarks", v).apply() }
+    fun showNext(c: Context) = P(c).getBoolean("showNext", true)
+    fun setShowNext(c: Context, v: Boolean) { P(c).edit().putBoolean("showNext", v).apply() }
+    fun showRoom(c: Context) = P(c).getBoolean("showRoom", true)
+    fun setShowRoom(c: Context, v: Boolean) { P(c).edit().putBoolean("showRoom", v).apply() }
+    fun showDetail(c: Context) = P(c).getBoolean("showDetail", true)
+    fun setShowDetail(c: Context, v: Boolean) { P(c).edit().putBoolean("showDetail", v).apply() }
+    fun showRefresh(c: Context) = P(c).getBoolean("showRefresh", true)
+    fun setShowRefresh(c: Context, v: Boolean) { P(c).edit().putBoolean("showRefresh", v).apply() }
+    fun cellScale(c: Context): Int = P(c).getInt("cellScale", 100)
+    fun setCellScale(c: Context, v: Int) { P(c).edit().putInt("cellScale", v).apply() }
+    fun resetCustom(c: Context) {
+        val e = P(c).edit()
+        listOf("fontMain", "fontNum", "accent", "radius", "bgColor", "bgAlpha", "clockShape", "clockMarks",
+            "showNext", "showRoom", "showDetail", "showRefresh", "cellScale").forEach { e.remove(it) }
+        e.apply()
+    }
 
     /** Días do horario activo: 5 (luns a venres) ou 7 (luns a domingo). */
     fun days(c: Context, id: String): Int = P(c).getInt("d_$id", 5)
@@ -110,6 +151,7 @@ object Data {
     fun setIconState(c: Context, v: Int) { P(c).edit().putInt("iconState", v).apply() }
 
     private var colorsFor = ""
+    private var customMap: Map<String, Int> = emptyMap()
     fun load(c: Context, id: String): String { ensure(c); return P(c).getString("t_$id", "") ?: "" }
     fun save(c: Context, id: String, t: String) { ensure(c); P(c).edit().putString("t_$id", t).apply() }
     fun items(c: Context, id: String): List<Item> { loadColors(c, id); val l = parse(load(c, id)); assign(c, id, l); return l }
@@ -119,6 +161,9 @@ object Data {
 
     private fun loadColors(c: Context, id: String) {
         colorsFor = id
+        customMap = (P(c).getString("k_$id", "") ?: "").lines().mapNotNull {
+            val p = it.split("\t"); if (p.size == 2) p[0] to (p[1].toIntOrNull() ?: return@mapNotNull null) else null
+        }.toMap()
         cmap = (P(c).getString("c_$id", "") ?: "").lines().mapNotNull {
             val p = it.split("\t"); if (p.size == 2) p[0] to (p[1].toIntOrNull() ?: return@mapNotNull null) else null
         }.toMap()
@@ -127,6 +172,8 @@ object Data {
     /** Cada materia recibe unha cor distinta (e unha forma igual de distinta) e mantense estable. */
     private fun assign(c: Context, id: String, l: List<Item>) {
         val names = l.map { key(it.name) }.distinct()
+        val kept = customMap.filterKeys { it in names }
+        if (kept != customMap) { customMap = kept; persistCustom(c, id, kept) }
         val out = mutableMapOf<String, Int>(); val used = mutableSetOf<Int>()
         names.forEach { n -> val e = cmap[n]; if (e != null && e in PALETTE.indices && e !in used) { out[n] = e; used.add(e) } }
         names.forEach { n ->
@@ -141,6 +188,17 @@ object Data {
         }
     }
 
+    private fun persistCustom(c: Context, id: String, m: Map<String, Int>) {
+        P(c).edit().putString("k_$id", m.entries.joinToString("\n") { "${it.key}\t${it.value}" }).apply()
+    }
+
+    /** Cor libre (calquera) para unha materia; ten prioridade sobre a paleta. */
+    fun customColor(name: String): Int? = customMap[key(name)]
+    fun setCustomColor(c: Context, id: String, name: String, col: Int) {
+        loadColors(c, id)
+        val m = customMap.toMutableMap(); m[key(name)] = col; customMap = m; persistCustom(c, id, m)
+    }
+
     private fun persist(c: Context, id: String, m: Map<String, Int>) {
         P(c).edit().putString("c_$id", m.entries.joinToString("\n") { "${it.key}\t${it.value}" }).apply()
     }
@@ -152,6 +210,7 @@ object Data {
         val other = m.entries.firstOrNull { it.value == idx && it.key != k }?.key
         if (other != null) { if (old != null) m[other] = old else m.remove(other) }
         m[k] = idx; cmap = m; persist(c, id, m)
+        if (customMap.containsKey(k)) { val cm = customMap.toMutableMap(); cm.remove(k); customMap = cm; persistCustom(c, id, cm) }
     }
 
     /** Agrupa os días que comparten hora, materia e detalle nunha soa liña. */
@@ -186,5 +245,5 @@ object Data {
     }.distinct()
 
     fun shape(n: String): Int = cmap[key(n)] ?: ((key(n).hashCode() and 0x7fffffff) % PALETTE.size)
-    fun color(n: String): Int = Color.parseColor(PALETTE[shape(n)])
+    fun color(n: String): Int = customMap[key(n)] ?: Color.parseColor(PALETTE[shape(n)])
 }

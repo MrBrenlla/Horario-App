@@ -2,8 +2,9 @@ package gal.horario.app
 
 import android.content.Context
 import android.graphics.Typeface
+import java.io.File
 
-/** Geist (a tipografía de Nothing OS 5.0, licenza OFL). Se non carga, usa a letra do sistema. */
+/** Tipografías: Geist e Doto van dentro da app (licenza OFL); o resto son as do sistema ou unha importada. */
 object Fonts {
     var regular: Typeface = Typeface.SANS_SERIF
     var bold: Typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
@@ -11,16 +12,53 @@ object Fonts {
     var dot: Typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
     private var done = false
 
-    fun init(c: Context) {
-        if (done) return
+    val KEYS = listOf("geist", "system", "condensed", "serif", "mono", "cursive", "casual", "dot", "custom")
+
+    fun label(c: Context, k: String): String = when (k) {
+        "geist" -> "Geist (Nothing)"
+        "system" -> "Sistema"
+        "condensed" -> "Condensada"
+        "serif" -> "Serif"
+        "mono" -> "Monoespazada"
+        "cursive" -> "Manuscrita"
+        "casual" -> "Informal"
+        "dot" -> "Puntos (Doto)"
+        else -> "Importada" + Data.customFontName(c).let { if (it.isBlank()) "" else ": $it" }
+    }
+
+    fun customFile(c: Context) = File(c.filesDir, "custom_font")
+
+    fun init(c: Context) { if (done) return; apply(c) }
+    fun reload(c: Context) { apply(c) }
+
+    private fun apply(c: Context) {
         done = true
-        try {
-            regular = Typeface.createFromAsset(c.assets, "fonts/Geist-Regular.ttf")
-            bold = Typeface.createFromAsset(c.assets, "fonts/Geist-Bold.ttf")
-            boldItalic = Typeface.create(bold, Typeface.ITALIC)
-            dot = try {
-                Typeface.Builder(c.assets, "fonts/Doto.ttf").setFontVariationSettings("'wght' 700, 'ROND' 100").build() ?: bold
-            } catch (e: Exception) { bold }
-        } catch (e: Exception) { }
+        regular = make(c, Data.fontMain(c), false)
+        bold = make(c, Data.fontMain(c), true)
+        boldItalic = Typeface.create(bold, Typeface.ITALIC)
+        dot = make(c, Data.fontNum(c), true)
+    }
+
+    /** Versión normal dunha tipografía (para amosala nas listas). */
+    fun preview(c: Context, k: String): Typeface = make(c, k, false)
+
+    private fun make(c: Context, k: String, bold: Boolean): Typeface {
+        val st = if (bold) Typeface.BOLD else Typeface.NORMAL
+        return try {
+            when (k) {
+                "geist" -> Typeface.createFromAsset(c.assets, if (bold) "fonts/Geist-Bold.ttf" else "fonts/Geist-Regular.ttf")
+                "dot" -> Typeface.Builder(c.assets, "fonts/Doto.ttf")
+                    .setFontVariationSettings("'wght' ${if (bold) 700 else 400}, 'ROND' 100").build()
+                    ?: Typeface.create(Typeface.SANS_SERIF, st)
+                "system" -> Typeface.create("sans-serif", st)
+                "condensed" -> Typeface.create("sans-serif-condensed", st)
+                "serif" -> Typeface.create("serif", st)
+                "mono" -> Typeface.create("monospace", st)
+                "cursive" -> Typeface.create("cursive", st)
+                "casual" -> Typeface.create("casual", st)
+                "custom" -> Typeface.create(Typeface.Builder(customFile(c)).build()!!, st)
+                else -> Typeface.create(Typeface.SANS_SERIF, st)
+            }
+        } catch (e: Exception) { Typeface.create(Typeface.SANS_SERIF, st) }
     }
 }

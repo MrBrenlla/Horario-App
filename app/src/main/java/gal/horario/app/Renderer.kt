@@ -20,7 +20,23 @@ object Renderer {
     private var dark = true
     private var HL = Color.argb(38, 255, 255, 255)
     private var SH = Color.parseColor("#1D2137")
-    private val RED = Color.parseColor("#D71921")
+    private var RED = Color.parseColor("#D71921")
+    private var radiusPct = -1
+    private var bgCustom = 0
+    private var bgAlpha = 100
+    private var cshape = 0
+    private var cmarks = 0
+    private var showNext = true
+    private var showRoom = true
+    private var showDetail = true
+    private var cellScale = 1f
+
+    private fun mix(a: Int, b: Int, t: Float): Int = Color.rgb(
+        (Color.red(a) * (1 - t) + Color.red(b) * t).toInt(),
+        (Color.green(a) * (1 - t) + Color.green(b) * t).toInt(),
+        (Color.blue(a) * (1 - t) + Color.blue(b) * t).toInt())
+    private fun roomOf(i: Item) = if (showRoom) Data.roomLabel(i.room) else ""
+    private fun detailOf(i: Item) = if (showDetail) i.detail else ""
 
     /** Escolle estilo (Lucent translúcido ou sólido) e claro/escuro segundo o sistema. */
     fun configure(ctx: Context, sid: String) {
@@ -29,6 +45,10 @@ object Renderer {
         lucent = st == 0
         nothing = st == 2
         title = Data.name(ctx, sid)
+        RED = Data.accent(ctx); radiusPct = Data.radius(ctx); bgCustom = Data.bgColor(ctx); bgAlpha = Data.bgAlpha(ctx)
+        cshape = Data.clockShape(ctx); cmarks = Data.clockMarks(ctx)
+        showNext = Data.showNext(ctx); showRoom = Data.showRoom(ctx); showDetail = Data.showDetail(ctx)
+        cellScale = Data.cellScale(ctx) / 100f
         nd = Data.days(ctx, sid)
         val night = Data.isNight(ctx)
         dark = if (nothing) night else (night || !lucent)
@@ -45,6 +65,13 @@ object Renderer {
             MUT = Color.parseColor(if (dark) "#8E8E93" else "#6D6D72")
             LINE = Color.parseColor(if (dark) "#55555A" else "#B3B3B9")
             HL = if (dark) Color.argb(34, 255, 255, 255) else Color.argb(28, 0, 0, 0)
+            if (bgCustom != 0) {
+                NBG = bgCustom
+                INK = Data.textOn(NBG)
+                NCARD = mix(NBG, INK, 0.1f); MUT = mix(INK, NBG, 0.45f); LINE = mix(INK, NBG, 0.65f)
+                HL = Color.argb(34, Color.red(INK), Color.green(INK), Color.blue(INK))
+                dark = (0.299 * Color.red(NBG) + 0.587 * Color.green(NBG) + 0.114 * Color.blue(NBG)) < 140
+            }
             SH = NBG
         } else {
             INK = Color.parseColor("#F4F0EA"); MUT = Color.parseColor("#A4AAC8"); LINE = Color.parseColor("#3B4268")
@@ -73,10 +100,10 @@ object Renderer {
     private fun base(w: Int, h: Int): Pair<Bitmap, Canvas> {
         val b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val c = Canvas(b)
-        val r = minOf(w, h) * (if (nothing) 0.16f else if (lucent) 0.11f else 0.09f)
+        val r = minOf(w, h) * (if (radiusPct >= 0) radiusPct / 100f else if (nothing) 0.16f else if (lucent) 0.11f else 0.09f)
         val p = Paint(Paint.ANTI_ALIAS_FLAG)
         if (nothing) {
-            p.color = NBG
+            p.color = Color.argb(bgAlpha * 255 / 100, Color.red(NBG), Color.green(NBG), Color.blue(NBG))
             c.drawRoundRect(0f, 0f, w.toFloat(), h.toFloat(), r, r, p)
         } else if (lucent) {
             p.color = if (dark) Color.argb(120, 16, 16, 20) else Color.argb(165, 246, 246, 244)
@@ -101,10 +128,13 @@ object Renderer {
         val m = when { tall -> w.toFloat(); wide -> h / 1.16f; else -> minOf(w.toFloat(), h / 1.16f) }
         val top = if (tall) 0f else (h - m * 1.16f) / 2f
         val cx = if (wide) m / 2f else w / 2f
-        val cy = top + m / 2f
+        val line = nothing && cshape == 3
+        val A0 = when (cshape) { 1 -> 0f; 2 -> -90f; else -> -150f }
+        val SP = when (cshape) { 1 -> 360f; 2 -> 180f; else -> 300f }
+        val cy = top + m * (if (cshape == 2 && !line) 0.62f else 0.5f)
         val rad = m * 0.35f; val sw = m * 0.085f
         val oval = RectF(cx - rad, cy - rad, cx + rad, cy + rad)
-        fun ang(x: Int) = -150f + (x - S) / (E - S).toFloat() * 300f
+        fun ang(x: Int) = A0 + (x - S) / (E - S).toFloat() * SP
         val pa = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = sw; color = LINE }
         if (nothing) {
             // en Nothing, a pista e as clases debúxanse máis abaixo como puntos
@@ -113,8 +143,8 @@ object Renderer {
                 style = Paint.Style.STROKE; strokeWidth = sw * 0.16f; color = LINE; strokeCap = Paint.Cap.ROUND
                 pathEffect = DashPathEffect(floatArrayOf(0.1f, sw * 0.5f), 0f)
             }
-            c.drawArc(oval, ang(S) - 90f, 300f, false, dp0)
-        } else c.drawArc(oval, ang(S) - 90f, 300f, false, pa)
+            c.drawArc(oval, ang(S) - 90f, SP, false, dp0)
+        } else c.drawArc(oval, ang(S) - 90f, SP, false, pa)
         val today = items.filter { it.day == day }.sortedBy { it.start }
         today.forEach {
             if (nothing) return@forEach
@@ -127,29 +157,66 @@ object Renderer {
         }
         val cur = if (live) today.firstOrNull { now >= it.start && now < it.end } else null
         if (nothing) {
-            // Anel de puntos: cada punto é un anaco do día. Clase = punto cheo, "outra" = punto oco,
-            // pausa = punto pequeno e apagado. Na clase actual, o xa pasado vai en vermello.
-            val n = 60
+            val n = if (cshape == 1) 72 else 60
             val dr = m * 0.0105f
             val dot = paint(INK)
             val hollow = paint(INK).apply { style = Paint.Style.STROKE; strokeWidth = dr * 0.55f }
-            for (i in 0 until n) {
-                val a = Math.toRadians((-150f + i * 300f / (n - 1)).toDouble())
-                val t = S + ((i + 0.5f) / n * (E - S)).toInt()
-                val px0 = cx + (rad * Math.sin(a)).toFloat(); val py0 = cy - (rad * Math.cos(a)).toFloat()
-                val slot = today.firstOrNull { s -> t >= s.start && t < s.end }
-                if (slot == null) { dot.color = LINE; c.drawCircle(px0, py0, dr * 0.45f, dot); continue }
-                val elapsed = live && slot === cur && t < now
-                val past = live && slot.end <= now
-                val bc = if (elapsed) RED else INK
-                val col = Color.argb(if (past) 80 else 255, Color.red(bc), Color.green(bc), Color.blue(bc))
-                if (slot.other) { hollow.color = col; c.drawCircle(px0, py0, dr * 0.85f, hollow) }
-                else { dot.color = col; c.drawCircle(px0, py0, dr, dot) }
+            val tick = paint(INK).apply { style = Paint.Style.STROKE; strokeWidth = dr * 0.9f; strokeCap = Paint.Cap.ROUND }
+            val lineY = top + m * 0.93f
+            val lineHalf = rad * 1.15f
+            fun posAt(f: Float): FloatArray =
+                if (line) floatArrayOf(cx - lineHalf + 2f * lineHalf * f, lineY, 0f, -1f)
+                else {
+                    val a = Math.toRadians((A0 + SP * f).toDouble())
+                    val s0 = Math.sin(a).toFloat(); val c0 = Math.cos(a).toFloat()
+                    floatArrayOf(cx + rad * s0, cy - rad * c0, s0, -c0)
+                }
+            fun frac(t: Int) = (t - S).toFloat() / (E - S)
+            fun withAlpha(col: Int, al: Int) = Color.argb(al, Color.red(col), Color.green(col), Color.blue(col))
+            if (cmarks == 2) {
+                val seg = paint(INK).apply { style = Paint.Style.STROKE; strokeWidth = dr * 1.8f }
+                today.forEach { s ->
+                    val al = if (live && s.end <= now) 80 else 255
+                    seg.pathEffect = if (s.other) DashPathEffect(floatArrayOf(dr * 1.6f, dr * 1.6f), 0f) else null
+                    fun part(t0: Int, t1: Int, col: Int) {
+                        if (t1 <= t0) return
+                        seg.color = withAlpha(col, al)
+                        if (line) { val p0 = posAt(frac(t0)); val p1 = posAt(frac(t1)); c.drawLine(p0[0], p0[1], p1[0], p1[1], seg) }
+                        else { val a0 = A0 + SP * frac(t0); val a1 = A0 + SP * frac(t1); c.drawArc(oval, a0 - 90f, a1 - a0, false, seg) }
+                    }
+                    if (live && s === cur) { part(s.start, now, RED); part(now, s.end, INK) } else part(s.start, s.end, INK)
+                }
+            } else {
+                for (i in 0 until n) {
+                    val f = if (cshape == 1 && !line) i.toFloat() / n else i.toFloat() / (n - 1)
+                    val t = S + (((i + 0.5f) / n) * (E - S)).toInt()
+                    val p = posAt(f)
+                    val slot = today.firstOrNull { s -> t >= s.start && t < s.end }
+                    if (cmarks == 1) {
+                        val len = if (slot == null) dr * 1.4f else if (slot.other) dr * 2.0f else dr * 3.4f
+                        tick.color = if (slot == null) LINE else {
+                            val bc = if (live && slot === cur && t < now) RED else INK
+                            withAlpha(bc, if (live && slot.end <= now) 80 else 255)
+                        }
+                        c.drawLine(p[0] - p[2] * len / 2f, p[1] - p[3] * len / 2f, p[0] + p[2] * len / 2f, p[1] + p[3] * len / 2f, tick)
+                    } else {
+                        if (slot == null) { dot.color = LINE; c.drawCircle(p[0], p[1], dr * 0.45f, dot); continue }
+                        val bc = if (live && slot === cur && t < now) RED else INK
+                        val col = withAlpha(bc, if (live && slot.end <= now) 80 else 255)
+                        if (slot.other) { hollow.color = col; c.drawCircle(p[0], p[1], dr * 0.85f, hollow) }
+                        else { dot.color = col; c.drawCircle(p[0], p[1], dr, dot) }
+                    }
+                }
             }
             if (live && now in S..E) {
-                val a = Math.toRadians(ang(now).toDouble())
-                val mk = paint(RED).apply { style = Paint.Style.STROKE; strokeWidth = dr * 0.6f }
-                c.drawCircle(cx + (rad * Math.sin(a)).toFloat(), cy - (rad * Math.cos(a)).toFloat(), dr * 2.1f, mk)
+                val p = posAt(frac(now))
+                if (cmarks == 1) {
+                    tick.color = RED
+                    c.drawLine(p[0] - p[2] * dr * 2.8f, p[1] - p[3] * dr * 2.8f, p[0] + p[2] * dr * 2.8f, p[1] + p[3] * dr * 2.8f, tick)
+                } else {
+                    val mk = paint(RED).apply { style = Paint.Style.STROKE; strokeWidth = dr * 0.6f }
+                    c.drawCircle(p[0], p[1], dr * 2.1f, mk)
+                }
             }
         }
         if (live && !nothing) {
@@ -170,7 +237,7 @@ object Renderer {
                 val dp1 = paint(INK).apply { textAlign = Paint.Align.CENTER; typeface = Fonts.dot }
                 fit(dp1, lt, rad * 1.45f, rad * 0.55f)
                 c.drawText(lt, cx, cy + rad * 0.42f, dp1)
-                val rl = Data.roomLabel(cur.room)
+                val rl = roomOf(cur)
                 if (rl.isNotEmpty()) { sp.textSize = rad * 0.15f; c.drawText(rl, cx, cy + rad * 0.74f, sp) }
             } else {
                 val ttl = when {
@@ -199,16 +266,16 @@ object Renderer {
         c.drawText(if (live) "Agora" else Data.DAYS[day], cx, cy - rad * 0.5f, sp)
         c.drawText(title, cx, cy - rad * 0.1f + tp.textSize * 0.3f, tp)
         if (cur != null) {
-            val info = listOf(Data.roomLabel(cur.room), "quedan ${cur.end - now} min").filter { s -> s.isNotEmpty() }.joinToString(" · ")
+            val info = listOf(roomOf(cur), "quedan ${cur.end - now} min").filter { s -> s.isNotEmpty() }.joinToString(" · ")
             fit(sp, info, rad * 1.4f, rad * 0.16f)
             c.drawText(info, cx, cy + rad * 0.27f, sp)
         }
         }
         val nextS = nextItem(items, dow, now)
-        if (nextS != null) {
+        if (showNext && nextS != null) {
             val (ni, k) = nextS
             val pre = when (k) { 0 -> ""; 1 -> "Mañá "; else -> Data.SHORT[ni.day] + " " }
-            val rl = Data.roomLabel(ni.room)
+            val rl = roomOf(ni)
             val txt = "Seguinte · $pre${Data.fmt(ni.start)} ${ni.name}" + (if (rl.isEmpty()) "" else " · $rl")
             val np2 = paint(INK).apply { textAlign = Paint.Align.CENTER }
             fit(np2, txt, (if (wide) m else w.toFloat()) * 0.94f, m * 0.065f)
@@ -235,7 +302,7 @@ object Renderer {
                 val nm = paint(INK).apply { typeface = (if (it.other) Fonts.boldItalic else Fonts.bold) }
                 fit(nm, it.name, rg.right - nx - 6f, ts)
                 c.drawText(it.name, nx, base, nm)
-                val sub = listOf(it.detail, Data.roomLabel(it.room)).filter { s -> s.isNotEmpty() }.joinToString(" · ")
+                val sub = listOf(detailOf(it), roomOf(it)).filter { s -> s.isNotEmpty() }.joinToString(" · ")
                 if (sub.isNotEmpty()) {
                     val dx = nx + nm.measureText(it.name) + ts * 0.5f
                     val room = rg.right - dx - 6f
@@ -270,7 +337,7 @@ object Renderer {
         val maxW = r.width() * 0.9f
         val availH = r.height() - 6f
         val bold = Fonts.bold
-        var size = maxSize
+        var size = maxSize * cellScale
         while (size >= 6f) {
             val small = size * 0.7f
             ip.typeface = bold; ip.textSize = size
@@ -351,7 +418,7 @@ object Renderer {
             ip.color = INK
             if (it.other) ip.setShadowLayer(3f * u, 0f, 0f, NBG) else ip.clearShadowLayer()
             cellText(c, ip, RectF(r.left + 9f * u, r.top, r.right, r.bottom),
-                it.name, listOf(it.detail, Data.roomLabel(it.room)).filter { s -> s.isNotEmpty() },
+                it.name, listOf(detailOf(it), roomOf(it)).filter { s -> s.isNotEmpty() },
                 minOf(r.height() * 0.4f, cw * 0.2f))
         }
 
@@ -406,7 +473,7 @@ object Renderer {
             if (r.height() > 14f) {
                 ip.color = if (lucent || it.other) INK else Data.textOn(cp.color)
                 if (it.other) ip.setShadowLayer(4f, 0f, 0f, SH) else ip.clearShadowLayer()
-                cellText(c, ip, r, it.name, listOf(it.detail, Data.roomLabel(it.room)).filter { s -> s.isNotEmpty() },
+                cellText(c, ip, r, it.name, listOf(detailOf(it), roomOf(it)).filter { s -> s.isNotEmpty() },
                     minOf(r.height() * 0.45f, cw * 0.22f))
             }
         }

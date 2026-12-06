@@ -7,6 +7,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.res.Configuration
 import android.content.Intent
+import android.view.View
 import android.widget.RemoteViews
 import java.util.Calendar
 
@@ -45,8 +46,8 @@ object Refresh {
                   else Renderer.schedule(w, h, items, if (dow < nd) dow else -1, now)
         val rv = RemoteViews(ctx.packageName, R.layout.widget_image)
         rv.setImageViewBitmap(R.id.img, bmp)
+        rv.setViewVisibility(R.id.refresh, if (kind == 0 && Data.showRefresh(ctx)) View.VISIBLE else View.GONE)
         rv.setInt(R.id.refresh, "setColorFilter", Renderer.iconTint())
-        rv.setInt(R.id.refresh, "setBackgroundResource", if (Renderer.darkStyle()) R.drawable.bg_refresh else R.drawable.bg_refresh_light)
         val open = PendingIntent.getActivity(ctx, id, Intent(ctx, MainActivity::class.java).putExtra("sid", sid),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         rv.setOnClickPendingIntent(R.id.root, open)
