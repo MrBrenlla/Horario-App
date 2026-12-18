@@ -1,0 +1,52 @@
+package gal.horario.app
+
+import android.content.Context
+import android.graphics.Color
+
+/** Copia de seguridade: todos os horarios nun só txt. As liñas `#@...` son comentarios para o lector normal de txt. */
+object Backup {
+    private fun uniqueName(c: Context, name: String): String {
+        var n = name; var k = 2
+        while (Profiles.all(c).any { it.second == n }) { n = "$name ($k)"; k++ }
+        return n
+    }
+
+    fun exportAll(c: Context): String {
+        val sb = StringBuilder("# Copia de seguridade de Horario\n")
+        Profiles.all(c).forEach { (id, name) ->
+            val l = Profiles.items(c, id)
+            sb.append("#@horario;").append(name.replace(";", ",")).append(';').append(Profiles.days(c, id)).append('\n')
+            l.map { it.name }.distinct().forEach { n ->
+                sb.append("#@cor;").append(n).append(';').append(String.format("#%06X", Colors.color(n) and 0xFFFFFF)).append('\n')
+            }
+            sb.append(TxtFormat.serialize(l)).append('\n')
+        }
+        return sb.toString()
+    }
+
+    /** Importa unha copia: crea un horario novo por cada bloque. Devolve cantos creou. */
+    fun importAll(c: Context, text: String): Int {
+        val blocks = mutableListOf<Triple<String, Int, MutableList<String>>>()
+        text.lines().forEach { ln ->
+            val t = ln.trim()
+            if (t.startsWith("#@horario;")) {
+                val p = t.split(";")
+                blocks.add(Triple(p.getOrElse(1) { "Horario" }.ifBlank { "Horario" }, p.getOrNull(2)?.toIntOrNull() ?: 5, mutableListOf()))
+            } else if (blocks.isNotEmpty()) blocks.last().third.add(ln)
+        }
+        blocks.forEach { (name, nd, lines) ->
+            val its = TxtFormat.parse(lines.joinToString("\n"))
+            val id = Profiles.add(c, uniqueName(c, name), null)
+            Profiles.setDays(c, id, if (nd == 7 || its.any { it.day > 4 }) 7 else 5)
+            Profiles.saveItems(c, id, its)
+            lines.forEach { ln ->
+                val t = ln.trim()
+                if (t.startsWith("#@cor;")) {
+                    val p = t.split(";")
+                    if (p.size >= 3) try { Colors.setCustomColor(c, id, p[1], Color.parseColor(p[2].trim())) } catch (e: Exception) { }
+                }
+            }
+        }
+        return blocks.size
+    }
+}

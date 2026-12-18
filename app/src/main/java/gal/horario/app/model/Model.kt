@@ -1,0 +1,25 @@
+package gal.horario.app
+
+/** Unha sesión (day 0 = luns). Os tempos son minutos desde as 0:00. `other` = non é clase (garda, reunión...). */
+data class Item(
+    val day: Int, val start: Int, val end: Int, val name: String, val detail: String,
+    val room: String = "", val other: Boolean = false
+)
+
+object Days {
+    val LONG = arrayOf("Luns", "Martes", "Mércores", "Xoves", "Venres", "Sábado", "Domingo")
+    val SHORT = arrayOf("Lun", "Mar", "Mér", "Xov", "Ven", "Sáb", "Dom")
+}
+
+/** 545 -> "9:05" */
+fun fmtTime(m: Int) = "%d:%02d".format(m / 60, m % 60)
+
+/** "12" -> "Aula 12"; "Lab 2" -> "Lab 2"; "" -> "" */
+fun roomLabel(r: String) = when { r.isBlank() -> ""; r.trim()[0].isDigit() -> "Aula ${r.trim()}"; else -> r.trim() }
+
+/** Rango horario que se debuxa: da primeira clase ao final da última (8:00-15:00 se non hai nada). */
+fun scheduleRange(l: List<Item>): Pair<Int, Int> {
+    if (l.isEmpty()) return 480 to 900
+    val s = l.minOf { it.start }
+    return s to maxOf(l.maxOf { it.end }, s + 60)
+}

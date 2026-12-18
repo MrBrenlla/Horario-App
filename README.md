@@ -11,6 +11,9 @@ Sube o proxecto a GitHub: a pestana **Actions** compila o APK (artefacto `horari
 unitarias (`app/src/test`), que non impiden xerar o APK. O APK asínase sempre coa mesma clave (`app/horario.jks`),
 así que cada versión instálase como actualización.
 
+## Para modificalo
+Mira `PROJECT_MAP.md` (mapa de ficheiros e onde tocar para cada cambio).
+
 ## Formato do txt
 Mira `instrucciones_txt_horario.md`.
 

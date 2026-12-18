@@ -1,0 +1,112 @@
+package gal.horario.app
+
+import android.app.Activity
+import android.app.AlertDialog
+import android.app.TimePickerDialog
+import android.content.Context
+import android.content.Intent
+import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.os.Bundle
+import android.text.Editable
+import android.text.TextUtils
+import android.text.TextWatcher
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.widget.*
+import java.util.Calendar
+
+/** Editor dun horario: pestanas de días, tarxetas de clases, desfacer. */
+class EditorScreen(app: MainActivity) : Screen(app) {
+    private lateinit var tabs: LinearLayout
+    private lateinit var list: LinearLayout
+    private lateinit var edTitle: TextView
+    private lateinit var undoBar: TextView
+    private var undoItems: List<Item>? = null
+    private val ui = android.os.Handler(android.os.Looper.getMainLooper())
+
+    init { build() }
+
+    private fun build() {
+        val v = view
+        val head = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        edTitle = TextView(act).apply {
+            textSize = 26f; setTextColor(INK); typeface = Fonts.bold; setSingleLine(); ellipsize = TextUtils.TruncateAt.END
+            setOnClickListener { go(Nav.HOME) }
+        }
+        head.addView(edTitle, lp(0, -2, r = 8, wt = 1f))
+        head.addView(pill("Opcións") { go(Nav.OPTIONS) })
+        v.addView(head, lp(-1, -2, b = 12))
+        tabs = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL }
+        v.addView(tabs, lp(-1, -2, b = 12))
+        list = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL }
+        v.addView(ScrollView(act).apply { addView(list); isVerticalScrollBarEnabled = false }, lp(-1, 0, wt = 1f))
+        undoBar = TextView(act).apply {
+            textSize = 14f; setTextColor(INK); typeface = Fonts.bold; gravity = Gravity.CENTER
+            background = round(CARD2, 16); setPadding(dp(14), dp(12), dp(14), dp(12)); visibility = View.GONE
+            setOnClickListener {
+                undoItems?.let { items = it.toMutableList(); commit() }
+                undoItems = null; visibility = View.GONE
+            }
+        }
+        v.addView(undoBar, lp(-1, -2, t = 8))
+        v.addView(bigButton("+  Engadir clase") { app.classEditor.open(null) }, lp(-1, -2, t = 10))
+        applyFont(v)
+    }
+
+    override fun render() {
+        if (day >= nd) day = 0
+        Colors.useColors(act, sid)
+        edTitle.text = "‹  ${Profiles.name(act, sid)}"
+        tabs.removeAllViews()
+        Days.SHORT.take(nd).forEachIndexed { i, n ->
+            val on = i == day
+            tabs.addView(TextView(act).apply {
+                text = n; gravity = Gravity.CENTER; textSize = 14f; typeface = Fonts.bold
+                setTextColor(if (on) DARK else INK)
+                background = round(if (on) INK else CARD, 20)
+                setPadding(0, dp(11), 0, dp(11))
+                setOnClickListener { day = i; render() }
+            }, lp(0, -2, l = if (i == 0) 0 else 5, wt = 1f))
+        }
+        list.removeAllViews()
+        val rows = items.withIndex().filter { it.value.day == day }.sortedBy { it.value.start }
+        if (rows.isEmpty()) {
+            list.addView(TextView(act).apply {
+                text = if (items.isEmpty()) "Este horario está baleiro.\nEngade clases, ou importa un ficheiro .txt desde «Opcións»."
+                       else "Sen clases este día."
+                textSize = 15f; setTextColor(MUT); gravity = Gravity.CENTER
+            }, lp(-1, -2, t = 50, b = 24))
+        }
+        rows.forEach { (idx, row) ->
+            val card = LinearLayout(act).apply {
+                orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+                background = if (row.other) StripeDrawable(Color.TRANSPARENT, CARD2, dp(24).toFloat(), dp(14).toFloat(), dp(9).toFloat()) else round(CARD, 24)
+                setPadding(dp(12), dp(12), dp(16), dp(12))
+                setOnClickListener { app.classEditor.open(idx) }
+            }
+            card.addView(View(act).apply { background = round(Colors.color(row.name), 4) },
+                LinearLayout.LayoutParams(dp(6), dp(46)).apply { rightMargin = dp(14) })
+            val tx = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL }
+            tx.addView(TextView(act).apply { text = row.name; textSize = 19f; setTextColor(INK); typeface = Fonts.bold })
+            val sub = listOf(row.detail, roomLabel(row.room)).filter { s -> s.isNotEmpty() }.joinToString(" · ")
+            if (sub.isNotEmpty()) tx.addView(TextView(act).apply { text = sub; textSize = 13f; setTextColor(MUT) })
+            card.addView(tx, lp(0, -2, wt = 1f))
+            card.addView(TextView(act).apply {
+                text = "${fmtTime(row.start)}\n${fmtTime(row.end)}"; textSize = 13f; setTextColor(MUT); gravity = Gravity.END
+            })
+            list.addView(card, lp(-1, -2, b = 8))
+        }
+        applyFont(tabs); applyFont(list)
+    }
+
+    fun showUndo(msg: String, snapshot: List<Item>) {
+        undoItems = snapshot
+        undoBar.text = "$msg  ·  DESFACER"
+        undoBar.visibility = View.VISIBLE
+        ui.removeCallbacksAndMessages(null)
+        ui.postDelayed({ undoBar.visibility = View.GONE; undoItems = null }, 7000)
+    }
+}
