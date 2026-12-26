@@ -64,6 +64,8 @@ Os widgets son **imaxes** (Bitmap debuxado con Canvas) dentro de `res/layout/wid
 | Cando se actualizan os widgets | `widget/Alarms.kt` |
 | Textos visibles / idiomas | `res/values/strings.xml` (nunca escritos no código; nos widgets `str(R.string.x)`). Outro idioma: `res/values-XX/strings.xml` |
 | Engadir widget desde a app / vistas previas | `ui/PinWidget.kt`, `res/drawable*-nodpi/preview_*.png` |
+| Aspecto por defecto e aspecto «Sistema» | `data/Settings.kt::look`, `render/Look.kt::systemColors` |
+| Letras do teléfono (listado, filtro, NDot/NType) | `render/PhoneFonts.kt` |
 | Formato do txt | `data/TxtFormat.kt` (+ `instrucciones_txt_horario.md`) |
 | Cores das materias | `data/Colors.kt` (UI: swatches en `ui/ClassEditor.kt`) |
 | Campos dunha sesión | `model/Model.kt::Item`, `data/TxtFormat.kt`, `ui/ClassEditor.kt`, e os debuxantes |

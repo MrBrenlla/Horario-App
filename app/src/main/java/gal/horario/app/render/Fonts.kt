@@ -12,10 +12,11 @@ object Fonts {
     var dot: Typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
     private var done = false
 
-    val KEYS = listOf("geist", "system", "condensed", "serif", "mono", "cursive", "casual", "dot", "custom")
+    /** Primeiro as da app, despois as xenéricas, as do teléfono e a importada. */
+    fun keys(): List<String> = listOf("geist", "dot", "system", "condensed", "serif", "mono", "cursive", "casual") + PhoneFonts.keys + "custom"
 
     fun label(c: Context, k: String): String = when (k) {
-        "geist" -> "Geist (Nothing)"
+        "geist" -> "Geist"
         "system" -> c.getString(R.string.system)
         "condensed" -> c.getString(R.string.font_condensed)
         "serif" -> "Serif"
@@ -23,7 +24,7 @@ object Fonts {
         "cursive" -> c.getString(R.string.font_cursive)
         "casual" -> c.getString(R.string.font_casual)
         "dot" -> c.getString(R.string.font_dots)
-        else -> c.getString(R.string.font_imported_name) + Settings.customFontName.get(c).let { if (it.isBlank()) "" else ": $it" }
+        else -> if (k.startsWith(PhoneFonts.PREFIX)) PhoneFonts.label(k) else c.getString(R.string.font_imported_name) + Settings.customFontName.get(c).let { if (it.isBlank()) "" else ": $it" }
     }
 
     fun customFile(c: Context) = File(c.filesDir, "custom_font")
@@ -33,10 +34,10 @@ object Fonts {
 
     private fun apply(c: Context) {
         done = true
-        regular = make(c, Settings.fontMain.get(c), false)
-        bold = make(c, Settings.fontMain.get(c), true)
+        regular = make(c, Settings.font(c, Settings.fontMain, "fontMain"), false)
+        bold = make(c, Settings.font(c, Settings.fontMain, "fontMain"), true)
         boldItalic = Typeface.create(bold, Typeface.ITALIC)
-        dot = make(c, Settings.fontNum.get(c), true)
+        dot = make(c, Settings.font(c, Settings.fontNum, "fontNum"), true)
     }
 
     /** Versión normal dunha tipografía (para amosala nas listas). */
@@ -57,7 +58,8 @@ object Fonts {
                 "cursive" -> Typeface.create("cursive", st)
                 "casual" -> Typeface.create("casual", st)
                 "custom" -> Typeface.create(Typeface.Builder(customFile(c)).build()!!, st)
-                else -> Typeface.create(Typeface.SANS_SERIF, st)
+                // letra do teléfono; se xa non existe (actualización do sistema), a da app
+                else -> PhoneFonts.typeface(k, bold) ?: make(c, "geist", bold)
             }
         } catch (e: Exception) { Typeface.create(Typeface.SANS_SERIF, st) }
     }

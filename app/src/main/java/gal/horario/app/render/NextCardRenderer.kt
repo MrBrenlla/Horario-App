@@ -4,6 +4,7 @@ import android.graphics.*
 import gal.horario.app.Look.INK
 import gal.horario.app.Look.MUT
 import gal.horario.app.Look.lucent
+import gal.horario.app.Look.system
 import gal.horario.app.Look.nothing
 import gal.horario.app.Look.px
 import gal.horario.app.Look.nd
@@ -32,7 +33,7 @@ object NextCardRenderer {
             else -> str(R.string.label_next_day, Look.res.getStringArray(R.array.days_short)[nx.first.day].uppercase())
         }
         var lx = pad
-        if (cur != null && (nothing || lucent)) { c.drawCircle(pad + 3.5f * u, pad + lab.textSize * 0.45f, 3.5f * u, paint(RED)); lx = pad + 12f * u }
+        if (cur != null && (nothing || lucent || system)) { c.drawCircle(pad + 3.5f * u, pad + lab.textSize * 0.45f, 3.5f * u, paint(RED)); lx = pad + 12f * u }
         c.drawText(label, lx, pad + lab.textSize * 0.85f, lab)
         val tsz = (h * 0.26f).coerceIn(14f * u, 34f * u)
         val tp = paint(INK).apply { typeface = if (nothing) Fonts.dot else Fonts.bold; textSize = tsz }

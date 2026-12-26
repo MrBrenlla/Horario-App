@@ -31,9 +31,9 @@ class SettingsScreen(app: MainActivity) : Screen(app) {
         }, lp(-1, -2, b = 6))
         v.addView(note(act.getString(R.string.theme_note)), lp(-1, -2, b = 24))
         v.addView(sectionHead(act.getString(R.string.style_section)), lp(-1, -2, b = 8))
-        val styleIds = listOf(2, 0, 1)
-        v.addView(seg(listOf("Nothing", "Lucent", act.getString(R.string.style_colors)), styleIds.indexOf(Settings.style.get(act))) { i ->
-            Settings.style.set(act, styleIds[i]); Refresh.all(act); render()
+        val styleIds = listOf(3, 2, 0, 1)
+        v.addView(seg(listOf(act.getString(R.string.system), "Nothing", "Lucent", act.getString(R.string.style_colors)), styleIds.indexOf(Settings.look(act))) { i ->
+            Settings.style.set(act, styleIds[i]); Fonts.reload(act); Refresh.all(act); MainActivity.reopen = Nav.SETTINGS; act.recreate()
         }, lp(-1, -2, b = 6))
         v.addView(note(act.getString(R.string.style_note)), lp(-1, -2, b = 24))
         v.addView(sectionHead(act.getString(R.string.icon_section)), lp(-1, -2, b = 8))

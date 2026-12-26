@@ -13,9 +13,12 @@ object Look {
     var INK = Color.parseColor("#F4F0EA")
     var MUT = Color.parseColor("#A4AAC8")
     var LINE = Color.parseColor("#3B4268")
-    val DARK = Color.parseColor("#1D2137")
+    var DARK = Color.parseColor("#1D2137")
     var lucent = false
     var nothing = false
+    var system = false
+    /** Esquinas estándar dos widgets do sistema, en dp (aspecto Sistema). */
+    var systemRadius = 16f
     var NBG = Color.parseColor("#1D1D1F")
     var NCARD = Color.parseColor("#2C2C2F")
     var title = ""
@@ -40,9 +43,11 @@ object Look {
     fun configure(ctx: Context, sid: String) {
         Fonts.init(ctx)
         res = ctx.resources
-        val st = Settings.style.get(ctx)
+        val st = Settings.look(ctx)
         lucent = st == 0
         nothing = st == 2
+        system = st == 3
+        DARK = Color.parseColor("#1D2137")
         title = Profiles.name(ctx, sid)
         RED = Settings.accent.get(ctx); radiusPct = Settings.radius.get(ctx); bgCustom = Settings.bgColor.get(ctx); bgAlpha = Settings.bgAlpha.get(ctx)
         cshape = Settings.clockShape.get(ctx); cmarks = Settings.clockMarks.get(ctx)
@@ -50,8 +55,10 @@ object Look {
         cellScale = Settings.cellScale.get(ctx) / 100f
         nd = Profiles.days(ctx, sid)
         val night = Settings.isNight(ctx)
-        dark = if (nothing) night else (night || !lucent)
-        if (lucent) {
+        dark = if (nothing || system) night else (night || !lucent)
+        if (system) {
+            systemColors(ctx)
+        } else if (lucent) {
             INK = Color.parseColor(if (dark) "#F5F5F3" else "#131316")
             MUT = Color.parseColor(if (dark) "#B4B4BC" else "#55555D")
             LINE = if (dark) Color.argb(110, 255, 255, 255) else Color.argb(100, 0, 0, 0)
@@ -76,6 +83,28 @@ object Look {
             INK = Color.parseColor("#F4F0EA"); MUT = Color.parseColor("#A4AAC8"); LINE = Color.parseColor("#3B4268")
             HL = Color.argb(38, 255, 255, 255); SH = DARK
         }
+    }
+
+    /** Android 12 ou superior: cores do fondo de pantalla (Material You). Antes: paleta neutra. */
+    private fun systemColors(ctx: Context) {
+        fun pick(light: String, night: String) = Color.parseColor(if (dark) night else light)
+        if (android.os.Build.VERSION.SDK_INT >= 31) {
+            fun col(light: Int, night: Int) = ctx.getColor(if (dark) night else light)
+            NBG = col(android.R.color.system_neutral1_50, android.R.color.system_neutral1_900)
+            INK = col(android.R.color.system_neutral1_900, android.R.color.system_neutral1_50)
+            MUT = col(android.R.color.system_neutral2_600, android.R.color.system_neutral2_300)
+            LINE = col(android.R.color.system_neutral2_200, android.R.color.system_neutral2_700)
+            if (!Prefs.sp(ctx).contains("accent")) RED = col(android.R.color.system_accent1_600, android.R.color.system_accent1_200)
+            val res = ctx.resources
+            systemRadius = res.getDimension(android.R.dimen.system_app_widget_background_radius) / res.displayMetrics.density
+        } else {
+            NBG = pick("#F7F7F9", "#1C1C1F"); INK = pick("#1B1B1F", "#F3F3F6")
+            MUT = pick("#5F5F68", "#ABABB4"); LINE = pick("#DADAE0", "#45454D")
+            if (!Prefs.sp(ctx).contains("accent")) RED = pick("#3B5BDB", "#AFC0FF")
+            systemRadius = 16f
+        }
+        HL = Color.argb(34, Color.red(INK), Color.green(INK), Color.blue(INK))
+        SH = NBG; DARK = NBG
     }
 
     fun iconTint(): Int = INK

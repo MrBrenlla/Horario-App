@@ -40,7 +40,7 @@ class CustomizeScreen(app: MainActivity) : Screen(app) {
     }
 
     private fun chooseFont(title: String, cur: String, pick: (String) -> Unit) {
-        val keys = Fonts.KEYS.filter { it != "custom" || Fonts.customFile(act).exists() }
+        val keys = Fonts.keys().filter { it != "custom" || Fonts.customFile(act).exists() }
         val names = keys.map { Fonts.label(act, it) }
         val adapter = object : ArrayAdapter<String>(act, android.R.layout.simple_list_item_single_choice, names) {
             override fun getView(p: Int, cv: View?, parent: ViewGroup): View {
@@ -95,8 +95,8 @@ class CustomizeScreen(app: MainActivity) : Screen(app) {
         val col = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL }
         // letras
         col.addView(sectionHead(act.getString(R.string.fonts_section)), lp(-1, -2, b = 8))
-        col.addView(fontRow(act.getString(R.string.font_main), Settings.fontMain.get(act)) { k -> Settings.fontMain.set(act, k); fontChanged() }, lp(-1, -2, b = 8))
-        col.addView(fontRow(act.getString(R.string.font_numbers), Settings.fontNum.get(act)) { k -> Settings.fontNum.set(act, k); fontChanged() }, lp(-1, -2, b = 8))
+        col.addView(fontRow(act.getString(R.string.font_main), Settings.font(act, Settings.fontMain, "fontMain")) { k -> Settings.fontMain.set(act, k); fontChanged() }, lp(-1, -2, b = 8))
+        col.addView(fontRow(act.getString(R.string.font_numbers), Settings.font(act, Settings.fontNum, "fontNum")) { k -> Settings.fontNum.set(act, k); fontChanged() }, lp(-1, -2, b = 8))
         col.addView(pill(act.getString(R.string.font_import)) { app.files.startFontImport() }, lp(-2, -2, b = 24))
         // cores
         col.addView(sectionHead(act.getString(R.string.colors_section)), lp(-1, -2, b = 8))

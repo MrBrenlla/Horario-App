@@ -7,15 +7,22 @@ import gal.horario.app.Look.NBG
 import gal.horario.app.Look.dark
 import gal.horario.app.Look.radiusPct
 import gal.horario.app.Look.bgAlpha
+import gal.horario.app.Look.system
+import gal.horario.app.Look.systemRadius
+import gal.horario.app.Look.px
 
-/** Fondo do widget segundo o aspecto (Nothing, Lucent ou Cores). */
+/** Fondo do widget segundo o aspecto (Nothing, Lucent, Cores ou Sistema). */
 fun baseBitmap(w: Int, h: Int): Pair<Bitmap, Canvas> {
     val b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
     val c = Canvas(b)
-    val r = minOf(w, h) * (if (radiusPct >= 0) radiusPct / 100f else if (nothing) 0.16f else if (lucent) 0.11f else 0.09f)
+    val r = if (system && radiusPct < 0) minOf(systemRadius * px, minOf(w, h) / 2f)
+        else minOf(w, h) * (if (radiusPct >= 0) radiusPct / 100f else if (nothing) 0.16f else if (lucent) 0.11f else 0.09f)
     val p = Paint(Paint.ANTI_ALIAS_FLAG)
     if (nothing) {
         p.color = Color.argb(bgAlpha * 255 / 100, Color.red(NBG), Color.green(NBG), Color.blue(NBG))
+        c.drawRoundRect(0f, 0f, w.toFloat(), h.toFloat(), r, r, p)
+    } else if (system) {
+        p.color = NBG
         c.drawRoundRect(0f, 0f, w.toFloat(), h.toFloat(), r, r, p)
     } else if (lucent) {
         p.color = if (dark) Color.argb(120, 16, 16, 20) else Color.argb(165, 246, 246, 244)

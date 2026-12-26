@@ -5,6 +5,7 @@ import gal.horario.app.Look.INK
 import gal.horario.app.Look.MUT
 import gal.horario.app.Look.LINE
 import gal.horario.app.Look.lucent
+import gal.horario.app.Look.system
 import gal.horario.app.Look.nothing
 import gal.horario.app.Look.title
 import gal.horario.app.Look.nd
@@ -150,7 +151,7 @@ private class ClockScene(
             val x = cx + (rad * Math.sin(a)).toFloat(); val y = cy - (rad * Math.cos(a)).toFloat()
             val lp = paint(if (lucent) RED else INK).apply { style = Paint.Style.STROKE; strokeWidth = m * 0.012f; strokeCap = Paint.Cap.ROUND }
             if (!nothing) c.drawLine(cx + (x - cx) * 0.62f, cy + (y - cy) * 0.62f, x, y, lp)
-            c.drawCircle(x, y, sw * (if (nothing) 0.6f else 0.42f), paint(if (lucent || nothing) RED else INK))
+            c.drawCircle(x, y, sw * (if (nothing) 0.6f else 0.42f), paint(if (lucent || nothing || system) RED else INK))
         }
     }
 

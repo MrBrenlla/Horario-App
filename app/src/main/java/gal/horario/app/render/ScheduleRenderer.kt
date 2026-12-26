@@ -6,6 +6,7 @@ import gal.horario.app.Look.MUT
 import gal.horario.app.Look.LINE
 import gal.horario.app.Look.DARK
 import gal.horario.app.Look.lucent
+import gal.horario.app.Look.system
 import gal.horario.app.Look.nothing
 import gal.horario.app.Look.nd
 import gal.horario.app.Look.dark
@@ -66,7 +67,7 @@ object ScheduleClassic {
         }
         if (today in 0 until nd && now in S..E) {
             val ly = y(now); val x0 = lw + today * cw
-            val np = paint(if (lucent) RED else Color.WHITE).apply { strokeWidth = 3f }
+            val np = paint(if (lucent || system) RED else Color.WHITE).apply { strokeWidth = 3f }
             c.drawLine(x0, ly, x0 + cw, ly, np)
             c.drawCircle(x0, ly, 6f, np)
         }

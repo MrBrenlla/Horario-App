@@ -95,7 +95,7 @@
     <string name="theme_note">«Sistema» segue o modo claro ou escuro do teléfono.</string>
     <string name="style_section">Aspecto dos widgets</string>
     <string name="style_colors">Cores</string>
-    <string name="style_note">Nothing: fondo plano e letra de puntos, como os widgets de Nothing OS 5.0. Lucent: translúcido. Cores: opaco, con cores fortes por materia.</string>
+    <string name="style_note">Sistema: cores, letra e esquinas do teu móbil. Nothing: fondo plano e letra de puntos, como os widgets de Nothing OS 5.0. Lucent: translúcido. Cores: opaco, con cores fortes por materia.</string>
     <string name="icon_section">Icono da app</string>
     <string name="icon_fixed">Fixo</string>
     <string name="icon_theme">Segundo o tema</string>

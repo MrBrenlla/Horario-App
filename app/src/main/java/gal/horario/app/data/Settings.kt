@@ -6,7 +6,8 @@ import android.graphics.Color
 
 /** Axustes globais da app e dos widgets. Para engadir un: unha liña `val` aquí e usalo con `.get(ctx)` / `.set(ctx, v)`. */
 object Settings {
-    /** Aspecto dos widgets: 0 = Lucent (translúcido), 1 = Cores (opaco), 2 = Nothing (plano, letra de puntos). */
+    /** Aspecto dos widgets: 0 = Lucent (translúcido), 1 = Cores (opaco), 2 = Nothing (plano, letra de puntos),
+     *  3 = Sistema (Material You). Ler sempre con `look(ctx)`, que escolle o valor inicial. */
     val style = Pref("style2", 2)
     /** Tema: 0 = sistema, 1 = claro, 2 = escuro. */
     val theme = Pref("theme", 0)
@@ -35,6 +36,27 @@ object Settings {
 
     private val customizable: List<Pref<*>> = listOf(fontMain, fontNum, accent, radius, bgColor, bgAlpha,
         clockShape, clockMarks, showNext, showRoom, showDetail, showRefresh, cellScale)
+
+    /** Aspecto actual. A primeira vez: Nothing en móbiles Nothing (e en instalacións que xa existían), Sistema no resto. */
+    fun look(c: Context): Int {
+        if (!Prefs.sp(c).contains("style2")) {
+            val info = c.packageManager.getPackageInfo(c.packageName, 0)
+            val keep = android.os.Build.MANUFACTURER.equals("Nothing", true) || info.lastUpdateTime > info.firstInstallTime
+            style.set(c, if (keep) 2 else 3)
+        }
+        return style.get(c)
+    }
+
+    /** Letra en uso. Se non se escolleu ningunha: co aspecto Sistema a do teléfono; co Nothing, a oficial se está. */
+    fun font(c: Context, pref: Pref<String>, key: String): String {
+        val look = look(c)
+        if (Prefs.sp(c).contains(key)) return pref.get(c)
+        return when (look) {
+            3 -> "system"
+            2 -> PhoneFonts.nothing(key == "fontNum") ?: pref.get(c)
+            else -> pref.get(c)
+        }
+    }
 
     fun resetCustom(c: Context) { customizable.forEach { it.reset(c) } }
 
