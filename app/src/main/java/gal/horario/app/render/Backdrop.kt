@@ -10,6 +10,8 @@ import gal.horario.app.Look.bgAlpha
 import gal.horario.app.Look.system
 import gal.horario.app.Look.systemRadius
 import gal.horario.app.Look.px
+import gal.horario.app.Look.contrast
+import gal.horario.app.Look.INK
 
 /** Fondo do widget segundo o aspecto (Nothing, Lucent, Cores ou Sistema). */
 fun baseBitmap(w: Int, h: Int): Pair<Bitmap, Canvas> {
@@ -24,6 +26,10 @@ fun baseBitmap(w: Int, h: Int): Pair<Bitmap, Canvas> {
     } else if (system) {
         p.color = NBG
         c.drawRoundRect(0f, 0f, w.toFloat(), h.toFloat(), r, r, p)
+        if (contrast) {
+            p.style = Paint.Style.STROKE; p.strokeWidth = 2f * px; p.color = INK
+            c.drawRoundRect(px, px, w - px, h - px, r, r, p)
+        }
     } else if (lucent) {
         p.color = if (dark) Color.argb(120, 16, 16, 20) else Color.argb(165, 246, 246, 244)
         c.drawRoundRect(0f, 0f, w.toFloat(), h.toFloat(), r, r, p)

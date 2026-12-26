@@ -7,6 +7,7 @@ import gal.horario.app.Look.LINE
 import gal.horario.app.Look.DARK
 import gal.horario.app.Look.lucent
 import gal.horario.app.Look.system
+import gal.horario.app.Look.contrast
 import gal.horario.app.Look.nothing
 import gal.horario.app.Look.nd
 import gal.horario.app.Look.dark
@@ -38,7 +39,7 @@ object ScheduleClassic {
             c.drawText(Look.res.getStringArray(R.array.days_short)[d], x0 + cw / 2, pad + hh * 0.62f, tp)
         }
         val lp = paint(LINE).apply {
-            strokeWidth = if (lucent) 3f else 1f
+            strokeWidth = if (lucent || contrast) 3f else 1f
             if (lucent) { strokeCap = Paint.Cap.ROUND; pathEffect = DashPathEffect(floatArrayOf(0.1f, 9f), 0f) }
         }
         mp.textSize = hh * 0.34f
@@ -58,6 +59,8 @@ object ScheduleClassic {
                 if (it.other) drawStripes(c, r, 12f, Color.argb(170, rr, gg, bb), 18f, 6f)
                 else { cp.color = Color.argb(if (dark) 125 else 135, rr, gg, bb); c.drawRoundRect(r, 12f, 12f, cp); cp.color = col }
             } else if (it.other) drawStripes(c, r, 10f, cp.color, 18f, 7f) else c.drawRoundRect(r, 10f, 10f, cp)
+            // contorno para que ningunha cor se confunda co fondo
+            if (contrast) c.drawRoundRect(r, 10f, 10f, paint(INK).apply { style = Paint.Style.STROKE; strokeWidth = 2f })
             if (r.height() > 14f) {
                 ip.color = if (lucent || it.other) INK else Colors.textOn(cp.color)
                 if (it.other) ip.setShadowLayer(4f, 0f, 0f, SH) else ip.clearShadowLayer()

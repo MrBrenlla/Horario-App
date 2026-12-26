@@ -31,10 +31,12 @@ class SettingsScreen(app: MainActivity) : Screen(app) {
         }, lp(-1, -2, b = 6))
         v.addView(note(act.getString(R.string.theme_note)), lp(-1, -2, b = 24))
         v.addView(sectionHead(act.getString(R.string.style_section)), lp(-1, -2, b = 8))
-        val styleIds = listOf(3, 2, 0, 1)
-        v.addView(seg(listOf(act.getString(R.string.system), "Nothing", "Lucent", act.getString(R.string.style_colors)), styleIds.indexOf(Settings.look(act))) { i ->
-            Settings.style.set(act, styleIds[i]); Fonts.reload(act); Refresh.all(act); MainActivity.reopen = Nav.SETTINGS; act.recreate()
-        }, lp(-1, -2, b = 6))
+        // dúas filas: cinco opcións nunha soa non caben
+        fun styles(ids: List<Int>, names: List<String>) = seg(names, ids.indexOf(Settings.look(act))) { i ->
+            Settings.style.set(act, ids[i]); Fonts.reload(act); Refresh.all(act); MainActivity.reopen = Nav.SETTINGS; act.recreate()
+        }
+        v.addView(styles(listOf(3, 2, 0), listOf(act.getString(R.string.system), "Nothing", "Lucent")), lp(-1, -2, b = 6))
+        v.addView(styles(listOf(1, 4), listOf(act.getString(R.string.style_colors), act.getString(R.string.style_contrast))), lp(-1, -2, b = 6))
         v.addView(note(act.getString(R.string.style_note)), lp(-1, -2, b = 24))
         v.addView(sectionHead(act.getString(R.string.icon_section)), lp(-1, -2, b = 8))
         v.addView(seg(listOf(act.getString(R.string.icon_fixed), act.getString(R.string.icon_theme)), if (Settings.iconAuto.get(act)) 1 else 0) { i ->

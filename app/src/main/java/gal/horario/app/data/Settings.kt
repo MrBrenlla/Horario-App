@@ -7,7 +7,7 @@ import android.graphics.Color
 /** Axustes globais da app e dos widgets. Para engadir un: unha liña `val` aquí e usalo con `.get(ctx)` / `.set(ctx, v)`. */
 object Settings {
     /** Aspecto dos widgets: 0 = Lucent (translúcido), 1 = Cores (opaco), 2 = Nothing (plano, letra de puntos),
-     *  3 = Sistema (Material You). Ler sempre con `look(ctx)`, que escolle o valor inicial. */
+     *  3 = Sistema (Material You), 4 = Alto contraste. Ler sempre con `look(ctx)`, que escolle o valor inicial. */
     val style = Pref("style2", 2)
     /** Tema: 0 = sistema, 1 = claro, 2 = escuro. */
     val theme = Pref("theme", 0)
@@ -52,7 +52,7 @@ object Settings {
         val look = look(c)
         if (Prefs.sp(c).contains(key)) return pref.get(c)
         return when (look) {
-            3 -> "system"
+            3, 4 -> "system"
             2 -> PhoneFonts.nothing(key == "fontNum") ?: pref.get(c)
             else -> pref.get(c)
         }

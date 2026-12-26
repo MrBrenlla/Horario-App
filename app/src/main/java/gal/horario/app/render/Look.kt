@@ -17,6 +17,8 @@ object Look {
     var lucent = false
     var nothing = false
     var system = false
+    /** Alto contraste: debúxase como Sistema, con cores puras e bordos. */
+    var contrast = false
     /** Esquinas estándar dos widgets do sistema, en dp (aspecto Sistema). */
     var systemRadius = 16f
     var NBG = Color.parseColor("#1D1D1F")
@@ -46,7 +48,8 @@ object Look {
         val st = Settings.look(ctx)
         lucent = st == 0
         nothing = st == 2
-        system = st == 3
+        system = st == 3 || st == 4
+        contrast = st == 4
         DARK = Color.parseColor("#1D2137")
         title = Profiles.name(ctx, sid)
         RED = Settings.accent.get(ctx); radiusPct = Settings.radius.get(ctx); bgCustom = Settings.bgColor.get(ctx); bgAlpha = Settings.bgAlpha.get(ctx)
@@ -56,7 +59,9 @@ object Look {
         nd = Profiles.days(ctx, sid)
         val night = Settings.isNight(ctx)
         dark = if (nothing || system) night else (night || !lucent)
-        if (system) {
+        if (contrast) {
+            contrastColors(ctx)
+        } else if (system) {
             systemColors(ctx)
         } else if (lucent) {
             INK = Color.parseColor(if (dark) "#F5F5F3" else "#131316")
@@ -105,6 +110,15 @@ object Look {
         }
         HL = Color.argb(34, Color.red(INK), Color.green(INK), Color.blue(INK))
         SH = NBG; DARK = NBG
+    }
+
+    private fun contrastColors(ctx: Context) {
+        fun pick(light: String, night: String) = Color.parseColor(if (dark) night else light)
+        NBG = pick("#FFFFFF", "#000000"); INK = pick("#000000", "#FFFFFF")
+        MUT = pick("#1F1F1F", "#EBEBEB"); LINE = pick("#595959", "#B3B3B3")
+        if (!Prefs.sp(ctx).contains("accent")) RED = pick("#B00000", "#FFD600")
+        HL = Color.argb(60, Color.red(INK), Color.green(INK), Color.blue(INK))
+        SH = NBG; DARK = NBG; systemRadius = 16f
     }
 
     fun iconTint(): Int = INK
