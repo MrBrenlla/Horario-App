@@ -15,6 +15,7 @@ import re,glob,sys,os
 root=sys.argv[1]
 ids=set(); lay=set()
 res={k:set() for k in ("string","plurals","array")}
+res["drawable"]={os.path.basename(f).split(".")[0] for f in glob.glob(root+"/app/src/main/res/drawable*/*")}
 for f in glob.glob(root+"/app/src/main/res/values/*.xml"):
     for tag,n in re.findall(r'<(string-array|string|plurals) name="(\w+)"',open(f).read()): res["array" if tag=="string-array" else tag].add(n)
 for f in glob.glob(root+"/app/src/main/res/layout/*.xml"):

@@ -23,8 +23,14 @@ class ScheduleWidget : BaseWidget(1)
 class NextWidget : BaseWidget(2)
 
 class TickReceiver : BroadcastReceiver() {
-    companion object { const val REFRESH = "gal.horario.app.REFRESH" }
+    companion object { const val REFRESH = "gal.horario.app.REFRESH"; const val PINNED = "gal.horario.app.PINNED" }
     override fun onReceive(ctx: Context, i: Intent) {
+        if (i.action == PINNED) {
+            // widget colocado desde a app: lembrar o horario escollido
+            val wid = i.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
+            val sid = i.getStringExtra("sid")
+            if (wid != AppWidgetManager.INVALID_APPWIDGET_ID && sid != null) Profiles.setWidgetSchedule(ctx, wid, sid)
+        }
         Refresh.all(ctx)
         if (i.action == REFRESH) android.widget.Toast.makeText(ctx, ctx.getString(R.string.widget_updated), android.widget.Toast.LENGTH_SHORT).show()
     }

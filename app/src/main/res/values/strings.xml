@@ -107,6 +107,7 @@
     <string name="home_title">Horarios</string>
     <string name="home_note">Toca un horario para editalo. Cada widget pode mostrar un horario distinto.</string>
     <string name="new_schedule_name">Nome do novo horario</string>
+    <string name="add_widget">"+  Engadir widget"</string>
     <string name="widget_help">Para engadir un widget: mantén premida a pantalla principal › Widgets › Horario. Ao colocalo escolles que horario mostra.</string>
     <string name="new_schedule">"+  Novo horario"</string>
     <string name="nothing_to_export">Aínda non hai clases para exportar</string>
@@ -239,7 +240,7 @@
     <string-array name="days_letter">
         <item>L</item>
         <item>M</item>
-        <item>X</item>
+        <item>M</item>
         <item>X</item>
         <item>V</item>
         <item>S</item>

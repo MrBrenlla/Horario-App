@@ -45,7 +45,9 @@ class HomeScreen(app: MainActivity) : Screen(app) {
         v.addView(bigButton(act.getString(R.string.new_schedule)) {
             ask(act.getString(R.string.new_schedule_name), "") { n -> openSchedule(Profiles.add(act, n, null)) }
         }, lp(-1, -2, t = 10))
-        v.addView(note(act.getString(R.string.widget_help)), lp(-1, -2, t = 8))
+        v.addView(pill(act.getString(R.string.add_widget)) { PinWidget(app).show() }.apply {
+            gravity = Gravity.CENTER; textSize = 15f; setPadding(0, dp(14), 0, dp(14)); background = round(CARD, 28)
+        }, lp(-1, -2, t = 8))
         applyFont(v)
     }
 }
