@@ -163,8 +163,9 @@ private class ClockScene(
             if (cur != null) {
                 val left = cur.end - now
                 val lt = if (left >= 60) str(R.string.hours_minutes, left / 60, left % 60) else str(R.string.minutes_short, left)
-                fit(tp, cur.name, rad * 1.4f, rad * 0.26f)
-                c.drawText(cur.name, cx, cy - rad * 0.28f, tp)
+                val name = shortName(tp, cur.name, rad * 1.4f, rad * 0.26f)
+                fit(tp, name, rad * 1.4f, rad * 0.26f)
+                c.drawText(name, cx, cy - rad * 0.28f, tp)
                 val dp1 = paint(INK).apply { textAlign = Paint.Align.CENTER; typeface = Fonts.dot }
                 fit(dp1, lt, rad * 1.45f, rad * 0.55f)
                 c.drawText(lt, cx, cy + rad * 0.42f, dp1)
@@ -186,7 +187,7 @@ private class ClockScene(
         val tp = paint(INK).apply { textAlign = Paint.Align.CENTER; typeface = Fonts.bold }
         val sp = paint(MUT).apply { textAlign = Paint.Align.CENTER }
         val title = when {
-            cur != null -> cur.name
+            cur != null -> shortName(tp, cur.name, rad * 1.5f, rad * 0.3f)
             live && now < S -> str(R.string.before_class)
             live && now >= E -> str(R.string.finished)
             live -> str(R.string.free)
@@ -211,9 +212,12 @@ private class ClockScene(
             val (ni, k) = nextS
             val pre = when (k) { 0 -> ""; 1 -> str(R.string.tomorrow_short) + " "; else -> Look.res.getStringArray(R.array.days_short)[ni.day] + " " }
             val rl = roomOf(ni)
-            val txt = str(R.string.next_line, "$pre${fmtTime(ni.start)} ${ni.name}") + (if (rl.isEmpty()) "" else " · $rl")
+            fun line(n: String) = str(R.string.next_line, "$pre${fmtTime(ni.start)} $n") + (if (rl.isEmpty()) "" else " · $rl")
             val np2 = paint(INK).apply { textAlign = Paint.Align.CENTER }
-            fit(np2, txt, (if (wide) m else w.toFloat()) * 0.94f, m * 0.065f)
+            val maxW = (if (wide) m else w.toFloat()) * 0.94f
+            val full = line(ni.name)
+            val txt = if (shortName(np2, full, maxW, m * 0.065f) == full) full else line(abbreviate(ni.name))
+            fit(np2, txt, maxW, m * 0.065f)
             c.drawText(txt, cx, top + m * 1.1f, np2)
         }
 
@@ -239,11 +243,12 @@ private class ClockScene(
                 c.drawText(fmtTime(it.start), rg.left + 32f, base, np)
                 val nx = rg.left + 32f + ts * 3.1f
                 val nm = paint(INK).apply { typeface = (if (it.other) Fonts.boldItalic else Fonts.bold) }
-                fit(nm, it.name, rg.right - nx - 6f, ts)
-                c.drawText(it.name, nx, base, nm)
+                val name = shortName(nm, it.name, rg.right - nx - 6f, ts)
+                fit(nm, name, rg.right - nx - 6f, ts)
+                c.drawText(name, nx, base, nm)
                 val sub = listOf(detailOf(it), roomOf(it)).filter { s -> s.isNotEmpty() }.joinToString(" · ")
                 if (sub.isNotEmpty()) {
-                    val dx = nx + nm.measureText(it.name) + ts * 0.5f
+                    val dx = nx + nm.measureText(name) + ts * 0.5f
                     val room = rg.right - dx - 6f
                     if (room > ts * 2) {
                         val dp = paint(MUT)

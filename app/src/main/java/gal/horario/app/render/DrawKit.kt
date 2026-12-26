@@ -12,7 +12,7 @@ fun mix(a: Int, b: Int, t: Float): Int = Color.rgb(
 fun roomOf(i: Item) = if (showRoom) roomLabel(i.room, str(R.string.room_format)) else ""
 fun detailOf(i: Item) = if (showDetail) i.detail else ""
 
-fun paint(c: Int) = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = c }
+fun paint(c: Int) = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = c; typeface = Fonts.regular }
 
 fun fit(p: Paint, t: String, maxW: Float, size: Float) {
     p.textSize = size
