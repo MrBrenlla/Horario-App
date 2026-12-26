@@ -62,6 +62,7 @@ Os widgets son **imaxes** (Bitmap debuxado con Canvas) dentro de `res/layout/wid
 | Un aspecto novo | `Settings.style` (valor novo), `Look.configure`, `Backdrop`, e un `if` nos debuxantes |
 | Engadir un widget novo | clase en `widget/Widgets.kt`, `res/xml/widget_*.xml`, `<receiver>` no manifest, `Refresh.PROVIDERS`, un `Renderer` en `render/` |
 | Cando se actualizan os widgets | `widget/Alarms.kt` |
+| Textos visibles / idiomas | `res/values/strings.xml` (nunca escritos no código; nos widgets `str(R.string.x)`). Outro idioma: `res/values-XX/strings.xml` |
 | Formato do txt | `data/TxtFormat.kt` (+ `instrucciones_txt_horario.md`) |
 | Cores das materias | `data/Colors.kt` (UI: swatches en `ui/ClassEditor.kt`) |
 | Campos dunha sesión | `model/Model.kt::Item`, `data/TxtFormat.kt`, `ui/ClassEditor.kt`, e os debuxantes |

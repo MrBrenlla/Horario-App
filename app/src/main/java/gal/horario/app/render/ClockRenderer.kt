@@ -161,7 +161,7 @@ private class ClockScene(
             val sp = paint(MUT).apply { textAlign = Paint.Align.CENTER; typeface = Fonts.regular }
             if (cur != null) {
                 val left = cur.end - now
-                val lt = if (left >= 60) "${left / 60}H ${"%02d".format(left % 60)}M" else "${left}M"
+                val lt = if (left >= 60) str(R.string.hours_minutes, left / 60, left % 60) else str(R.string.minutes_short, left)
                 fit(tp, cur.name, rad * 1.4f, rad * 0.26f)
                 c.drawText(cur.name, cx, cy - rad * 0.28f, tp)
                 val dp1 = paint(INK).apply { textAlign = Paint.Align.CENTER; typeface = Fonts.dot }
@@ -171,14 +171,14 @@ private class ClockScene(
                 if (rl.isNotEmpty()) { sp.textSize = rad * 0.15f; c.drawText(rl, cx, cy + rad * 0.74f, sp) }
             } else {
                 val ttl = when {
-                    live && now < S -> "Antes de clase"
-                    live && now >= E -> "Rematou"
-                    live -> "Libre"
-                    else -> "${today.size} clases"
+                    live && now < S -> str(R.string.before_class)
+                    live && now >= E -> str(R.string.finished)
+                    live -> str(R.string.free)
+                    else -> Look.res.getQuantityString(R.plurals.classes, today.size, today.size)
                 }
                 fit(tp, ttl, rad * 1.5f, rad * 0.3f)
                 sp.textSize = rad * 0.16f
-                c.drawText(if (live) "Agora" else Days.LONG[day], cx, cy - rad * 0.4f, sp)
+                c.drawText(if (live) str(R.string.now) else Look.res.getStringArray(R.array.days_long)[day], cx, cy - rad * 0.4f, sp)
                 c.drawText(ttl, cx, cy + tp.textSize * 0.3f, tp)
             }
         } else {
@@ -186,17 +186,17 @@ private class ClockScene(
         val sp = paint(MUT).apply { textAlign = Paint.Align.CENTER }
         val title = when {
             cur != null -> cur.name
-            live && now < S -> "Antes de clase"
-            live && now >= E -> "Rematou"
-            live -> "Libre"
-            else -> "${today.size} clases"
+            live && now < S -> str(R.string.before_class)
+            live && now >= E -> str(R.string.finished)
+            live -> str(R.string.free)
+            else -> Look.res.getQuantityString(R.plurals.classes, today.size, today.size)
         }
         fit(tp, title, rad * 1.5f, rad * 0.3f)
         sp.textSize = rad * 0.16f
-        c.drawText(if (live) "Agora" else Days.LONG[day], cx, cy - rad * 0.5f, sp)
+        c.drawText(if (live) str(R.string.now) else Look.res.getStringArray(R.array.days_long)[day], cx, cy - rad * 0.5f, sp)
         c.drawText(title, cx, cy - rad * 0.1f + tp.textSize * 0.3f, tp)
         if (cur != null) {
-            val info = listOf(roomOf(cur), "quedan ${cur.end - now} min").filter { s -> s.isNotEmpty() }.joinToString(" · ")
+            val info = listOf(roomOf(cur), str(R.string.minutes_left, cur.end - now)).filter { s -> s.isNotEmpty() }.joinToString(" · ")
             fit(sp, info, rad * 1.4f, rad * 0.16f)
             c.drawText(info, cx, cy + rad * 0.27f, sp)
         }
@@ -208,9 +208,9 @@ private class ClockScene(
         val nextS = Timeline.nextItem(items, dow, now, nd)
         if (showNext && nextS != null) {
             val (ni, k) = nextS
-            val pre = when (k) { 0 -> ""; 1 -> "Mañá "; else -> Days.SHORT[ni.day] + " " }
+            val pre = when (k) { 0 -> ""; 1 -> str(R.string.tomorrow_short) + " "; else -> Look.res.getStringArray(R.array.days_short)[ni.day] + " " }
             val rl = roomOf(ni)
-            val txt = "Seguinte · $pre${fmtTime(ni.start)} ${ni.name}" + (if (rl.isEmpty()) "" else " · $rl")
+            val txt = str(R.string.next_line, "$pre${fmtTime(ni.start)} ${ni.name}") + (if (rl.isEmpty()) "" else " · $rl")
             val np2 = paint(INK).apply { textAlign = Paint.Align.CENTER }
             fit(np2, txt, (if (wide) m else w.toFloat()) * 0.94f, m * 0.065f)
             c.drawText(txt, cx, top + m * 1.1f, np2)
@@ -227,7 +227,7 @@ private class ClockScene(
             val ts = m * 0.07f; val rowH = ts * 2.3f
             val max = (rg.height() / rowH).toInt()
             val np = paint(MUT).apply { textSize = ts }
-            if (shown.isEmpty()) c.drawText("Sen máis clases hoxe", rg.left + 6f, rg.top + ts * 1.4f, np)
+            if (shown.isEmpty()) c.drawText(str(R.string.no_more_today), rg.left + 6f, rg.top + ts * 1.4f, np)
             var y = rg.top
             shown.take(max).forEach {
                 val isCur = live && now >= it.start && now < it.end

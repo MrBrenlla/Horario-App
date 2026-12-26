@@ -26,6 +26,6 @@ class TickReceiver : BroadcastReceiver() {
     companion object { const val REFRESH = "gal.horario.app.REFRESH" }
     override fun onReceive(ctx: Context, i: Intent) {
         Refresh.all(ctx)
-        if (i.action == REFRESH) android.widget.Toast.makeText(ctx, "Widget actualizado", android.widget.Toast.LENGTH_SHORT).show()
+        if (i.action == REFRESH) android.widget.Toast.makeText(ctx, ctx.getString(R.string.widget_updated), android.widget.Toast.LENGTH_SHORT).show()
     }
 }

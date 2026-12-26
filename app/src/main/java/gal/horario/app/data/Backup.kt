@@ -31,7 +31,7 @@ object Backup {
             val t = ln.trim()
             if (t.startsWith("#@horario;")) {
                 val p = t.split(";")
-                blocks.add(Triple(p.getOrElse(1) { "Horario" }.ifBlank { "Horario" }, p.getOrNull(2)?.toIntOrNull() ?: 5, mutableListOf()))
+                blocks.add(Triple(p.getOrElse(1) { "" }.ifBlank { c.getString(R.string.default_schedule) }, p.getOrNull(2)?.toIntOrNull() ?: 5, mutableListOf()))
             } else if (blocks.isNotEmpty()) blocks.last().third.add(ln)
         }
         blocks.forEach { (name, nd, lines) ->

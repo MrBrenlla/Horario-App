@@ -92,8 +92,8 @@ open class UiBase(protected val act: Activity) {
         val box = FrameLayout(act).apply { setPadding(dp(20), dp(8), dp(20), 0); addView(et) }
         applyFont(box)
         AlertDialog.Builder(act, dlg).setTitle(title).setView(box)
-            .setPositiveButton("Aceptar") { _, _ -> val t = et.text.toString().trim(); if (t.isNotEmpty()) ok(t) }
-            .setNegativeButton("Cancelar", null).show()
+            .setPositiveButton(act.getString(R.string.ok)) { _, _ -> val t = et.text.toString().trim(); if (t.isNotEmpty()) ok(t) }
+            .setNegativeButton(act.getString(R.string.cancel), null).show()
     }
 
     protected fun colorRow(label: String, col: Int?, pick: () -> Unit): View {
@@ -102,7 +102,7 @@ open class UiBase(protected val act: Activity) {
             background = round(CARD, 20); setPadding(dp(16), dp(12), dp(16), dp(12)); setOnClickListener { pick() }
         }
         r.addView(TextView(act).apply { text = label; textSize = 14f; setTextColor(INK) }, lp(0, -2, wt = 1f))
-        if (col == null) r.addView(TextView(act).apply { text = "Automática"; textSize = 13f; setTextColor(MUT) })
+        if (col == null) r.addView(TextView(act).apply { text = act.getString(R.string.automatic); textSize = 13f; setTextColor(MUT) })
         else r.addView(View(act).apply {
             background = GradientDrawable().apply { cornerRadius = dp(10).toFloat(); setColor(col); setStroke(dp(1), Color.argb(90, 128, 128, 128)) }
         }, LinearLayout.LayoutParams(dp(44), dp(28)))

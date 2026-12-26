@@ -14,9 +14,12 @@ python3 - "$ROOT" <<'PY'
 import re,glob,sys,os
 root=sys.argv[1]
 ids=set(); lay=set()
+res={k:set() for k in ("string","plurals","array")}
+for f in glob.glob(root+"/app/src/main/res/values/*.xml"):
+    for tag,n in re.findall(r'<(string-array|string|plurals) name="(\w+)"',open(f).read()): res["array" if tag=="string-array" else tag].add(n)
 for f in glob.glob(root+"/app/src/main/res/layout/*.xml"):
     lay.add(os.path.basename(f)[:-4]); ids|=set(re.findall(r"@\+id/(\w+)",open(f).read()))
-kt="package gal.horario.app\nobject R {\n    object id {\n"+"".join(f"        const val {i} = {n}\n" for n,i in enumerate(sorted(ids),1))+"    }\n    object layout {\n"+"".join(f"        const val {l} = {n}\n" for n,l in enumerate(sorted(lay),100))+"    }\n}\n"
+kt="package gal.horario.app\nobject R {\n    object id {\n"+"".join(f"        const val {i} = {n}\n" for n,i in enumerate(sorted(ids),1))+"    }\n    object layout {\n"+"".join(f"        const val {l} = {n}\n" for n,l in enumerate(sorted(lay),100))+"    }\n"+"".join(f"    object {k} {{\n"+"".join(f"        const val {v} = {n}\n" for n,v in enumerate(sorted(s),1000))+"    }\n" for k,s in res.items())+"}\n"
 os.makedirs("/tmp/kcsrc",exist_ok=True); open("/tmp/kcsrc/R.kt","w").write(kt)
 PY
 export JAVA_TOOL_OPTIONS="-XX:+IgnoreUnrecognizedVMOptions"

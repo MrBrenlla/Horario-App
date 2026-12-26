@@ -21,22 +21,22 @@ object NextCardRenderer {
         val it0: Item? = cur ?: nx?.first
         if (it0 == null) {
             val tp = paint(INK).apply { typeface = Fonts.bold; textAlign = Paint.Align.CENTER }
-            fit(tp, "Sen clases", w - 2 * pad, h * 0.2f)
-            c.drawText("Sen clases", w / 2f, h / 2f + tp.textSize * 0.35f, tp)
+            fit(tp, str(R.string.no_classes), w - 2 * pad, h * 0.2f)
+            c.drawText(str(R.string.no_classes), w / 2f, h / 2f + tp.textSize * 0.35f, tp)
             return b
         }
         val lab = paint(MUT).apply { typeface = Fonts.regular; textSize = (h * 0.11f).coerceIn(9f * u, 12f * u) }
-        val label = if (cur != null) "AGORA" else when (nx!!.second) {
-            0 -> "SEGUINTE"
-            1 -> "MAÑÁ"
-            else -> "SEGUINTE · " + Days.SHORT[nx.first.day].uppercase()
+        val label = if (cur != null) str(R.string.label_now) else when (nx!!.second) {
+            0 -> str(R.string.label_next)
+            1 -> str(R.string.label_tomorrow)
+            else -> str(R.string.label_next_day, Look.res.getStringArray(R.array.days_short)[nx.first.day].uppercase())
         }
         var lx = pad
         if (cur != null && (nothing || lucent)) { c.drawCircle(pad + 3.5f * u, pad + lab.textSize * 0.45f, 3.5f * u, paint(RED)); lx = pad + 12f * u }
         c.drawText(label, lx, pad + lab.textSize * 0.85f, lab)
         val tsz = (h * 0.26f).coerceIn(14f * u, 34f * u)
         val tp = paint(INK).apply { typeface = if (nothing) Fonts.dot else Fonts.bold; textSize = tsz }
-        val tt = if (cur != null) { val l = cur.end - now; if (l >= 60) "${l / 60}H ${"%02d".format(l % 60)}M" else "${l}M" } else fmtTime(it0.start)
+        val tt = if (cur != null) { val l = cur.end - now; if (l >= 60) str(R.string.hours_minutes, l / 60, l % 60) else str(R.string.minutes_short, l) } else fmtTime(it0.start)
         fit(tp, tt, w - 2 * pad, tsz)
         c.drawText(tt, pad, h - pad, tp)
         val top = pad + lab.textSize * 1.5f

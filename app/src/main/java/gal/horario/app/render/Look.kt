@@ -8,6 +8,8 @@ import android.graphics.Color
  * `configure(ctx, sid)` énchese sempre antes de debuxar un widget.
  */
 object Look {
+    /** Textos dos widgets (ver `str` en DrawKit). Énchese en `configure`. */
+    lateinit var res: android.content.res.Resources
     var INK = Color.parseColor("#F4F0EA")
     var MUT = Color.parseColor("#A4AAC8")
     var LINE = Color.parseColor("#3B4268")
@@ -37,6 +39,7 @@ object Look {
     /** Escolle estilo (Lucent translúcido ou sólido) e claro/escuro segundo o sistema. */
     fun configure(ctx: Context, sid: String) {
         Fonts.init(ctx)
+        res = ctx.resources
         val st = Settings.style.get(ctx)
         lucent = st == 0
         nothing = st == 2

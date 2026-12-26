@@ -31,9 +31,9 @@ class ConfigActivity : Activity() {
             orientation = LinearLayout.VERTICAL; fitsSystemWindows = true; setBackgroundColor(bg)
             setPadding(dp(18), dp(18), dp(18), dp(18))
         }
-        root.addView(TextView(this).apply { text = "Que horario mostra este widget?"; textSize = 26f; setTextColor(ink); typeface = Fonts.bold }, lp(6))
+        root.addView(TextView(this).apply { text = getString(R.string.config_title); textSize = 26f; setTextColor(ink); typeface = Fonts.bold }, lp(6))
         root.addView(TextView(this).apply {
-            text = "Toca un horario. En Android 12 ou superior podes cambialo despois mantendo premido o widget."
+            text = getString(R.string.config_note)
             textSize = 13f; setTextColor(mut); typeface = Fonts.regular
         }, lp(16))
         val current = Profiles.widgetSchedule(this, wid)

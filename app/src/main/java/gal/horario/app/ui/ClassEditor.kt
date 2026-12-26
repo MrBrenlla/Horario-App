@@ -48,8 +48,8 @@ class ClassEditor(app: MainActivity) : AppUi(app) {
         var active = if (old == null) 0 else sess.indexOfFirst { it.day == old.day && it.st == old.start }.coerceAtLeast(0)
 
         val box = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(20), dp(6), dp(20), 0) }
-        val name = EditText(act).apply { hint = "Materia"; setTextColor(INK); setHintTextColor(MUT); setSingleLine(); setText(old?.name ?: "") }
-        val det = EditText(act).apply { hint = "Grupos, aula... (opcional)"; setTextColor(INK); setHintTextColor(MUT); setSingleLine(); setText(old?.detail ?: "") }
+        val name = EditText(act).apply { hint = act.getString(R.string.subject); setTextColor(INK); setHintTextColor(MUT); setSingleLine(); setText(old?.name ?: "") }
+        val det = EditText(act).apply { hint = act.getString(R.string.details_hint); setTextColor(INK); setHintTextColor(MUT); setSingleLine(); setText(old?.detail ?: "") }
         fun label(t: String, top: Int = 12) { box.addView(TextView(act).apply { text = t; textSize = 12f; setTextColor(MUT) }, lp(-1, -2, t = top, b = 4)) }
         fun hrow(v: List<View>) = HorizontalScrollView(act).apply {
             isHorizontalScrollBarEnabled = false
@@ -70,19 +70,19 @@ class ClassEditor(app: MainActivity) : AppUi(app) {
                     setPadding(dp(6), dp(6), dp(6), dp(6))
                 }
                 val r = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-                r.addView(sp(Days.SHORT[s.day]) {
-                    AlertDialog.Builder(act, dlg).setItems(Days.LONG.sliceArray(0 until nd)) { _, w -> s.day = w; active = i; renderS() }.show()
+                r.addView(sp(act.resources.getStringArray(R.array.days_short)[s.day]) {
+                    AlertDialog.Builder(act, dlg).setItems(act.resources.getStringArray(R.array.days_long).sliceArray(0 until nd)) { _, w -> s.day = w; active = i; renderS() }.show()
                 }, lp(0, -2, wt = 1.1f))
                 r.addView(sp(fmtTime(s.st)) { pickTime(s.st) { v -> s.st = v; active = i; renderS() } }, lp(0, -2, l = 6, wt = 1f))
                 r.addView(TextView(act).apply { text = "–"; setTextColor(MUT); gravity = Gravity.CENTER }, lp(dp(18), -2))
                 r.addView(sp(fmtTime(s.en)) { pickTime(s.en) { v -> s.en = v; active = i; renderS() } }, lp(0, -2, wt = 1f))
                 r.addView(sp("✕") {
                     if (sess.size > 1) { sess.removeAt(i); active = minOf(active, sess.size - 1); renderS() }
-                    else toast("Debe haber polo menos unha sesión")
+                    else toast(act.getString(R.string.need_session))
                 }, lp(dp(40), -2, l = 6))
                 wrap.addView(r)
                 wrap.addView(EditText(act).apply {
-                    hint = "Aula desta sesión (opcional)"; setTextColor(INK); setHintTextColor(MUT); setSingleLine(); textSize = 14f; setText(s.room)
+                    hint = act.getString(R.string.session_room_hint); setTextColor(INK); setHintTextColor(MUT); setSingleLine(); textSize = 14f; setText(s.room)
                     addTextChangedListener(object : TextWatcher {
                         override fun afterTextChanged(e: Editable?) { s.room = e?.toString() ?: "" }
                         override fun beforeTextChanged(a: CharSequence?, st: Int, cn: Int, af: Int) {}
@@ -96,15 +96,15 @@ class ClassEditor(app: MainActivity) : AppUi(app) {
         }
 
         if (used.isNotEmpty()) {
-            label("Materias que xa usaches (toca para copiar)", 0)
+            label(act.getString(R.string.used_subjects), 0)
             box.addView(hrow(used.map { (n, d) -> chip(if (d.isEmpty()) n else "$n · $d", Colors.color(n)) {
                 name.setText(n); det.setText(d); name.setSelection(n.length)
                 other = items.firstOrNull { x -> x.name == n && x.detail == d }?.other ?: false
                 pickedCustom = Colors.customColor(n); picked = if (pickedCustom != null) null else Colors.shape(n); refresh() } }))
         }
-        label("Materia", if (used.isNotEmpty()) 12 else 0)
+        label(act.getString(R.string.subject), if (used.isNotEmpty()) 12 else 0)
         box.addView(name); box.addView(det)
-        label("Tipo de materia")
+        label(act.getString(R.string.subject_type))
         val tClase = TextView(act); val tOutra = TextView(act)
         fun paintT() {
             tClase.setTextColor(if (!other) DARK else INK); tClase.background = round(if (!other) INK else CARD, 12)
@@ -112,7 +112,7 @@ class ClassEditor(app: MainActivity) : AppUi(app) {
             tOutra.background = if (other) StripeDrawable(INK, Color.argb(70, 128, 128, 128), dp(12).toFloat(), dp(10).toFloat(), dp(3).toFloat())
                                 else StripeDrawable(CARD, Color.argb(70, 128, 128, 128), dp(12).toFloat(), dp(10).toFloat(), dp(3).toFloat())
         }
-        listOf(tClase to "Clase", tOutra to "Outra (raiada)").forEach { (t, s) ->
+        listOf(tClase to act.getString(R.string.type_class), tOutra to act.getString(R.string.type_other)).forEach { (t, s) ->
             t.text = s; t.gravity = Gravity.CENTER; t.textSize = 14f; t.typeface = Fonts.bold
             t.setPadding(0, dp(11), 0, dp(11))
         }
@@ -121,7 +121,7 @@ class ClassEditor(app: MainActivity) : AppUi(app) {
         val tRow = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL }
         tRow.addView(tClase, lp(0, -2, wt = 1f)); tRow.addView(tOutra, lp(0, -2, l = 6, wt = 1f))
         box.addView(tRow)
-        label("Cor da materia (se non elixes, asígnase soa)")
+        label(act.getString(R.string.subject_color))
         val swatches = mutableListOf<TextView>()
         fun paintPal() = swatches.forEachIndexed { i, t ->
             t.background = GradientDrawable().apply {
@@ -132,7 +132,7 @@ class ClassEditor(app: MainActivity) : AppUi(app) {
         val customTile = TextView(act)
         fun paintCustom() {
             val pc = pickedCustom
-            customTile.text = if (pc == null) "Outra cor…" else "Cor personalizada"
+            customTile.text = if (pc == null) act.getString(R.string.other_color) else act.getString(R.string.custom_color)
             customTile.setTextColor(if (pc == null) INK else Colors.textOn(pc))
             customTile.background = GradientDrawable().apply {
                 cornerRadius = dp(12).toFloat(); setColor(pc ?: CARD2)
@@ -158,10 +158,10 @@ class ClassEditor(app: MainActivity) : AppUi(app) {
         box.addView(customTile, lp(-1, dp(40), b = 6))
         paintSw()
         refresh = { paintT(); paintSw() }; refresh()
-        label("Sesións: día, hora e aula (cada sesión pode ter a súa)")
+        label(act.getString(R.string.sessions_label))
         box.addView(sessBox)
         box.addView(TextView(act).apply {
-            text = "+  Outro día ou hora"; textSize = 14f; setTextColor(INK); gravity = Gravity.CENTER; typeface = Fonts.bold
+            text = act.getString(R.string.add_session); textSize = 14f; setTextColor(INK); gravity = Gravity.CENTER; typeface = Fonts.bold
             background = round(CARD, 12); setPadding(0, dp(10), 0, dp(10))
             setOnClickListener {
                 val l = sess.last()
@@ -169,7 +169,7 @@ class ClassEditor(app: MainActivity) : AppUi(app) {
             }
         })
         if (slots.isNotEmpty()) {
-            label("Franxas que xa usaches (aplícanse á sesión marcada)")
+            label(act.getString(R.string.used_slots))
             box.addView(hrow(slots.map { (a2, b2) -> chip("${fmtTime(a2)}–${fmtTime(b2)}", Color.parseColor("#C9CEE8")) {
                 sess[active].st = a2; sess[active].en = b2; renderS() } }))
         }
@@ -177,19 +177,19 @@ class ClassEditor(app: MainActivity) : AppUi(app) {
 
         applyFont(box)
         val b = AlertDialog.Builder(act, dlg)
-            .setTitle(if (old == null) "Nova materia" else "Editar materia")
+            .setTitle(if (old == null) act.getString(R.string.new_subject) else act.getString(R.string.edit_subject))
             .setView(ScrollView(act).apply { addView(box) })
-            .setPositiveButton("Gardar", null).setNegativeButton("Cancelar", null)
-        if (idx != null) b.setNeutralButton("Eliminar materia") { _, _ ->
-            val snap = items.toList(); items.removeAll(group.toSet()); commit(); app.editor.showUndo("Materia eliminada", snap)
+            .setPositiveButton(act.getString(R.string.save), null).setNegativeButton(act.getString(R.string.cancel), null)
+        if (idx != null) b.setNeutralButton(act.getString(R.string.delete_subject)) { _, _ ->
+            val snap = items.toList(); items.removeAll(group.toSet()); commit(); app.editor.showUndo(act.getString(R.string.subject_deleted), snap)
         }
         val d = b.create(); d.show()
         d.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
             val nm = name.text.toString().trim().replace(";", ",")
             val bad = sess.firstOrNull { it.en <= it.st }
             when {
-                nm.isEmpty() -> toast("Pon un nome á materia")
-                bad != null -> toast("${Days.LONG[bad.day]}: a hora de fin debe ser despois da de inicio")
+                nm.isEmpty() -> toast(act.getString(R.string.need_name))
+                bad != null -> toast(act.getString(R.string.bad_times, act.resources.getStringArray(R.array.days_long)[bad.day]))
                 else -> {
                     val dt = det.text.toString().trim().replace(";", ",")
                     items.removeAll(group.toSet())

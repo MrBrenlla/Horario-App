@@ -25,12 +25,12 @@ class HomeScreen(app: MainActivity) : Screen(app) {
         v.removeAllViews()
         val head = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         head.addView(TextView(act).apply {
-            text = android.text.SpannableString("Horarios ●").apply { setSpan(android.text.style.ForegroundColorSpan(RED), length - 1, length, 0) }
+            text = android.text.SpannableString(act.getString(R.string.home_title) + " ●").apply { setSpan(android.text.style.ForegroundColorSpan(RED), length - 1, length, 0) }
             textSize = 30f; setTextColor(INK); typeface = Fonts.bold
         }, lp(0, -2, wt = 1f))
-        head.addView(pill("Axustes") { go(Nav.SETTINGS) })
+        head.addView(pill(act.getString(R.string.settings)) { go(Nav.SETTINGS) })
         v.addView(head, lp(-1, -2, b = 6))
-        v.addView(note("Toca un horario para editalo. Cada widget pode mostrar un horario distinto."), lp(-1, -2, b = 14))
+        v.addView(note(act.getString(R.string.home_note)), lp(-1, -2, b = 14))
         val col = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL }
         Profiles.all(act).forEach { (id, name) ->
             val card = LinearLayout(act).apply {
@@ -42,10 +42,10 @@ class HomeScreen(app: MainActivity) : Screen(app) {
             col.addView(card, lp(-1, -2, b = 10))
         }
         v.addView(ScrollView(act).apply { addView(col); isVerticalScrollBarEnabled = false }, lp(-1, 0, wt = 1f))
-        v.addView(bigButton("+  Novo horario") {
-            ask("Nome do novo horario", "") { n -> openSchedule(Profiles.add(act, n, null)) }
+        v.addView(bigButton(act.getString(R.string.new_schedule)) {
+            ask(act.getString(R.string.new_schedule_name), "") { n -> openSchedule(Profiles.add(act, n, null)) }
         }, lp(-1, -2, t = 10))
-        v.addView(note("Para engadir un widget: mantén premida a pantalla principal › Widgets › Horario. Ao colocalo escolles que horario mostra."), lp(-1, -2, t = 8))
+        v.addView(note(act.getString(R.string.widget_help)), lp(-1, -2, t = 8))
         applyFont(v)
     }
 }

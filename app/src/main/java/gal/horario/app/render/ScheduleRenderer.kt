@@ -33,8 +33,8 @@ object ScheduleClassic {
             val x0 = lw + d * cw
             if (d == today) c.drawRoundRect(x0 + 2, pad, x0 + cw - 2, pad + hh - 4, 12f, 12f, paint(if (lucent) RED else INK))
             tp.color = if (d == today) (if (lucent) Color.WHITE else DARK) else INK
-            fit(tp, Days.SHORT[d], cw * 0.8f, hh * 0.45f)
-            c.drawText(Days.SHORT[d], x0 + cw / 2, pad + hh * 0.62f, tp)
+            fit(tp, Look.res.getStringArray(R.array.days_short)[d], cw * 0.8f, hh * 0.45f)
+            c.drawText(Look.res.getStringArray(R.array.days_short)[d], x0 + cw / 2, pad + hh * 0.62f, tp)
         }
         val lp = paint(LINE).apply {
             strokeWidth = if (lucent) 3f else 1f

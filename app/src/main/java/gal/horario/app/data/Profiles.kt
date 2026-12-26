@@ -13,7 +13,7 @@ object Profiles {
     private fun ensure(c: Context) {
         val p = P(c)
         if (p.contains("ids")) return
-        p.edit().putString("ids", "1").putString("active", "1").putString("n_1", "Horario 1")
+        p.edit().putString("ids", "1").putString("active", "1").putString("n_1", c.getString(R.string.default_schedule_1))
             .putString("t_1", p.getString("t", "")).putString("c_1", p.getString("c", "")).apply()
     }
 
@@ -23,8 +23,8 @@ object Profiles {
     fun defaultId(c: Context): String { val l = idList(c); val a = P(c).getString("active", "1") ?: "1"; return if (a in l) a else l.first() }
 
     /** Lista de (id, nome). */
-    fun all(c: Context): List<Pair<String, String>> = idList(c).map { it to (P(c).getString("n_$it", "Horario") ?: "Horario") }
-    fun name(c: Context, id: String): String = P(c).getString("n_$id", "Horario") ?: "Horario"
+    fun all(c: Context): List<Pair<String, String>> = idList(c).map { it to (P(c).getString("n_$it", null) ?: c.getString(R.string.default_schedule)) }
+    fun name(c: Context, id: String): String = P(c).getString("n_$id", null) ?: c.getString(R.string.default_schedule)
     fun rename(c: Context, id: String, name: String) { P(c).edit().putString("n_$id", name).apply() }
 
     /** Cada widget lembra que horario mostra. Se non ten escolla ou o horario xa non existe, usa o predeterminado. */
@@ -36,8 +36,10 @@ object Profiles {
     fun clearWidget(c: Context, wid: Int) { P(c).edit().remove("w_$wid").apply() }
 
     fun summary(c: Context, id: String): String {
-        val l = TxtFormat.parse(load(c, id)); val r = if (days(c, id) == 7) "L–D" else "L–V"
-        return if (l.isEmpty()) "Baleiro · $r" else "${l.size} sesións · ${l.map { it.name.lowercase() }.distinct().size} materias · $r"
+        val l = TxtFormat.parse(load(c, id)); val r = c.getString(if (days(c, id) == 7) R.string.range_full else R.string.range_week)
+        if (l.isEmpty()) return c.getString(R.string.empty_summary, r)
+        val m = l.map { it.name.lowercase() }.distinct().size
+        return listOf(c.resources.getQuantityString(R.plurals.sessions, l.size, l.size), c.resources.getQuantityString(R.plurals.subjects, m, m), r).joinToString(" · ")
     }
 
     /** Crea un horario (baleiro ou copia doutro). Devolve o seu id. */

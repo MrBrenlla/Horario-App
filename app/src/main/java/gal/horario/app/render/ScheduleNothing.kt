@@ -32,7 +32,7 @@ object ScheduleNothing {
         c.drawText(t, left + 4f * u, 28f * u, tp)
 
         // días
-        val letters = arrayOf("L", "M", "X", "X", "V", "S", "D")
+        val letters = Look.res.getStringArray(R.array.days_letter)
         val dp1 = paint(MUT).apply { typeface = Fonts.dot; textSize = 20f * u; textAlign = Paint.Align.CENTER }
         for (d in 0 until nd) {
             val cx = left + lw + d * cw + cw / 2f

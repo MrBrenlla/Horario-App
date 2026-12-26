@@ -42,7 +42,7 @@ object Refresh {
                 val rv = RemoteViews(ctx.packageName, R.layout.widget_image)
                 rv.setImageViewBitmap(R.id.img, ErrorCard.bitmap(ctx))
                 rv.setViewVisibility(R.id.refresh, View.GONE)
-                rv.setContentDescription(R.id.img, "Non se puido debuxar o widget. Toca para abrir a app.")
+                rv.setContentDescription(R.id.img, ctx.getString(R.string.widget_error_desc))
                 rv.setOnClickPendingIntent(R.id.root, PendingIntent.getActivity(ctx, id, Intent(ctx, MainActivity::class.java),
                     PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
                 m.updateAppWidget(id, rv)

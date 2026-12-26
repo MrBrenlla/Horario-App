@@ -6,6 +6,7 @@ data class Item(
     val room: String = "", val other: Boolean = false
 )
 
+/** Nomes usados no formato txt: non se traducen. Os que se amosan están en `res/values/strings.xml`. */
 object Days {
     val LONG = arrayOf("Luns", "Martes", "Mércores", "Xoves", "Venres", "Sábado", "Domingo")
     val SHORT = arrayOf("Lun", "Mar", "Mér", "Xov", "Ven", "Sáb", "Dom")
@@ -15,7 +16,7 @@ object Days {
 fun fmtTime(m: Int) = "%d:%02d".format(m / 60, m % 60)
 
 /** "12" -> "Aula 12"; "Lab 2" -> "Lab 2"; "" -> "" */
-fun roomLabel(r: String) = when { r.isBlank() -> ""; r.trim()[0].isDigit() -> "Aula ${r.trim()}"; else -> r.trim() }
+fun roomLabel(r: String, format: String = "Aula %1\$s") = when { r.isBlank() -> ""; r.trim()[0].isDigit() -> format.format(r.trim()); else -> r.trim() }
 
 /** Rango horario que se debuxa: da primeira clase ao final da última (8:00-15:00 se non hai nada). */
 fun scheduleRange(l: List<Item>): Pair<Int, Int> {

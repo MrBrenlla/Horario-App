@@ -31,7 +31,7 @@ class FileIo(app: MainActivity) : AppUi(app) {
     }
 
     fun startExport() {
-        if (items.isEmpty()) { toast("Aínda non hai clases para exportar"); return }
+        if (items.isEmpty()) { toast(act.getString(R.string.nothing_to_export)); return }
         act.startActivityForResult(Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
             .setType("text/plain").putExtra(Intent.EXTRA_TITLE,
                 Profiles.name(act, sid).filter { ch -> ch.isLetterOrDigit() || ch == ' ' || ch == '_' || ch == '-' }.ifBlank { "horario" } + ".txt"), REQ_EXPORT)
@@ -44,7 +44,7 @@ class FileIo(app: MainActivity) : AppUi(app) {
     private fun importFont(uri: android.net.Uri) {
         val f = Fonts.customFile(act)
         act.contentResolver.openInputStream(uri)!!.use { i -> f.outputStream().use { o -> i.copyTo(o) } }
-        if (Typeface.Builder(f).build() == null) { f.delete(); toast("Ese ficheiro non é unha tipografía válida"); return }
+        if (Typeface.Builder(f).build() == null) { f.delete(); toast(act.getString(R.string.bad_font)); return }
         var name = ""
         act.contentResolver.query(uri, null, null, null, null)?.use { cu ->
             if (cu.moveToFirst()) {
@@ -53,18 +53,18 @@ class FileIo(app: MainActivity) : AppUi(app) {
             }
         }
         Settings.customFontName.set(act, name)
-        toast("Letra importada: xa a podes elixir"); app.customize.render()
+        toast(act.getString(R.string.font_imported)); app.customize.render()
     }
 
     private fun askImport(n: List<Item>) {
-        if (n.isEmpty()) { toast("Non atopei clases válidas no ficheiro"); return }
-        if (items.isEmpty()) { items = n.toMutableList(); commit(); toast("Importadas ${n.size} clases"); go(Nav.EDITOR); return }
+        if (n.isEmpty()) { toast(act.getString(R.string.no_valid_classes)); return }
+        if (items.isEmpty()) { items = n.toMutableList(); commit(); toast(act.resources.getQuantityString(R.plurals.imported_classes, n.size, n.size)); go(Nav.EDITOR); return }
         AlertDialog.Builder(act, dlg)
-            .setTitle("Importar ${n.size} clases")
-            .setMessage("Este horario xa ten clases. Que queres facer?")
-            .setPositiveButton("Substituír") { _, _ -> items = n.toMutableList(); commit(); go(Nav.EDITOR) }
-            .setNeutralButton("Engadir") { _, _ -> items = (items + n).distinct().toMutableList(); commit(); go(Nav.EDITOR) }
-            .setNegativeButton("Cancelar", null).show()
+            .setTitle(act.resources.getQuantityString(R.plurals.import_classes, n.size, n.size))
+            .setMessage(act.getString(R.string.import_question))
+            .setPositiveButton(act.getString(R.string.replace)) { _, _ -> items = n.toMutableList(); commit(); go(Nav.EDITOR) }
+            .setNeutralButton(act.getString(R.string.add)) { _, _ -> items = (items + n).distinct().toMutableList(); commit(); go(Nav.EDITOR) }
+            .setNegativeButton(act.getString(R.string.cancel), null).show()
     }
 
     /** "Abrir con Horario" desde un txt: crea un horario novo (ou restaura unha copia de seguridade). */
@@ -73,17 +73,17 @@ class FileIo(app: MainActivity) : AppUi(app) {
             val t = act.contentResolver.openInputStream(uri)!!.bufferedReader(Charsets.UTF_8).use { it.readText() }.removePrefix("\uFEFF")
             if (t.contains("#@horario;")) {
                 val k = Backup.importAll(act, t)
-                toast("Importados $k horarios"); go(Nav.HOME); return
+                toast(act.resources.getQuantityString(R.plurals.imported_schedules, k, k)); go(Nav.HOME); return
             }
             val n = TxtFormat.parse(t)
-            if (n.isEmpty()) { toast("Non atopei clases válidas no ficheiro"); return }
-            ask("Importar ${n.size} sesións como novo horario", "Horario importado") { name ->
+            if (n.isEmpty()) { toast(act.getString(R.string.no_valid_classes)); return }
+            ask(act.resources.getQuantityString(R.plurals.import_as_new, n.size, n.size), act.getString(R.string.imported_schedule)) { name ->
                 val id = Profiles.add(act, name, null)
                 if (n.any { it.day > 4 }) Profiles.setDays(act, id, 7)
                 Profiles.saveItems(act, id, n)
                 Refresh.all(act); openSchedule(id)
             }
-        } catch (e: Exception) { toast("Non se puido ler o ficheiro") }
+        } catch (e: Exception) { toast(act.getString(R.string.read_error)) }
     }
 
     fun onResult(req: Int, res: Int, data: Intent?) {
@@ -92,7 +92,7 @@ class FileIo(app: MainActivity) : AppUi(app) {
         try {
             if (req == REQ_EXPORT) {
                 act.contentResolver.openOutputStream(uri, "wt")!!.use { it.write(TxtFormat.exportText(items).toByteArray(Charsets.UTF_8)) }
-                toast("Horario exportado")
+                toast(act.getString(R.string.schedule_exported))
             } else if (req == REQ_IMPORT) {
                 val t = act.contentResolver.openInputStream(uri)!!.bufferedReader(Charsets.UTF_8).use { it.readText() }
                 askImport(TxtFormat.parse(t.removePrefix("\uFEFF")))
@@ -100,13 +100,13 @@ class FileIo(app: MainActivity) : AppUi(app) {
                 importFont(uri)
             } else if (req == REQ_BK_EXPORT) {
                 act.contentResolver.openOutputStream(uri, "wt")!!.use { it.write(Backup.exportAll(act).toByteArray(Charsets.UTF_8)) }
-                toast("Copia exportada")
+                toast(act.getString(R.string.backup_exported))
             } else if (req == REQ_BK_IMPORT) {
                 val t = act.contentResolver.openInputStream(uri)!!.bufferedReader(Charsets.UTF_8).use { it.readText() }.removePrefix("\uFEFF")
                 val n = Backup.importAll(act, t)
-                if (n == 0) toast("Non parece unha copia de Horario") else { toast("Importados $n horarios"); go(Nav.HOME) }
+                if (n == 0) toast(act.getString(R.string.not_backup)) else { toast(act.resources.getQuantityString(R.plurals.imported_schedules, n, n)); go(Nav.HOME) }
             }
-        } catch (e: Exception) { toast("Non se puido ler ou gardar o ficheiro") }
+        } catch (e: Exception) { toast(act.getString(R.string.io_error)) }
     }
 
     fun startBackupExport() {

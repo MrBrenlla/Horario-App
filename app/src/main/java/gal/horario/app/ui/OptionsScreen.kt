@@ -23,9 +23,9 @@ class OptionsScreen(app: MainActivity) : Screen(app) {
     override fun render() {
         val v = view
         v.removeAllViews()
-        v.addView(back("Opcións", Nav.EDITOR), lp(-1, -2, b = 14))
+        v.addView(back(act.getString(R.string.options), Nav.EDITOR), lp(-1, -2, b = 14))
         val col = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL }
-        col.addView(sectionHead("Nome"), lp(-1, -2, b = 8))
+        col.addView(sectionHead(act.getString(R.string.name)), lp(-1, -2, b = 8))
         val et = EditText(act).apply {
             setText(Profiles.name(act, sid)); setSingleLine(); setTextColor(INK); setHintTextColor(MUT)
             background = round(CARD, 16); setPadding(dp(16), dp(12), dp(16), dp(12))
@@ -39,66 +39,66 @@ class OptionsScreen(app: MainActivity) : Screen(app) {
             })
         }
         col.addView(et, lp(-1, -2, b = 24))
-        col.addView(sectionHead("Días do horario"), lp(-1, -2, b = 8))
-        col.addView(seg(listOf("5 días (L–V)", "7 días (L–D)"), if (nd == 7) 1 else 0) { i ->
+        col.addView(sectionHead(act.getString(R.string.days_section)), lp(-1, -2, b = 8))
+        col.addView(seg(listOf(act.getString(R.string.five_days), act.getString(R.string.seven_days)), if (nd == 7) 1 else 0) { i ->
             Profiles.setDays(act, sid, if (i == 1) 7 else 5); Refresh.all(act); render()
         }, lp(-1, -2, b = 6))
-        col.addView(note("Se pasas a 5 días, as clases de sábado e domingo non se borran: só se ocultan."), lp(-1, -2, b = 24))
-        col.addView(sectionHead("Clases deste horario"), lp(-1, -2, b = 8))
+        col.addView(note(act.getString(R.string.days_note)), lp(-1, -2, b = 24))
+        col.addView(sectionHead(act.getString(R.string.classes_section)), lp(-1, -2, b = 8))
         val r1 = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL }
-        r1.addView(pill("Importar txt") { app.files.startImport() }, lp(-2, -2, r = 6))
-        r1.addView(pill("Exportar txt") { app.files.startExport() }, lp(-2, -2, r = 6))
-        r1.addView(pill("Borrar todo") { confirmClear() })
+        r1.addView(pill(act.getString(R.string.import_txt)) { app.files.startImport() }, lp(-2, -2, r = 6))
+        r1.addView(pill(act.getString(R.string.export_txt)) { app.files.startExport() }, lp(-2, -2, r = 6))
+        r1.addView(pill(act.getString(R.string.clear_all)) { confirmClear() })
         col.addView(r1, lp(-1, -2, b = 8))
         val r1b = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL }
-        r1b.addView(pill("Copiar un día a outros…") { copyDayDialog() })
+        r1b.addView(pill(act.getString(R.string.copy_day)) { copyDayDialog() })
         col.addView(r1b, lp(-1, -2, b = 24))
-        col.addView(sectionHead("Horario"), lp(-1, -2, b = 8))
+        col.addView(sectionHead(act.getString(R.string.schedule)), lp(-1, -2, b = 8))
         val r2 = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL }
-        r2.addView(pill("Duplicar") {
-            val id = Profiles.add(act, Profiles.name(act, sid) + " (copia)", sid)
-            toast("Horario duplicado"); openSchedule(id)
+        r2.addView(pill(act.getString(R.string.duplicate)) {
+            val id = Profiles.add(act, act.getString(R.string.copy_name, Profiles.name(act, sid)), sid)
+            toast(act.getString(R.string.duplicated)); openSchedule(id)
         }, lp(-2, -2, r = 6))
-        r2.addView(pill("Eliminar horario") { confirmDelete() }.apply { setTextColor(RED) })
+        r2.addView(pill(act.getString(R.string.delete_schedule)) { confirmDelete() }.apply { setTextColor(RED) })
         col.addView(r2, lp(-1, -2, b = 10))
         v.addView(ScrollView(act).apply { addView(col); isVerticalScrollBarEnabled = false }, lp(-1, 0, wt = 1f))
         applyFont(v)
     }
 
     private fun confirmDelete() {
-        if (Profiles.all(act).size <= 1) { toast("Non podes eliminar o único horario"); return }
+        if (Profiles.all(act).size <= 1) { toast(act.getString(R.string.cannot_delete_last)); return }
         AlertDialog.Builder(act, dlg)
-            .setMessage("Eliminar «${Profiles.name(act, sid)}» con todas as súas clases?")
-            .setPositiveButton("Eliminar") { _, _ -> Profiles.delete(act, sid); Refresh.all(act); go(Nav.HOME) }
-            .setNegativeButton("Cancelar", null).show()
+            .setMessage(act.getString(R.string.delete_question, Profiles.name(act, sid)))
+            .setPositiveButton(act.getString(R.string.delete)) { _, _ -> Profiles.delete(act, sid); Refresh.all(act); go(Nav.HOME) }
+            .setNegativeButton(act.getString(R.string.cancel), null).show()
     }
 
     private fun confirmClear() {
         if (items.isEmpty()) return
         AlertDialog.Builder(act, dlg)
-            .setMessage("Queres borrar todas as clases deste horario? Podes exportalas antes.")
-            .setPositiveButton("Borrar") { _, _ -> val snap = items.toList(); items.clear(); commit(); go(Nav.EDITOR); app.editor.showUndo("Clases borradas", snap) }
-            .setNegativeButton("Cancelar", null).show()
+            .setMessage(act.getString(R.string.clear_question))
+            .setPositiveButton(act.getString(R.string.clear)) { _, _ -> val snap = items.toList(); items.clear(); commit(); go(Nav.EDITOR); app.editor.showUndo(act.getString(R.string.classes_cleared), snap) }
+            .setNegativeButton(act.getString(R.string.cancel), null).show()
     }
 
     private fun copyDayDialog() {
-        val dn = Days.LONG.sliceArray(0 until nd)
-        AlertDialog.Builder(act, dlg).setTitle("Que día queres copiar?").setItems(dn) { _, from ->
-            if (items.none { it.day == from }) { toast("${dn[from]} non ten clases"); return@setItems }
+        val dn = act.resources.getStringArray(R.array.days_long).sliceArray(0 until nd)
+        AlertDialog.Builder(act, dlg).setTitle(act.getString(R.string.which_day)).setItems(dn) { _, from ->
+            if (items.none { it.day == from }) { toast(act.getString(R.string.day_empty, dn[from])); return@setItems }
             val idx = (0 until nd).filter { it != from }
             val names = idx.map { dn[it] }.toTypedArray()
             val sel = BooleanArray(names.size)
-            AlertDialog.Builder(act, dlg).setTitle("Copiar ${dn[from]} a…")
+            AlertDialog.Builder(act, dlg).setTitle(act.getString(R.string.copy_day_to, dn[from]))
                 .setMultiChoiceItems(names, sel) { _, i, on -> sel[i] = on }
-                .setPositiveButton("Copiar") { _, _ ->
+                .setPositiveButton(act.getString(R.string.copy)) { _, _ ->
                     val src = items.filter { it.day == from }
                     val add = idx.filterIndexed { i, _ -> sel[i] }.flatMap { d -> src.map { s -> s.copy(day = d) } }
-                    if (add.isEmpty()) toast("Non marcaches ningún día") else {
+                    if (add.isEmpty()) toast(act.getString(R.string.no_day_selected)) else {
                         val snap = items.toList()
                         items = (items + add).distinct().toMutableList()
-                        commit(); go(Nav.EDITOR); app.editor.showUndo("Día copiado", snap)
+                        commit(); go(Nav.EDITOR); app.editor.showUndo(act.getString(R.string.day_copied), snap)
                     }
-                }.setNegativeButton("Cancelar", null).show()
+                }.setNegativeButton(act.getString(R.string.cancel), null).show()
         }.show()
     }
 }

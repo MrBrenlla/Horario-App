@@ -17,9 +17,9 @@ object ErrorCard {
         p.color = Color.parseColor("#1D1D1F")
         c.drawRoundRect(0f, 0f, w.toFloat(), h.toFloat(), 24f * d, 24f * d, p)
         p.color = Color.WHITE; p.textSize = 14f * d; p.textAlign = Paint.Align.CENTER
-        c.drawText("Non se puido debuxar", w / 2f, h / 2f - 4f * d, p)
+        c.drawText(ctx.getString(R.string.error_title), w / 2f, h / 2f - 4f * d, p)
         p.color = Color.parseColor("#9C9CA4"); p.textSize = 11f * d
-        c.drawText("Toca para abrir a app", w / 2f, h / 2f + 16f * d, p)
+        c.drawText(ctx.getString(R.string.error_tap), w / 2f, h / 2f + 16f * d, p)
         return b
     }
 

@@ -7,4 +7,242 @@
     <string name="refresh">Recargar</string>
     <string name="w_next">Seguinte clase</string>
     <string name="d_next">Só a clase actual ou a seguinte, en grande</string>
+
+    <!-- App e widgets. Para engadir un idioma: copiar este ficheiro a res/values-XX/ e traducir. -->
+    <string name="ok">Aceptar</string>
+    <string name="cancel">Cancelar</string>
+    <string name="automatic">Automática</string>
+    <string name="options">Opcións</string>
+    <string name="no_classes_day">Sen clases este día.</string>
+    <string name="add_class">"+  Engadir clase"</string>
+    <string name="empty_schedule">Este horario está baleiro.\nEngade clases, ou importa un ficheiro .txt desde «Opcións».</string>
+    <string name="room_format">Aula %1$s</string>
+    <string name="undo_bar">"%1$s  ·  DESFACER"</string>
+    <string name="customize">Personalizar</string>
+    <string name="preview_sample">Vista previa simulada, con datos de exemplo (o teu horario está baleiro).</string>
+    <string name="preview_own">Vista previa simulada co teu horario.</string>
+    <string name="fonts_section">Tipos de letra</string>
+    <string name="font_main">Letra principal (app e textos)</string>
+    <string name="font_numbers">Letra dos números grandes</string>
+    <string name="font_import">Importar letra (.ttf / .otf)</string>
+    <string name="accent_color">Cor de acento (vermello Nothing)</string>
+    <string name="bg_color">Cor de fondo (aspecto Nothing)</string>
+    <string name="bg_auto">Fondo automático</string>
+    <string name="accent_nothing">Acento Nothing</string>
+    <string name="shape_section">Forma dos widgets</string>
+    <string name="corners_auto_label">Esquinas: automáticas segundo o aspecto</string>
+    <string name="corners_auto">Esquinas automáticas</string>
+    <string name="line_note">A liña só funciona co aspecto Nothing; cos outros aspectos úsase o anel.</string>
+    <string name="marks_note">As marcas (puntos, raias ou arcos) aplícanse ao aspecto Nothing.</string>
+    <string name="shown_section">Que se mostra</string>
+    <string name="show_next">Seguinte sesión no reloxo</string>
+    <string name="show_rooms">Aulas</string>
+    <string name="show_groups">Grupos</string>
+    <string name="show_refresh">Frecha de recargar no reloxo</string>
+    <string name="text_section">Texto</string>
+    <string name="reset_custom">Restaurar toda a personalización</string>
+    <string name="colors_section">Cores</string>
+    <string name="shape_ring">Anel</string>
+    <string name="shape_circle">Círculo</string>
+    <string name="shape_semi">Semi</string>
+    <string name="shape_line">Liña</string>
+    <string name="marks_dots">Puntos</string>
+    <string name="marks_dashes">Raias</string>
+    <string name="marks_arcs">Arcos</string>
+    <string name="clock">Reloxo</string>
+    <string name="schedule">Horario</string>
+    <string name="opacity">Opacidade do fondo (aspecto Nothing): %1$d %%</string>
+    <string name="corners">Esquinas: %1$d %%</string>
+    <string name="cell_text">Tamaño máximo do texto nas celas: %1$d %%</string>
+    <string name="sample_subject_a">Materia A</string>
+    <string name="sample_subject_b">Materia B</string>
+    <string name="sample_subject_c">Materia C</string>
+    <string name="sample_group_1">Grupo 1</string>
+    <string name="sample_group_2">Grupo 2</string>
+    <string name="sample_duty">Garda</string>
+    <string name="low_contrast">Aviso: esta cor vese pouco sobre o fondo dos widgets.</string>
+    <string name="hue">Tono</string>
+    <string name="saturation">Saturación</string>
+    <string name="brightness">Brillo</string>
+    <string name="pick_color">Elixe unha cor</string>
+    <string name="need_session">Debe haber polo menos unha sesión</string>
+    <string name="session_room_hint">Aula desta sesión (opcional)</string>
+    <string name="used_subjects">Materias que xa usaches (toca para copiar)</string>
+    <string name="details_hint">Grupos, aula... (opcional)</string>
+    <string name="subject_type">Tipo de materia</string>
+    <string name="type_class">Clase</string>
+    <string name="type_other">Outra (raiada)</string>
+    <string name="subject_color">Cor da materia (se non elixes, asígnase soa)</string>
+    <string name="other_color">Outra cor…</string>
+    <string name="custom_color">Cor personalizada</string>
+    <string name="sessions_label">Sesións: día, hora e aula (cada sesión pode ter a súa)</string>
+    <string name="used_slots">Franxas que xa usaches (aplícanse á sesión marcada)</string>
+    <string name="new_subject">Nova materia</string>
+    <string name="edit_subject">Editar materia</string>
+    <string name="save">Gardar</string>
+    <string name="delete_subject">Eliminar materia</string>
+    <string name="subject_deleted">Materia eliminada</string>
+    <string name="need_name">Pon un nome á materia</string>
+    <string name="subject">Materia</string>
+    <string name="add_session">"+  Outro día ou hora"</string>
+    <string name="bad_times">%1$s: a hora de fin debe ser despois da de inicio</string>
+    <string name="settings">Axustes</string>
+    <string name="customize_link">Personalizar: letras, cores, formas do reloxo ›</string>
+    <string name="theme_section">Tema da app e dos widgets</string>
+    <string name="system">Sistema</string>
+    <string name="theme_light">Claro</string>
+    <string name="theme_dark">Escuro</string>
+    <string name="theme_note">«Sistema» segue o modo claro ou escuro do teléfono.</string>
+    <string name="style_section">Aspecto dos widgets</string>
+    <string name="style_colors">Cores</string>
+    <string name="style_note">Nothing: fondo plano e letra de puntos, como os widgets de Nothing OS 5.0. Lucent: translúcido. Cores: opaco, con cores fortes por materia.</string>
+    <string name="icon_section">Icono da app</string>
+    <string name="icon_fixed">Fixo</string>
+    <string name="icon_theme">Segundo o tema</string>
+    <string name="icon_note">O icono pasa á versión clara ou escura segundo o tema. Nalgúns lanzadores, ao cambialo pode desaparecer o atallo da pantalla principal e hai que volver poñelo. Actualízase ao abrir a app ou cando se refresca un widget.</string>
+    <string name="backup_section">Copia de seguridade</string>
+    <string name="backup_export">Exportar todos os horarios</string>
+    <string name="backup_import">Importar copia</string>
+    <string name="backup_note">Garda todos os horarios, os días e as cores das materias nun só ficheiro.</string>
+    <string name="home_title">Horarios</string>
+    <string name="home_note">Toca un horario para editalo. Cada widget pode mostrar un horario distinto.</string>
+    <string name="new_schedule_name">Nome do novo horario</string>
+    <string name="widget_help">Para engadir un widget: mantén premida a pantalla principal › Widgets › Horario. Ao colocalo escolles que horario mostra.</string>
+    <string name="new_schedule">"+  Novo horario"</string>
+    <string name="nothing_to_export">Aínda non hai clases para exportar</string>
+    <string name="bad_font">Ese ficheiro non é unha tipografía válida</string>
+    <string name="font_imported">Letra importada: xa a podes elixir</string>
+    <string name="import_question">Este horario xa ten clases. Que queres facer?</string>
+    <string name="replace">Substituír</string>
+    <string name="add">Engadir</string>
+    <string name="imported_schedule">Horario importado</string>
+    <string name="read_error">Non se puido ler o ficheiro</string>
+    <string name="schedule_exported">Horario exportado</string>
+    <string name="backup_exported">Copia exportada</string>
+    <string name="not_backup">Non parece unha copia de Horario</string>
+    <string name="io_error">Non se puido ler ou gardar o ficheiro</string>
+    <string name="no_valid_classes">Non atopei clases válidas no ficheiro</string>
+    <string name="name">Nome</string>
+    <string name="days_section">Días do horario</string>
+    <string name="five_days">5 días (L–V)</string>
+    <string name="seven_days">7 días (L–D)</string>
+    <string name="days_note">Se pasas a 5 días, as clases de sábado e domingo non se borran: só se ocultan.</string>
+    <string name="classes_section">Clases deste horario</string>
+    <string name="import_txt">Importar txt</string>
+    <string name="export_txt">Exportar txt</string>
+    <string name="clear_all">Borrar todo</string>
+    <string name="copy_day">Copiar un día a outros…</string>
+    <string name="duplicate">Duplicar</string>
+    <string name="duplicated">Horario duplicado</string>
+    <string name="delete_schedule">Eliminar horario</string>
+    <string name="cannot_delete_last">Non podes eliminar o único horario</string>
+    <string name="clear_question">Queres borrar todas as clases deste horario? Podes exportalas antes.</string>
+    <string name="clear">Borrar</string>
+    <string name="classes_cleared">Clases borradas</string>
+    <string name="which_day">Que día queres copiar?</string>
+    <string name="copy">Copiar</string>
+    <string name="no_day_selected">Non marcaches ningún día</string>
+    <string name="day_copied">Día copiado</string>
+    <string name="delete">Eliminar</string>
+    <string name="copy_name">%1$s (copia)</string>
+    <string name="delete_question">Eliminar «%1$s» con todas as súas clases?</string>
+    <string name="day_empty">%1$s non ten clases</string>
+    <string name="copy_day_to">Copiar %1$s a…</string>
+    <string name="font_condensed">Condensada</string>
+    <string name="font_mono">Monoespazada</string>
+    <string name="font_cursive">Manuscrita</string>
+    <string name="font_casual">Informal</string>
+    <string name="font_dots">Puntos (Doto)</string>
+    <string name="font_imported_name">Importada</string>
+    <string name="before_class">Antes de clase</string>
+    <string name="finished">Rematou</string>
+    <string name="free">Libre</string>
+    <string name="now">Agora</string>
+    <string name="no_more_today">Sen máis clases hoxe</string>
+    <string name="hours_minutes">%1$dH %2$02dM</string>
+    <string name="minutes_short">%1$dM</string>
+    <string name="minutes_left">quedan %1$d min</string>
+    <string name="tomorrow_short">Mañá</string>
+    <string name="next_line">Seguinte · %1$s</string>
+    <string name="no_classes">Sen clases</string>
+    <string name="label_now">AGORA</string>
+    <string name="label_next">SEGUINTE</string>
+    <string name="label_tomorrow">MAÑÁ</string>
+    <string name="label_next_day">SEGUINTE · %1$s</string>
+    <string name="widget_updated">Widget actualizado</string>
+    <string name="widget_error_desc">Non se puido debuxar o widget. Toca para abrir a app.</string>
+    <string name="config_title">Que horario mostra este widget?</string>
+    <string name="config_note">Toca un horario. En Android 12 ou superior podes cambialo despois mantendo premido o widget.</string>
+    <string name="error_title">Non se puido debuxar</string>
+    <string name="error_tap">Toca para abrir a app</string>
+    <string name="a11y_schedule">Horario %1$s, %2$s.</string>
+    <string name="a11y_now">Agora: %1$s, quedan %2$s.</string>
+    <string name="a11y_no_class">Agora non hai clase.</string>
+    <string name="a11y_next">Seguinte: %1$s ás %2$s, %3$s.</string>
+    <string name="today">hoxe</string>
+    <string name="tomorrow">mañá</string>
+    <string name="default_schedule">Horario</string>
+    <string name="default_schedule_1">Horario 1</string>
+    <string name="range_week">L–V</string>
+    <string name="range_full">L–D</string>
+    <string name="empty_summary">Baleiro · %1$s</string>
+    <plurals name="import_classes">
+        <item quantity="one">Importar %1$d clase</item>
+        <item quantity="other">Importar %1$d clases</item>
+    </plurals>
+    <plurals name="imported_classes">
+        <item quantity="one">Importada %1$d clase</item>
+        <item quantity="other">Importadas %1$d clases</item>
+    </plurals>
+    <plurals name="imported_schedules">
+        <item quantity="one">Importado %1$d horario</item>
+        <item quantity="other">Importados %1$d horarios</item>
+    </plurals>
+    <plurals name="import_as_new">
+        <item quantity="one">Importar %1$d sesión como novo horario</item>
+        <item quantity="other">Importar %1$d sesións como novo horario</item>
+    </plurals>
+    <plurals name="classes">
+        <item quantity="one">%1$d clase</item>
+        <item quantity="other">%1$d clases</item>
+    </plurals>
+    <plurals name="sessions">
+        <item quantity="one">%1$d sesión</item>
+        <item quantity="other">%1$d sesións</item>
+    </plurals>
+    <plurals name="minutes">
+        <item quantity="one">%1$d minuto</item>
+        <item quantity="other">%1$d minutos</item>
+    </plurals>
+    <plurals name="subjects">
+        <item quantity="one">%1$d materia</item>
+        <item quantity="other">%1$d materias</item>
+    </plurals>
+    <string-array name="days_long">
+        <item>Luns</item>
+        <item>Martes</item>
+        <item>Mércores</item>
+        <item>Xoves</item>
+        <item>Venres</item>
+        <item>Sábado</item>
+        <item>Domingo</item>
+    </string-array>
+    <string-array name="days_short">
+        <item>Lun</item>
+        <item>Mar</item>
+        <item>Mér</item>
+        <item>Xov</item>
+        <item>Ven</item>
+        <item>Sáb</item>
+        <item>Dom</item>
+    </string-array>
+    <string-array name="days_letter">
+        <item>L</item>
+        <item>M</item>
+        <item>X</item>
+        <item>X</item>
+        <item>V</item>
+        <item>S</item>
+        <item>D</item>
+    </string-array>
 </resources>

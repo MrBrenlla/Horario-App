@@ -16,14 +16,14 @@ object Fonts {
 
     fun label(c: Context, k: String): String = when (k) {
         "geist" -> "Geist (Nothing)"
-        "system" -> "Sistema"
-        "condensed" -> "Condensada"
+        "system" -> c.getString(R.string.system)
+        "condensed" -> c.getString(R.string.font_condensed)
         "serif" -> "Serif"
-        "mono" -> "Monoespazada"
-        "cursive" -> "Manuscrita"
-        "casual" -> "Informal"
-        "dot" -> "Puntos (Doto)"
-        else -> "Importada" + Settings.customFontName.get(c).let { if (it.isBlank()) "" else ": $it" }
+        "mono" -> c.getString(R.string.font_mono)
+        "cursive" -> c.getString(R.string.font_cursive)
+        "casual" -> c.getString(R.string.font_casual)
+        "dot" -> c.getString(R.string.font_dots)
+        else -> c.getString(R.string.font_imported_name) + Settings.customFontName.get(c).let { if (it.isBlank()) "" else ": $it" }
     }
 
     fun customFile(c: Context) = File(c.filesDir, "custom_font")
