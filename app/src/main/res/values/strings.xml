@@ -236,10 +236,7 @@
     </string-array>
     <string name="need_day">Ten que quedar polo menos un día</string>
     <string name="holidays_section">Vacacións e festivos</string>
-    <string name="holidays_add">+ Engadir datas</string>
-    <string name="holidays_from">Primeiro día sen clases</string>
-    <string name="holidays_to">Último día sen clases (o mesmo, se é un só)</string>
-    <string name="holidays_note">Nestes días os widgets non amosan clases nin hai avisos. Toca unhas datas para borralas.</string>
+    <string name="holidays_note">No calendario, toca un día para marcalo ou desmarcalo, e mantén premido outro para facer o mesmo con todo o tramo. Neses días non hai clases nin avisos.</string>
     <string name="notify_section">Avisos</string>
     <string name="notify_toggle">Avisar antes de cada clase</string>
     <string name="notify_lead">%1$d min</string>
@@ -247,4 +244,19 @@
     <string name="main_schedule">Horario principal: %1$s</string>
     <string name="battery_note">Se os widgets ou os avisos chegan tarde, quítalle á app a optimización de batería.</string>
     <string name="battery_button">Axustes de batería ›</string>
+    <string name="holidays_open">Abrir calendario</string>
+    <string-array name="months">
+        <item>Xaneiro</item>
+        <item>Febreiro</item>
+        <item>Marzo</item>
+        <item>Abril</item>
+        <item>Maio</item>
+        <item>Xuño</item>
+        <item>Xullo</item>
+        <item>Agosto</item>
+        <item>Setembro</item>
+        <item>Outubro</item>
+        <item>Novembro</item>
+        <item>Decembro</item>
+    </string-array>
 </resources>

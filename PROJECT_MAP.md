@@ -66,7 +66,7 @@ Os widgets son **imaxes** (Bitmap debuxado con Canvas) dentro de `res/layout/wid
 | Engadir widget desde a app / vistas previas | `ui/PinWidget.kt`, `res/drawable*-nodpi/preview_*.png` |
 | Aspecto por defecto e aspecto «Sistema» | `data/Settings.kt::look`, `render/Look.kt::systemColors` |
 | Letras do teléfono (listado, filtro, NDot/NType) | `render/PhoneFonts.kt` |
-| Vacacións | `data/Holidays.kt`, `model/Periods.kt` |
+| Vacacións | `data/Holidays.kt`, `ui/HolidayCalendar.kt`, `model/Periods.kt` |
 | Avisos antes de clase | `widget/Notify.kt` |
 | Que toca agora/despois | `model/Timeline.kt` (único sitio), `data/Moment.kt` |
 | Seccións de Axustes | `ui/HolidaysSection.kt`, `ui/NotifySection.kt`, `ui/BatterySection.kt` |

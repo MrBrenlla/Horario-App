@@ -15,4 +15,9 @@ class PeriodsTest {
         val p = Period(20261222, 20270107)
         assertTrue(20261222 in p); assertTrue(20270107 in p); assertFalse(20270108 in p)
     }
+
+    @Test fun xuntaDiasSeguidosCambiandoDeAno() {
+        val dates = datesBetween(20270102, 20261230) + 20270110
+        assertEquals(listOf(Period(20261230, 20270102), Period(20270110, 20270110)), toPeriods(dates))
+    }
 }
