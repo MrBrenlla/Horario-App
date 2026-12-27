@@ -18,5 +18,9 @@ object Holidays {
 
     /** "7/1": para sesións a unha semana ou máis. */
     fun short(offset: Int) = day(offset).let { "${it.get(Calendar.DAY_OF_MONTH)}/${it.get(Calendar.MONTH) + 1}" }
+    /** Nome do día dunha sesión que cae dentro de `k` días: o da semana, ou a data se falta unha semana ou máis. */
+    fun dayName(res: android.content.res.Resources, k: Int, day: Int, long: Boolean = false): String =
+        if (k < 7) res.getStringArray(if (long) R.array.days_long else R.array.days_short)[day] else short(k)
+
     fun format(date: Int) = "${date % 100}/${date / 100 % 100}/${date / 10000}"
 }

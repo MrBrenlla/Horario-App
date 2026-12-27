@@ -25,12 +25,10 @@ class HomeScreen(app: MainActivity) : Screen(app) {
         val id = Settings.mainId(act)
         val its = TxtFormat.parse(Profiles.load(act, id))
         if (its.isEmpty()) return null
-        val cal = java.util.Calendar.getInstance()
-        val dow = (cal.get(java.util.Calendar.DAY_OF_WEEK) + 5) % 7
-        val now = cal.get(java.util.Calendar.HOUR_OF_DAY) * 60 + cal.get(java.util.Calendar.MINUTE)
+        val (dow, now) = Moment.now()
         val ds = Profiles.days(act, id)
         val off = Holidays.checker(act)
-        val cur = if (dow in ds && !off(0)) its.firstOrNull { it.day == dow && now >= it.start && now < it.end } else null
+        val cur = Timeline.current(its, dow, now, ds, off)
         val nx = if (cur == null) Timeline.nextItem(its, dow, now, ds, off) else null
         val item = cur ?: nx?.first ?: return null
         val k = nx?.second ?: 0
@@ -38,7 +36,7 @@ class HomeScreen(app: MainActivity) : Screen(app) {
             cur != null -> act.getString(R.string.label_now)
             k == 0 -> act.getString(R.string.label_next)
             k == 1 -> act.getString(R.string.label_tomorrow)
-            else -> act.getString(R.string.label_next_day, (if (k < 7) act.resources.getStringArray(R.array.days_short)[item.day] else Holidays.short(k)).uppercase())
+            else -> act.getString(R.string.label_next_day, Holidays.dayName(act.resources, k, item.day).uppercase())
         }
         return LinearLayout(act).apply {
             orientation = LinearLayout.VERTICAL; background = round(CARD, 24)

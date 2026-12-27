@@ -37,11 +37,11 @@ object Palette {
     private fun followStyle(c: Context) {
         val look = Settings.look(c)
         fun col(light: String, dark: String) = Color.parseColor(if (night) dark else light)
-        if (look == 3 || look == 4) {
+        if (look == Style.SYSTEM || look == Style.CONTRAST) {
             Look.configure(c, Profiles.defaultId(c))
             BG = Look.NBG; INK = Look.INK; MUT = Look.MUT; RED = Look.RED; DARK = BG
             CARD = mix(BG, INK, 0.07f); CARD2 = mix(BG, INK, 0.14f); ACT = mix(BG, INK, 0.22f)
-        } else if (look == 1) {
+        } else if (look == Style.COLORS) {
             BG = col("#EEF0FA", "#1D2137"); CARD = col("#FFFFFF", "#2A3052"); CARD2 = col("#DFE2F2", "#363C63"); ACT = col("#C9CEE8", "#49507D")
             INK = col("#1D2137", "#F4F0EA"); MUT = col("#5A6085", "#A4AAC8"); DARK = col("#FFFFFF", "#1D2137")
         }

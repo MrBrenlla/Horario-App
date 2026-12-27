@@ -8,7 +8,7 @@ import android.graphics.Color
 object Settings {
     /** Aspecto dos widgets: 0 = Lucent (translúcido), 1 = Cores (opaco), 2 = Nothing (plano, letra de puntos),
      *  3 = Sistema (Material You), 4 = Alto contraste. Ler sempre con `look(ctx)`, que escolle o valor inicial. */
-    val style = Pref("style2", 2)
+    val style = Pref("style2", Style.NOTHING)
     /** Tema: 0 = sistema, 1 = claro, 2 = escuro. */
     val theme = Pref("theme", 0)
     val iconAuto = Pref("iconAuto", false)
@@ -37,6 +37,8 @@ object Settings {
     // ----- avisos -----
     val notify = Pref("notify", false)
     val notifyLead = Pref("notifyLead", 5)
+    /** Último aviso amosado (horario, data e hora), para non repetilo nin perder un pendente. */
+    val lastNotified = Pref("lastNotified", "")
     /** Horario dos avisos e da tarxeta de inicio ("" = o predeterminado). */
     val mainSchedule = Pref("mainSchedule", "")
     fun mainId(c: Context): String = mainSchedule.get(c).let { id -> if (Profiles.all(c).any { it.first == id }) id else Profiles.defaultId(c) }
@@ -49,7 +51,7 @@ object Settings {
         if (!Prefs.sp(c).contains("style2")) {
             val info = c.packageManager.getPackageInfo(c.packageName, 0)
             val keep = android.os.Build.MANUFACTURER.equals("Nothing", true) || info.lastUpdateTime > info.firstInstallTime
-            style.set(c, if (keep) 2 else 3)
+            style.set(c, if (keep) Style.NOTHING else Style.SYSTEM)
         }
         return style.get(c)
     }
@@ -59,8 +61,8 @@ object Settings {
         val look = look(c)
         if (Prefs.sp(c).contains(key)) return pref.get(c)
         return when (look) {
-            3, 4 -> "system"
-            2 -> PhoneFonts.nothing(key == "fontNum") ?: pref.get(c)
+            Style.SYSTEM, Style.CONTRAST -> "system"
+            Style.NOTHING -> PhoneFonts.nothing(key == "fontNum") ?: pref.get(c)
             else -> pref.get(c)
         }
     }

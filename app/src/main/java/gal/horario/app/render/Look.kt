@@ -27,9 +27,6 @@ object Look {
     /** Píxeles por dp no bitmap actual (para que o deseño Nothing teña tamaños constantes en dp). */
     var px = 3f
     var days = listOf(0, 1, 2, 3, 4)
-    /** Hoxe é festivo / "dentro de k días é festivo?". */
-    var off = false
-    var offIn: (Int) -> Boolean = { false }
     var dark = true
     var HL = Color.argb(38, 255, 255, 255)
     var SH = Color.parseColor("#1D2137")
@@ -49,10 +46,10 @@ object Look {
         Fonts.init(ctx)
         res = ctx.resources
         val st = Settings.look(ctx)
-        lucent = st == 0
-        nothing = st == 2
-        system = st == 3 || st == 4
-        contrast = st == 4
+        lucent = st == Style.LUCENT
+        nothing = st == Style.NOTHING
+        system = st == Style.SYSTEM || st == Style.CONTRAST
+        contrast = st == Style.CONTRAST
         DARK = Color.parseColor("#1D2137")
         title = Profiles.name(ctx, sid)
         RED = Settings.accent.get(ctx); radiusPct = Settings.radius.get(ctx); bgCustom = Settings.bgColor.get(ctx); bgAlpha = Settings.bgAlpha.get(ctx)
@@ -60,7 +57,6 @@ object Look {
         showNext = Settings.showNext.get(ctx); showRoom = Settings.showRoom.get(ctx); showDetail = Settings.showDetail.get(ctx)
         cellScale = Settings.cellScale.get(ctx) / 100f
         days = Profiles.days(ctx, sid)
-        offIn = Holidays.checker(ctx); off = offIn(0)
         val night = Settings.isNight(ctx)
         dark = if (nothing || system) night else (night || !lucent)
         if (contrast) {

@@ -12,13 +12,12 @@ import gal.horario.app.Look.RED
 
 object NextCardRenderer {
     /** Tarxeta pequena: só a clase actual (co tempo que queda) ou a seguinte (coa súa hora). */
-    fun draw(w: Int, h: Int, items: List<Item>, dow: Int, now: Int): Bitmap {
+    fun draw(w: Int, h: Int, items: List<Item>, dow: Int, now: Int, off: (Int) -> Boolean = { false }): Bitmap {
         val (b, c) = baseBitmap(w, h)
         val u = px
         val pad = 14f * u
-        val today = if (dow in days && !Look.off) items.filter { it.day == dow } else emptyList()
-        val cur = today.firstOrNull { now >= it.start && now < it.end }
-        val nx = if (cur == null) Timeline.nextItem(items, dow, now, days, Look.offIn) else null
+        val cur = Timeline.current(items, dow, now, days, off)
+        val nx = if (cur == null) Timeline.nextItem(items, dow, now, days, off) else null
         val it0: Item? = cur ?: nx?.first
         if (it0 == null) {
             val tp = paint(INK).apply { typeface = Fonts.bold; textAlign = Paint.Align.CENTER }
@@ -30,7 +29,7 @@ object NextCardRenderer {
         val label = if (cur != null) str(R.string.label_now) else when (nx!!.second) {
             0 -> str(R.string.label_next)
             1 -> str(R.string.label_tomorrow)
-            else -> str(R.string.label_next_day, (if (nx.second < 7) Look.res.getStringArray(R.array.days_short)[nx.first.day] else Holidays.short(nx.second)).uppercase())
+            else -> str(R.string.label_next_day, Holidays.dayName(Look.res, nx.second, nx.first.day).uppercase())
         }
         var lx = pad
         if (cur != null && (nothing || lucent || system)) { c.drawCircle(pad + 3.5f * u, pad + lab.textSize * 0.45f, 3.5f * u, paint(RED)); lx = pad + 12f * u }

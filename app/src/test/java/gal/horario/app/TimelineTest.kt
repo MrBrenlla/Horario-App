@@ -28,4 +28,15 @@ class TimelineTest {
     }
 
     @Test fun semClasesDevolveNulo() { assertTrue(Timeline.nextItem(emptyList(), 0, 0, (0..4).toList()) == null) }
+
+    @Test fun saltaFestivos() {
+        val r = Timeline.nextItem(items, 0, 0, (0..4).toList()) { k -> k == 0 }!!
+        assertEquals("C", r.first.name); assertEquals(2, r.second)
+    }
+
+    @Test fun claseEnCurso() {
+        assertEquals("A", Timeline.current(items, 0, 560, (0..4).toList())!!.name)
+        assertTrue(Timeline.current(items, 0, 560, (0..4).toList()) { true } == null)
+        assertTrue(Timeline.current(items, 0, 595, (0..4).toList()) == null)
+    }
 }

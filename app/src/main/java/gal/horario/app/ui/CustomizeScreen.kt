@@ -68,7 +68,6 @@ class CustomizeScreen(app: MainActivity) : Screen(app) {
         var its = Profiles.items(act, pid)
         if (its.isEmpty()) its = sampleItems()
         Look.configure(act, pid)
-        Look.off = false; Look.offIn = { false }
         Look.px = d
         val ndp = Profiles.days(act, pid)
         val dayP = its.filter { it.day in ndp }.groupBy { it.day }.maxByOrNull { it.value.size }?.key ?: 0

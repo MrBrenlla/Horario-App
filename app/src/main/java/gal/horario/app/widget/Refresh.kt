@@ -13,7 +13,6 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.view.View
 import android.widget.RemoteViews
-import java.util.Calendar
 
 object Refresh {
     private val PROVIDERS = listOf(ClockWidget::class.java to 0, ScheduleWidget::class.java to 1, NextWidget::class.java to 2)
@@ -62,21 +61,20 @@ object Refresh {
         val s = Math.sqrt(380_000.0 / (w.toDouble() * h))
         if (s < 1) { w = (w * s).toInt(); h = (h * s).toInt() }
         Look.px = w / wd.toFloat()
-        val cal = Calendar.getInstance()
-        val dow = (cal.get(Calendar.DAY_OF_WEEK) + 5) % 7
-        val now = cal.get(Calendar.HOUR_OF_DAY) * 60 + cal.get(Calendar.MINUTE)
+        val (dow, now) = Moment.now()
+        val off = Holidays.checker(ctx)
         val sid = Profiles.widgetSchedule(ctx, id)
         val items = Profiles.items(ctx, sid)
         Look.configure(ctx, sid)
         val days = Profiles.days(ctx, sid)
         val bmp = when (kind) {
-            0 -> ClockRenderer.draw(w, h, items, if (dow in days) dow else days.firstOrNull { it > dow } ?: days.first(), now, dow in days, dow)
-            1 -> ScheduleRenderer.draw(w, h, items, if (dow in days && !Look.off) dow else -1, now)
-            else -> NextCardRenderer.draw(w, h, items, dow, now)
+            0 -> ClockRenderer.draw(w, h, items, if (dow in days) dow else days.firstOrNull { it > dow } ?: days.first(), now, dow in days, dow, off)
+            1 -> ScheduleRenderer.draw(w, h, items, if (dow in days && !off(0)) dow else -1, now)
+            else -> NextCardRenderer.draw(w, h, items, dow, now, off)
         }
         val rv = RemoteViews(ctx.packageName, R.layout.widget_image)
         rv.setImageViewBitmap(R.id.img, bmp)
-        rv.setContentDescription(R.id.img, Describe.of(ctx, kind, sid, items, dow, now, days))
+        rv.setContentDescription(R.id.img, Describe.of(ctx, kind, sid, items, dow, now, days, off))
         rv.setViewVisibility(R.id.refresh, if (kind == 0 && Settings.showRefresh.get(ctx)) View.VISIBLE else View.GONE)
         rv.setInt(R.id.refresh, "setColorFilter", Look.iconTint())
         val open = PendingIntent.getActivity(ctx, id, Intent(ctx, MainActivity::class.java).putExtra("sid", sid),

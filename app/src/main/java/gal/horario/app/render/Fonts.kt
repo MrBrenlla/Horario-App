@@ -40,7 +40,7 @@ object Fonts {
         bold = make(c, Settings.font(c, Settings.fontMain, "fontMain"), true)
         boldItalic = Typeface.create(bold, Typeface.ITALIC)
         dot = make(c, Settings.font(c, Settings.fontNum, "fontNum"), true)
-        title = if (Settings.look(c) == 2) dot else bold
+        title = if (Settings.look(c) == Style.NOTHING) dot else bold
     }
 
     /** Versión normal dunha tipografía (para amosala nas listas). */
