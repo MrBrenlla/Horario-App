@@ -23,7 +23,7 @@ object Alarms {
         val toMidnight = (24 * 60 - nowMin) * 60_000L - into + 60_000L
         if (toMidnight < wait) wait = toMidnight
         for ((sid, _) in Profiles.all(ctx)) {
-            if (dow >= Profiles.days(ctx, sid)) continue
+            if (dow !in Profiles.days(ctx, sid)) continue
             val today = TxtFormat.parse(Profiles.load(ctx, sid)).filter { it.day == dow }
             val next = today.flatMap { listOf(it.start, it.end) }.filter { it > nowMin }.minOrNull()
             if (next != null) wait = minOf(wait, (next - nowMin) * 60_000L - into)

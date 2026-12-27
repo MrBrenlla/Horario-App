@@ -40,9 +40,20 @@ class OptionsScreen(app: MainActivity) : Screen(app) {
         }
         col.addView(et, lp(-1, -2, b = 24))
         col.addView(sectionHead(act.getString(R.string.days_section)), lp(-1, -2, b = 8))
-        col.addView(seg(listOf(act.getString(R.string.five_days), act.getString(R.string.seven_days)), if (nd == 7) 1 else 0) { i ->
-            Profiles.setDays(act, sid, if (i == 1) 7 else 5); Refresh.all(act); render()
-        }, lp(-1, -2, b = 6))
+        val chips = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL }
+        act.resources.getStringArray(R.array.days_short).forEachIndexed { d, n ->
+            val on = d in days
+            chips.addView(TextView(act).apply {
+                text = n; gravity = Gravity.CENTER; textSize = 13f; typeface = Fonts.bold
+                setTextColor(if (on) DARK else INK); background = round(if (on) INK else CARD, 20)
+                setPadding(0, dp(11), 0, dp(11))
+                setOnClickListener {
+                    if (on && days.size == 1) toast(act.getString(R.string.need_day))
+                    else { Profiles.setDays(act, sid, if (on) days - d else days + d); Refresh.all(act); render() }
+                }
+            }, lp(0, -2, l = if (d == 0) 0 else 4, wt = 1f))
+        }
+        col.addView(chips, lp(-1, -2, b = 6))
         col.addView(note(act.getString(R.string.days_note)), lp(-1, -2, b = 24))
         col.addView(sectionHead(act.getString(R.string.classes_section)), lp(-1, -2, b = 8))
         val r1 = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL }
@@ -82,10 +93,11 @@ class OptionsScreen(app: MainActivity) : Screen(app) {
     }
 
     private fun copyDayDialog() {
-        val dn = act.resources.getStringArray(R.array.days_long).sliceArray(0 until nd)
-        AlertDialog.Builder(act, dlg).setTitle(act.getString(R.string.which_day)).setItems(dn) { _, from ->
+        val dn = act.resources.getStringArray(R.array.days_long)
+        AlertDialog.Builder(act, dlg).setTitle(act.getString(R.string.which_day)).setItems(days.map { dn[it] }.toTypedArray()) { _, w ->
+            val from = days[w]
             if (items.none { it.day == from }) { toast(act.getString(R.string.day_empty, dn[from])); return@setItems }
-            val idx = (0 until nd).filter { it != from }
+            val idx = days.filter { it != from }
             val names = idx.map { dn[it] }.toTypedArray()
             val sel = BooleanArray(names.size)
             AlertDialog.Builder(act, dlg).setTitle(act.getString(R.string.copy_day_to, dn[from]))

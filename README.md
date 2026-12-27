@@ -3,7 +3,7 @@
 App Android (Kotlin, sen dependencias) para ter o horario na pantalla principal.
 
 - Tres widgets: **Reloxo do día**, **Horario semanal** e **Seguinte clase**. Cada widget escolle o horario que mostra.
-- Varios horarios (5 ou 7 días), con importación e exportación en txt e copia de seguridade de todo.
+- Varios horarios (cos días que queiras), con importación e exportación en txt e copia de seguridade de todo.
 - Aspectos: Nothing (plano, letra de puntos), Lucent (translúcido) e Cores. Moi personalizable: letras, cores, formas do reloxo...
 
 ## Compilar

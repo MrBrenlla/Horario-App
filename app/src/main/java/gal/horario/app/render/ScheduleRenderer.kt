@@ -9,7 +9,7 @@ import gal.horario.app.Look.lucent
 import gal.horario.app.Look.system
 import gal.horario.app.Look.contrast
 import gal.horario.app.Look.nothing
-import gal.horario.app.Look.nd
+import gal.horario.app.Look.days
 import gal.horario.app.Look.dark
 import gal.horario.app.Look.SH
 import gal.horario.app.Look.RED
@@ -26,13 +26,13 @@ object ScheduleClassic {
         val (S, E) = scheduleRange(items)
         val (b, c) = baseBitmap(w, h)
         val pad = w * 0.025f; val hh = h * 0.11f; val lw = w * 0.07f
-        val cw = (w - lw - pad) / nd
+        val cw = (w - lw - pad) / days.size
         val top = pad + hh; val ht = h - top - pad
         fun y(x: Int) = top + (x.coerceIn(S, E) - S) / (E - S).toFloat() * ht
         val tp = paint(INK).apply { textAlign = Paint.Align.CENTER; typeface = Fonts.bold }
         val mp = paint(MUT).apply { textAlign = Paint.Align.CENTER }
-        for (d in 0 until nd) {
-            val x0 = lw + d * cw
+        for ((col, d) in days.withIndex()) {
+            val x0 = lw + col * cw
             if (d == today) c.drawRoundRect(x0 + 2, pad, x0 + cw - 2, pad + hh - 4, 12f, 12f, paint(if (lucent) RED else INK))
             tp.color = if (d == today) (if (lucent) Color.WHITE else DARK) else INK
             fit(tp, Look.res.getStringArray(R.array.days_short)[d], cw * 0.8f, hh * 0.45f)
@@ -49,8 +49,8 @@ object ScheduleClassic {
         }
         val cp = Paint(Paint.ANTI_ALIAS_FLAG)
         val ip = paint(DARK).apply { textAlign = Paint.Align.CENTER }
-        items.filter { it.day < nd }.forEach {
-            val x0 = lw + it.day * cw + 2
+        items.filter { it.day in days }.forEach {
+            val x0 = lw + days.indexOf(it.day) * cw + 2
             val r = RectF(x0, y(it.start) + 1, x0 + cw - 4, y(it.end) - 1)
             cp.color = Colors.color(it.name)
             if (lucent) {
@@ -68,8 +68,8 @@ object ScheduleClassic {
                     minOf(r.height() * 0.45f, cw * 0.22f))
             }
         }
-        if (today in 0 until nd && now in S..E) {
-            val ly = y(now); val x0 = lw + today * cw
+        if (today in days && now in S..E) {
+            val ly = y(now); val x0 = lw + days.indexOf(today) * cw
             val np = paint(if (lucent || system) RED else Color.WHITE).apply { strokeWidth = 3f }
             c.drawLine(x0, ly, x0 + cw, ly, np)
             c.drawCircle(x0, ly, 6f, np)

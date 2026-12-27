@@ -8,7 +8,7 @@ import gal.horario.app.Look.lucent
 import gal.horario.app.Look.system
 import gal.horario.app.Look.nothing
 import gal.horario.app.Look.title
-import gal.horario.app.Look.nd
+import gal.horario.app.Look.days
 import gal.horario.app.Look.HL
 import gal.horario.app.Look.RED
 import gal.horario.app.Look.cshape
@@ -207,7 +207,7 @@ private class ClockScene(
 
     /** Liña "Seguinte · ..." debaixo do reloxo. */
     private fun nextStrip() {
-        val nextS = Timeline.nextItem(items, dow, now, nd)
+        val nextS = Timeline.nextItem(items, dow, now, days)
         if (showNext && nextS != null) {
             val (ni, k) = nextS
             val pre = when (k) { 0 -> ""; 1 -> str(R.string.tomorrow_short) + " "; else -> Look.res.getStringArray(R.array.days_short)[ni.day] + " " }

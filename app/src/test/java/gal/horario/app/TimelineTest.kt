@@ -8,24 +8,24 @@ class TimelineTest {
     private val items = listOf(Item(0, 540, 590, "A", ""), Item(0, 600, 650, "B", ""), Item(2, 540, 590, "C", ""))
 
     @Test fun seguinteHoxe() {
-        val r = Timeline.nextItem(items, 0, 560, 5)!!
+        val r = Timeline.nextItem(items, 0, 560, (0..4).toList())!!
         assertEquals("B", r.first.name); assertEquals(0, r.second)
     }
 
     @Test fun seguinteOutroDia() {
-        val r = Timeline.nextItem(items, 0, 700, 5)!!
+        val r = Timeline.nextItem(items, 0, 700, (0..4).toList())!!
         assertEquals("C", r.first.name); assertEquals(2, r.second)
     }
 
     @Test fun daLaVoltaASemanaSeguinte() {
-        val r = Timeline.nextItem(items, 2, 700, 5)!!
+        val r = Timeline.nextItem(items, 2, 700, (0..4).toList())!!
         assertEquals("A", r.first.name); assertEquals(5, r.second)
     }
 
     @Test fun ignoraDiasOcultos() {
-        assertTrue(Timeline.nextItem(listOf(Item(5, 540, 590, "S", "")), 0, 0, 5) == null)
-        assertEquals("S", Timeline.nextItem(listOf(Item(5, 540, 590, "S", "")), 0, 0, 7)!!.first.name)
+        assertTrue(Timeline.nextItem(listOf(Item(5, 540, 590, "S", "")), 0, 0, (0..4).toList()) == null)
+        assertEquals("S", Timeline.nextItem(listOf(Item(5, 540, 590, "S", "")), 0, 0, (0..6).toList())!!.first.name)
     }
 
-    @Test fun semClasesDevolveNulo() { assertTrue(Timeline.nextItem(emptyList(), 0, 0, 5) == null) }
+    @Test fun semClasesDevolveNulo() { assertTrue(Timeline.nextItem(emptyList(), 0, 0, (0..4).toList()) == null) }
 }

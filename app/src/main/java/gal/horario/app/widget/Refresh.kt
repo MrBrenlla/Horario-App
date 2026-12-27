@@ -67,15 +67,15 @@ object Refresh {
         val sid = Profiles.widgetSchedule(ctx, id)
         val items = Profiles.items(ctx, sid)
         Look.configure(ctx, sid)
-        val nd = Profiles.days(ctx, sid)
+        val days = Profiles.days(ctx, sid)
         val bmp = when (kind) {
-            0 -> ClockRenderer.draw(w, h, items, if (dow < nd) dow else 0, now, dow < nd, dow)
-            1 -> ScheduleRenderer.draw(w, h, items, if (dow < nd) dow else -1, now)
+            0 -> ClockRenderer.draw(w, h, items, if (dow in days) dow else days.firstOrNull { it > dow } ?: days.first(), now, dow in days, dow)
+            1 -> ScheduleRenderer.draw(w, h, items, if (dow in days) dow else -1, now)
             else -> NextCardRenderer.draw(w, h, items, dow, now)
         }
         val rv = RemoteViews(ctx.packageName, R.layout.widget_image)
         rv.setImageViewBitmap(R.id.img, bmp)
-        rv.setContentDescription(R.id.img, Describe.of(ctx, kind, sid, items, dow, now, nd))
+        rv.setContentDescription(R.id.img, Describe.of(ctx, kind, sid, items, dow, now, days))
         rv.setViewVisibility(R.id.refresh, if (kind == 0 && Settings.showRefresh.get(ctx)) View.VISIBLE else View.GONE)
         rv.setInt(R.id.refresh, "setColorFilter", Look.iconTint())
         val open = PendingIntent.getActivity(ctx, id, Intent(ctx, MainActivity::class.java).putExtra("sid", sid),

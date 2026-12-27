@@ -26,7 +26,7 @@ object Look {
     var title = ""
     /** Píxeles por dp no bitmap actual (para que o deseño Nothing teña tamaños constantes en dp). */
     var px = 3f
-    var nd = 5
+    var days = listOf(0, 1, 2, 3, 4)
     var dark = true
     var HL = Color.argb(38, 255, 255, 255)
     var SH = Color.parseColor("#1D2137")
@@ -56,7 +56,7 @@ object Look {
         cshape = Settings.clockShape.get(ctx); cmarks = Settings.clockMarks.get(ctx)
         showNext = Settings.showNext.get(ctx); showRoom = Settings.showRoom.get(ctx); showDetail = Settings.showDetail.get(ctx)
         cellScale = Settings.cellScale.get(ctx) / 100f
-        nd = Profiles.days(ctx, sid)
+        days = Profiles.days(ctx, sid)
         val night = Settings.isNight(ctx)
         dark = if (nothing || system) night else (night || !lucent)
         if (contrast) {

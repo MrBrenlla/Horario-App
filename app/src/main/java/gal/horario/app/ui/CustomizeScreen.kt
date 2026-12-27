@@ -70,7 +70,7 @@ class CustomizeScreen(app: MainActivity) : Screen(app) {
         Look.configure(act, pid)
         Look.px = d
         val ndp = Profiles.days(act, pid)
-        val dayP = its.filter { it.day < ndp }.groupBy { it.day }.maxByOrNull { it.value.size }?.key ?: 0
+        val dayP = its.filter { it.day in ndp }.groupBy { it.day }.maxByOrNull { it.value.size }?.key ?: 0
         val ofDay = its.filter { it.day == dayP }.sortedBy { it.start }
         val mid = ofDay.getOrNull(ofDay.size / 2)
         val nowP = if (mid != null) mid.start + (mid.end - mid.start) / 3 else 600

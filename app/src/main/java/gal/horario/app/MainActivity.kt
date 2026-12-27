@@ -16,7 +16,7 @@ class MainActivity : Activity() {
     var items: MutableList<Item> = mutableListOf()
     var day = 0
     private var current = Nav.HOME
-    private val nd: Int get() = Profiles.days(this, sid)
+    private val days: List<Int> get() = Profiles.days(this, sid)
 
     lateinit var home: HomeScreen
     lateinit var editor: EditorScreen
@@ -79,13 +79,15 @@ class MainActivity : Activity() {
         sid = id
         items = Profiles.items(this, id).toMutableList()
         val dow = (Calendar.getInstance().get(Calendar.DAY_OF_WEEK) + 5) % 7
-        day = if (dow < nd) dow else 0
+        day = if (dow in days) dow else days.first()
         go(Nav.EDITOR)
     }
 
     /** Garda `items` no horario aberto, actualiza os widgets e redebuxa o editor. */
     fun commit() {
-        if (items.any { it.day > 4 } && Profiles.days(this, sid) < 7) Profiles.setDays(this, sid, 7)
+        // se se engaden clases nun día que non se amosaba, actívase
+        val added = items.map { it.day }.toSet() - Profiles.items(this, sid).map { it.day }.toSet()
+        if (added.isNotEmpty()) Profiles.setDays(this, sid, (days + added).toSet())
         Profiles.saveItems(this, sid, items); Refresh.all(this); editor.render()
     }
 

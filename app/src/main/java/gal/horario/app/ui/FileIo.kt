@@ -79,7 +79,7 @@ class FileIo(app: MainActivity) : AppUi(app) {
             if (n.isEmpty()) { toast(act.getString(R.string.no_valid_classes)); return }
             ask(act.resources.getQuantityString(R.plurals.import_as_new, n.size, n.size), act.getString(R.string.imported_schedule)) { name ->
                 val id = Profiles.add(act, name, null)
-                if (n.any { it.day > 4 }) Profiles.setDays(act, id, 7)
+                Profiles.setDays(act, id, (0..4).toSet() + n.map { it.day })
                 Profiles.saveItems(act, id, n)
                 Refresh.all(act); openSchedule(id)
             }

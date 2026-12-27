@@ -35,8 +35,13 @@ object Profiles {
     fun setWidgetSchedule(c: Context, wid: Int, id: String) { P(c).edit().putString("w_$wid", id).apply() }
     fun clearWidget(c: Context, wid: Int) { P(c).edit().remove("w_$wid").apply() }
 
+    /** "Lu–Ve" se son seguidos (tres ou máis); se non, "Lu, Mé, Ve". */
+    private fun range(c: Context, d: List<Int>): String {
+        val n = c.resources.getStringArray(R.array.days_short)
+        return if (d.size > 2 && d.last() - d.first() == d.size - 1) "${n[d.first()]}–${n[d.last()]}" else d.joinToString(", ") { n[it] }
+    }
     fun summary(c: Context, id: String): String {
-        val l = TxtFormat.parse(load(c, id)); val r = c.getString(if (days(c, id) == 7) R.string.range_full else R.string.range_week)
+        val l = TxtFormat.parse(load(c, id)); val r = range(c, days(c, id))
         if (l.isEmpty()) return c.getString(R.string.empty_summary, r)
         val m = l.map { it.name.lowercase() }.distinct().size
         return listOf(c.resources.getQuantityString(R.plurals.sessions, l.size, l.size), c.resources.getQuantityString(R.plurals.subjects, m, m), r).joinToString(" · ")
@@ -49,7 +54,7 @@ object Profiles {
         p.edit().putString("ids", (l + id).joinToString(",")).putString("n_$id", name)
             .putString("t_$id", if (copyFrom != null) p.getString("t_$copyFrom", "") else "")
             .putString("c_$id", if (copyFrom != null) p.getString("c_$copyFrom", "") else "")
-            .putInt("d_$id", if (copyFrom != null) p.getInt("d_$copyFrom", 5) else 5)
+            .putInt("m_$id", if (copyFrom != null) mask(c, copyFrom) else WEEK)
             .putString("k_$id", if (copyFrom != null) p.getString("k_$copyFrom", "") else "").apply()
         return id
     }
@@ -57,14 +62,25 @@ object Profiles {
     fun delete(c: Context, id: String) {
         val l = idList(c); if (l.size <= 1) return
         val rest = l - id
-        val e = P(c).edit().putString("ids", rest.joinToString(",")).remove("n_$id").remove("t_$id").remove("c_$id").remove("d_$id").remove("k_$id")
+        val e = P(c).edit().putString("ids", rest.joinToString(",")).remove("n_$id").remove("t_$id").remove("c_$id").remove("d_$id").remove("m_$id").remove("k_$id")
         if (defaultId(c) == id) e.putString("active", rest.first())
         e.apply()
     }
 
-    /** Días do horario: 5 (luns a venres) ou 7 (luns a domingo). */
-    fun days(c: Context, id: String): Int = P(c).getInt("d_$id", 5)
-    fun setDays(c: Context, id: String, n: Int) { P(c).edit().putInt("d_$id", n).apply() }
+    /** Luns a venres, como máscara de bits (bit 0 = luns). */
+    private const val WEEK = 0b0011111
+    private fun mask(c: Context, id: String): Int {
+        val p = P(c)
+        // "d_" era o formato antigo: 5 ou 7 días
+        val m = p.getInt("m_$id", if (p.getInt("d_$id", 5) == 7) 0b1111111 else WEEK) and 0b1111111
+        return if (m == 0) WEEK else m
+    }
+    /** Días que amosa o horario, ordenados (0 = luns). Sempre hai polo menos un. */
+    fun days(c: Context, id: String): List<Int> { val m = mask(c, id); return (0..6).filter { m and (1 shl it) != 0 } }
+    fun setDays(c: Context, id: String, days: Collection<Int>) {
+        if (days.isEmpty()) return
+        P(c).edit().putInt("m_$id", days.fold(0) { m, d -> m or (1 shl d) }).apply()
+    }
 
     /** Texto txt bruto do horario. */
     fun load(c: Context, id: String): String { ensure(c); return P(c).getString("t_$id", "") ?: "" }

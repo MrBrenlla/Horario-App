@@ -71,7 +71,7 @@ class ClassEditor(app: MainActivity) : AppUi(app) {
                 }
                 val r = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
                 r.addView(sp(act.resources.getStringArray(R.array.days_short)[s.day]) {
-                    AlertDialog.Builder(act, dlg).setItems(act.resources.getStringArray(R.array.days_long).sliceArray(0 until nd)) { _, w -> s.day = w; active = i; renderS() }.show()
+                    AlertDialog.Builder(act, dlg).setItems(days.map { act.resources.getStringArray(R.array.days_long)[it] }.toTypedArray()) { _, w -> s.day = days[w]; active = i; renderS() }.show()
                 }, lp(0, -2, wt = 1.1f))
                 r.addView(sp(fmtTime(s.st)) { pickTime(s.st) { v -> s.st = v; active = i; renderS() } }, lp(0, -2, l = 6, wt = 1f))
                 r.addView(TextView(act).apply { text = "–"; setTextColor(MUT); gravity = Gravity.CENTER }, lp(dp(18), -2))
@@ -165,7 +165,7 @@ class ClassEditor(app: MainActivity) : AppUi(app) {
             background = round(CARD, 12); setPadding(0, dp(10), 0, dp(10))
             setOnClickListener {
                 val l = sess.last()
-                sess.add(Sess(minOf(l.day + 1, nd - 1), l.st, l.en, l.room)); active = sess.size - 1; renderS()
+                sess.add(Sess(days.firstOrNull { it > l.day } ?: days.last(), l.st, l.en, l.room)); active = sess.size - 1; renderS()
             }
         })
         if (slots.isNotEmpty()) {

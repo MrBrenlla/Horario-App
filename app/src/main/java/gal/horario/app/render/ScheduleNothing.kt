@@ -8,7 +8,7 @@ import gal.horario.app.Look.NBG
 import gal.horario.app.Look.NCARD
 import gal.horario.app.Look.title
 import gal.horario.app.Look.px
-import gal.horario.app.Look.nd
+import gal.horario.app.Look.days
 import gal.horario.app.Look.RED
 
 /** Horario semanal en estilo Nothing: fondo plano, letra de puntos, vermello só para o activo. */
@@ -20,7 +20,7 @@ object ScheduleNothing {
         val u = px
         val left = 12f * u; val right = w - 12f * u
         val lw = 20f * u
-        val cw = (right - left - lw) / nd
+        val cw = (right - left - lw) / days.size
         val gridTop = 74f * u; val gridBot = h - 12f * u
         fun y(x: Int) = gridTop + (x.coerceIn(S, E) - S) / (E - S).toFloat() * (gridBot - gridTop)
 
@@ -32,12 +32,12 @@ object ScheduleNothing {
         c.drawText(t, left + 4f * u, 28f * u, tp)
 
         // días
-        val letters = Look.res.getStringArray(R.array.days_letter)
-        val dp1 = paint(MUT).apply { typeface = Fonts.dot; textSize = 20f * u; textAlign = Paint.Align.CENTER }
-        for (d in 0 until nd) {
-            val cx = left + lw + d * cw + cw / 2f
+        val letters = Look.res.getStringArray(R.array.days_short)
+        val dp1 = paint(MUT).apply { typeface = Fonts.dot; textSize = 14f * u; textAlign = Paint.Align.CENTER }
+        for ((col, d) in days.withIndex()) {
+            val cx = left + lw + col * cw + cw / 2f
             if (d == today) { c.drawCircle(cx, 57f * u, 14f * u, paint(RED)); dp1.color = Color.WHITE } else dp1.color = MUT
-            c.drawText(letters[d], cx, 64f * u, dp1)
+            c.drawText(letters[d], cx, 62f * u, dp1)
         }
 
         // horas
@@ -53,8 +53,8 @@ object ScheduleNothing {
         val ip = paint(INK).apply { textAlign = Paint.Align.CENTER }
         val rad = minOf(cw * 0.16f, 10f * u)
         val mr = Color.red(MUT); val mg = Color.green(MUT); val mb = Color.blue(MUT)
-        items.filter { it.day < nd }.forEach {
-            val x0 = left + lw + it.day * cw + 1.5f * u
+        items.filter { it.day in days }.forEach {
+            val x0 = left + lw + days.indexOf(it.day) * cw + 1.5f * u
             val r = RectF(x0, y(it.start) + 1.5f * u, x0 + cw - 3f * u, y(it.end) - 1.5f * u)
             if (r.height() < 8f * u) return@forEach
             if (it.other) drawStripes(c, r, rad, Color.argb(110, mr, mg, mb), 7f * u, 2.4f * u)
@@ -71,8 +71,8 @@ object ScheduleNothing {
         }
 
         // liña da hora actual
-        if (today in 0 until nd && now in S..E) {
-            val ly = y(now); val x0 = left + lw + today * cw
+        if (today in days && now in S..E) {
+            val ly = y(now); val x0 = left + lw + days.indexOf(today) * cw
             val np = paint(RED).apply { strokeWidth = 1.8f * u }
             c.drawLine(x0, ly, x0 + cw, ly, np)
             c.drawCircle(x0, ly, 3.5f * u, np)

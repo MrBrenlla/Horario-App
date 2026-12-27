@@ -7,7 +7,7 @@ import gal.horario.app.Look.lucent
 import gal.horario.app.Look.system
 import gal.horario.app.Look.nothing
 import gal.horario.app.Look.px
-import gal.horario.app.Look.nd
+import gal.horario.app.Look.days
 import gal.horario.app.Look.RED
 
 object NextCardRenderer {
@@ -16,9 +16,9 @@ object NextCardRenderer {
         val (b, c) = baseBitmap(w, h)
         val u = px
         val pad = 14f * u
-        val today = if (dow < nd) items.filter { it.day == dow } else emptyList()
+        val today = if (dow in days) items.filter { it.day == dow } else emptyList()
         val cur = today.firstOrNull { now >= it.start && now < it.end }
-        val nx = if (cur == null) Timeline.nextItem(items, dow, now, nd) else null
+        val nx = if (cur == null) Timeline.nextItem(items, dow, now, days) else null
         val it0: Item? = cur ?: nx?.first
         if (it0 == null) {
             val tp = paint(INK).apply { typeface = Fonts.bold; textAlign = Paint.Align.CENTER }

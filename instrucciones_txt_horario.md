@@ -12,7 +12,7 @@ días;inicio;fin;materia;grupos;aula;tipo
 
 | Campo | Obrigatorio | Descrición |
 |---|---|---|
-| días | Si | Un ou varios días separados por comas: `Luns`, `Martes`, `Mércores`, `Xoves`, `Venres`. Tamén se admiten `Sábado` e `Domingo` (horarios de 7 días). |
+| días | Si | Un ou varios días separados por comas: `Luns`, `Martes`, `Mércores`, `Xoves`, `Venres`. Tamén se admiten `Sábado` e `Domingo` (a app activa eses días). |
 | inicio | Si | Hora de inicio, en formato 24 h (`8:25`, `13:15`). |
 | fin | Si | Hora de fin, no mesmo formato. Debe ser posterior á de inicio. |
 | materia | Si | Nome da materia ou actividade. |
@@ -28,7 +28,7 @@ Os campos optativos poden quedar baleiros. Se non hai grupos nin aula pero si ti
 2. **Se a mesma materia ten horas ou aulas distintas segundo o día, usa liñas separadas.**
 3. Non uses `;` dentro dos textos (materia, grupos ou aula). Usa comas.
 4. As liñas que empezan por `#` son comentarios e a app ignóraas. Serve para a cabeceira.
-5. Admítense de luns a domingo. Os horarios son de 5 días (luns a venres) por defecto; se o ficheiro leva clases en `Sábado` ou `Domingo`, a app pasa ese horario a 7 días ao importalo.
+5. Admítense de luns a domingo. Os horarios amosan de luns a venres por defecto (cambiable en «Opcións»); ao importar un ficheiro, actívanse os días que leven clases.
 6. Escribe os días con maiúscula inicial e os acentos correctos (`Mércores`). A app recoñece pola abreviatura (`Lu`, `Ma`, `Me`, `Xo`, `Ve`, `Sá`, `Do`).
 7. As cores asígnaas a app soa, polo nome da materia. Non hai que poñelas no ficheiro.
 8. Dá igual a orde das liñas.

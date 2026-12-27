@@ -57,11 +57,13 @@ class EditorScreen(app: MainActivity) : Screen(app) {
     }
 
     override fun render() {
-        if (day >= nd) day = 0
+        if (day !in days) day = days.first()
         Colors.useColors(act, sid)
         edTitle.text = "‹  ${Profiles.name(act, sid)}"
         tabs.removeAllViews()
-        act.resources.getStringArray(R.array.days_short).take(nd).forEachIndexed { i, n ->
+        val names = act.resources.getStringArray(R.array.days_short)
+        days.forEachIndexed { col, i ->
+            val n = names[i]
             val on = i == day
             tabs.addView(TextView(act).apply {
                 text = n; gravity = Gravity.CENTER; textSize = 14f; typeface = Fonts.bold
@@ -69,7 +71,7 @@ class EditorScreen(app: MainActivity) : Screen(app) {
                 background = round(if (on) INK else CARD, 20)
                 setPadding(0, dp(11), 0, dp(11))
                 setOnClickListener { day = i; render() }
-            }, lp(0, -2, l = if (i == 0) 0 else 5, wt = 1f))
+            }, lp(0, -2, l = if (col == 0) 0 else 5, wt = 1f))
         }
         list.removeAllViews()
         val rows = items.withIndex().filter { it.value.day == day }.sortedBy { it.value.start }

@@ -15,7 +15,7 @@ object Backup {
         val sb = StringBuilder("# Copia de seguridade de Horario\n")
         Profiles.all(c).forEach { (id, name) ->
             val l = Profiles.items(c, id)
-            sb.append("#@horario;").append(name.replace(";", ",")).append(';').append(Profiles.days(c, id)).append('\n')
+            sb.append("#@horario;").append(name.replace(";", ",")).append(';').append("d:").append(Profiles.days(c, id).joinToString(",")).append('\n')
             l.map { it.name }.distinct().forEach { n ->
                 sb.append("#@cor;").append(n).append(';').append(String.format("#%06X", Colors.color(n) and 0xFFFFFF)).append('\n')
             }
@@ -26,18 +26,21 @@ object Backup {
 
     /** Importa unha copia: crea un horario novo por cada bloque. Devolve cantos creou. */
     fun importAll(c: Context, text: String): Int {
-        val blocks = mutableListOf<Triple<String, Int, MutableList<String>>>()
+        val blocks = mutableListOf<Triple<String, String, MutableList<String>>>()
         text.lines().forEach { ln ->
             val t = ln.trim()
             if (t.startsWith("#@horario;")) {
                 val p = t.split(";")
-                blocks.add(Triple(p.getOrElse(1) { "" }.ifBlank { c.getString(R.string.default_schedule) }, p.getOrNull(2)?.toIntOrNull() ?: 5, mutableListOf()))
+                blocks.add(Triple(p.getOrElse(1) { "" }.ifBlank { c.getString(R.string.default_schedule) }, p.getOrElse(2) { "" }, mutableListOf()))
             } else if (blocks.isNotEmpty()) blocks.last().third.add(ln)
         }
-        blocks.forEach { (name, nd, lines) ->
+        blocks.forEach { (name, saved, lines) ->
             val its = TxtFormat.parse(lines.joinToString("\n"))
             val id = Profiles.add(c, uniqueName(c, name), null)
-            Profiles.setDays(c, id, if (nd == 7 || its.any { it.day > 4 }) 7 else 5)
+            // "d:0,2,4" ou, en copias antigas, "5" ou "7"
+            val days = if (saved.startsWith("d:")) saved.drop(2).split(",").mapNotNull { it.toIntOrNull() }.filter { it in 0..6 }
+                else (if (saved.trim() == "7") 0..6 else 0..4) + its.map { it.day }
+            Profiles.setDays(c, id, days.ifEmpty { (0..4).toList() }.toSet())
             Profiles.saveItems(c, id, its)
             lines.forEach { ln ->
                 val t = ln.trim()
