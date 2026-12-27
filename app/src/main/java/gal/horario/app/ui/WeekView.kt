@@ -18,23 +18,36 @@ class WeekView(app: MainActivity) : AppUi(app) {
             val col = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL }
             col.addView(note(names[d]).apply { gravity = android.view.Gravity.CENTER; setTextColor(if (d == dow) RED else MUT) }, lp(-1, -2, b = 4))
             val frame = FrameLayout(act)
-            items.withIndex().filter { it.value.day == d }.forEach { (idx, item) ->
-                val changed = rules.changed((d - dow + 7) % 7, item)
-                val shown = changed ?: item
-                val block = TextView(act).apply {
-                    val title = if (days.size > 3) abbreviate(shown.name) else shown.name
-                    text = listOf(title, shown.room, if (shown.note.isEmpty()) "" else "●").filter { it.isNotEmpty() }.joinToString("\n")
-                    textSize = 11f; setTextColor(Colors.textOn(Colors.color(item.name))); ellipsize = TextUtils.TruncateAt.END
-                    background = round(Colors.color(item.name), 10); setPadding(dp(4), dp(3), dp(4), dp(3))
-                    alpha = if (changed == null) 0.3f else 1f
-                    setOnClickListener { SessionMenu(app).show(idx) }
+            overlapGroups(items.filter { it.day == d }).forEach { group ->
+                val lanes = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL }
+                group.lanes.forEach { lane ->
+                    val space = FrameLayout(act)
+                    lane.forEach { item ->
+                        val params = FrameLayout.LayoutParams(-1, height(item.end - item.start))
+                        params.topMargin = height(item.start - group.start)
+                        space.addView(block(item, rules.changed((d - dow + 7) % 7, item), group.lanes.size), params)
+                    }
+                    lanes.addView(space, lp(0, -1, r = 1, wt = 1f))
                 }
-                val height = dp(((item.end - item.start) * perMinute).toInt())
-                frame.addView(block, FrameLayout.LayoutParams(-1, height).apply { topMargin = dp(((item.start - start) * perMinute).toInt()) })
+                val params = FrameLayout.LayoutParams(-1, height(group.end - group.start))
+                params.topMargin = height(group.start - start)
+                frame.addView(lanes, params)
             }
-            col.addView(frame, lp(-1, dp(((end - start) * perMinute).toInt())))
+            col.addView(frame, lp(-1, height(end - start)))
             row.addView(col, lp(0, -2, r = 3, wt = 1f))
         }
         return row
+    }
+
+    private fun height(minutes: Int) = dp((minutes * perMinute).toInt())
+
+    private fun block(item: Item, changed: Item?, lanes: Int) = TextView(act).apply {
+        val shown = changed ?: item
+        val title = if (days.size > 3 || lanes > 1) abbreviate(shown.name) else shown.name
+        text = listOf(title, shown.room, if (shown.note.isEmpty()) "" else "●").filter { it.isNotEmpty() }.joinToString("\n")
+        textSize = 11f; setTextColor(Colors.textOn(Colors.color(item.name))); ellipsize = TextUtils.TruncateAt.END
+        background = round(Colors.color(item.name), 10); setPadding(dp(4), dp(3), dp(4), dp(3))
+        alpha = if (changed == null) 0.3f else 1f
+        setOnClickListener { SessionMenu(app).show(items.indexOf(item)) }
     }
 }

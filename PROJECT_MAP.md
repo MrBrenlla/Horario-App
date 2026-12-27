@@ -70,9 +70,13 @@ Os widgets son **imaxes** (Bitmap debuxado con Canvas) dentro de `res/layout/wid
 | Avisos antes de clase | `widget/Notify.kt` |
 | Que toca agora/despois | `model/Timeline.kt` (único sitio), `data/Moment.kt` |
 | Seccións de Axustes | `ui/HolidaysSection.kt`, `ui/NotifySection.kt`, `ui/BatterySection.kt` |
-| Cambios puntuais e tarefas | `model/Change.kt`, `data/Extras.kt`, `data/Rules.kt`, `ui/SessionMenu.kt` |
+| Cambios puntuais e tarefas | `model/Change.kt`, `data/Changes.kt`, `data/Tasks.kt`, `model/Task.kt`, `data/Rules.kt`, `ui/SessionMenu.kt` |
 | Vista semanal | `ui/WeekView.kt` |
 | Silencio en clase | `widget/Quiet.kt` |
+| Alarmas (un só programador) | `widget/Scheduler.kt`, lóxica pura en `model/Schedule.kt` |
+| Partes do reloxo | `render/ClockMarks.kt`, `ClockCenter.kt`, `ClockList.kt` |
+| Editor de materias | `ui/ClassEditor.kt`, `ui/SessionList.kt`, `ui/SubjectColorPicker.kt` |
+| Formato da copia | `model/BackupFormat.kt` |
 | Formato do txt | `data/TxtFormat.kt` (+ `instrucciones_txt_horario.md`) |
 | Cores das materias | `data/Colors.kt` (UI: swatches en `ui/ClassEditor.kt`) |
 | Campos dunha sesión | `model/Model.kt::Item`, `data/TxtFormat.kt`, `ui/ClassEditor.kt`, e os debuxantes |

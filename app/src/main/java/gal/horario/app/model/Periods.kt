@@ -14,6 +14,8 @@ fun parsePeriods(t: String): List<Period> = t.lines().mapNotNull { l ->
 }.sortedBy { it.from }
 
 private fun calendarOf(date: Int): Calendar = GregorianCalendar(date / 10000, date / 100 % 100 - 1, date % 100, 12, 0)
+/** Día da semana dunha data (0 = luns). */
+fun weekdayOf(date: Int) = (calendarOf(date).get(Calendar.DAY_OF_WEEK) + 5) % 7
 private fun Calendar.toDate() = get(Calendar.YEAR) * 10000 + (get(Calendar.MONTH) + 1) * 100 + get(Calendar.DAY_OF_MONTH)
 
 /** Todas as datas entre dúas (en calquera orde), ambas incluídas. */
