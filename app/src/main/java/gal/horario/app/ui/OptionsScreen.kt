@@ -54,8 +54,13 @@ class OptionsScreen(app: MainActivity) : Screen(app) {
             }, lp(0, -2, l = if (d == 0) 0 else 4, wt = 1f))
         }
         col.addView(chips, lp(-1, -2, b = 6))
-        col.addView(note(act.getString(R.string.days_note)), lp(-1, -2, b = 24))
-        col.addView(sectionHead(act.getString(R.string.classes_section)), lp(-1, -2, b = 8))
+        col.addView(note(act.getString(term(R.string.days_note))), lp(-1, -2, b = 24))
+        col.addView(sectionHead(act.getString(R.string.vocabulary_section)), lp(-1, -2, b = 8))
+        col.addView(seg(listOf(act.getString(R.string.vocabulary_education), act.getString(R.string.vocabulary_generic)), if (Profiles.isGeneric(act, sid)) 1 else 0) { i ->
+            Profiles.setGeneric(act, sid, i == 1); Refresh.all(act); render()
+        }, lp(-1, -2, b = 6))
+        col.addView(note(act.getString(R.string.vocabulary_note)), lp(-1, -2, b = 24))
+        col.addView(sectionHead(act.getString(term(R.string.classes_section))), lp(-1, -2, b = 8))
         val r1 = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL }
         r1.addView(pill(act.getString(R.string.import_txt)) { app.files.startImport() }, lp(-2, -2, r = 6))
         r1.addView(pill(act.getString(R.string.export_txt)) { app.files.startExport() }, lp(-2, -2, r = 6))
@@ -79,7 +84,7 @@ class OptionsScreen(app: MainActivity) : Screen(app) {
     private fun confirmDelete() {
         if (Profiles.all(act).size <= 1) { toast(act.getString(R.string.cannot_delete_last)); return }
         AlertDialog.Builder(act, dlg)
-            .setMessage(act.getString(R.string.delete_question, Profiles.name(act, sid)))
+            .setMessage(act.getString(term(R.string.delete_question), Profiles.name(act, sid)))
             .setPositiveButton(act.getString(R.string.delete)) { _, _ -> Profiles.delete(act, sid); Refresh.all(act); go(Nav.HOME) }
             .setNegativeButton(act.getString(R.string.cancel), null).show()
     }
@@ -87,8 +92,8 @@ class OptionsScreen(app: MainActivity) : Screen(app) {
     private fun confirmClear() {
         if (items.isEmpty()) return
         AlertDialog.Builder(act, dlg)
-            .setMessage(act.getString(R.string.clear_question))
-            .setPositiveButton(act.getString(R.string.clear)) { _, _ -> val snap = items.toList(); items.clear(); commit(); go(Nav.EDITOR); app.editor.showUndo(act.getString(R.string.classes_cleared), snap) }
+            .setMessage(act.getString(term(R.string.clear_question)))
+            .setPositiveButton(act.getString(R.string.clear)) { _, _ -> val snap = items.toList(); items.clear(); commit(); go(Nav.EDITOR); app.editor.showUndo(act.getString(term(R.string.classes_cleared)), snap) }
             .setNegativeButton(act.getString(R.string.cancel), null).show()
     }
 
@@ -96,7 +101,7 @@ class OptionsScreen(app: MainActivity) : Screen(app) {
         val dn = act.resources.getStringArray(R.array.days_long)
         AlertDialog.Builder(act, dlg).setTitle(act.getString(R.string.which_day)).setItems(days.map { dn[it] }.toTypedArray()) { _, w ->
             val from = days[w]
-            if (items.none { it.day == from }) { toast(act.getString(R.string.day_empty, dn[from])); return@setItems }
+            if (items.none { it.day == from }) { toast(act.getString(term(R.string.day_empty), dn[from])); return@setItems }
             val idx = days.filter { it != from }
             val names = idx.map { dn[it] }.toTypedArray()
             val sel = BooleanArray(names.size)

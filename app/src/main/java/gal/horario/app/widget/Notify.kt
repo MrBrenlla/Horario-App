@@ -21,7 +21,7 @@ object Notify {
         val (dow, now) = Moment.now()
         val (next, k) = nextNotice(items, dow, now, Profiles.days(ctx, sid), rule) { k, start -> key(sid, k, start) == last } ?: return
         val same = Timeline.on(items, dow, k, rule).filter { it.start == next.start }
-        val text = listOf(fmtTime(next.start), roomLabel(next.room, ctx.getString(R.string.room_format)), next.detail, next.note)
+        val text = listOf(fmtTime(next.start), roomLabel(next.room, ctx.getString(Terms.of(ctx, sid).id(R.string.room_format))), next.detail, next.note)
             .filter { it.isNotEmpty() }.joinToString(" · ")
         val alarm = intent(ctx).putExtra("sid", sid).putExtra("key", key(sid, k, next.start))
             .putExtra("title", same.joinToString(" / ") { it.name }).putExtra("text", text)

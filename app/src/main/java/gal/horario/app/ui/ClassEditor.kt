@@ -42,8 +42,8 @@ class ClassEditor(app: MainActivity) : AppUi(app) {
         val active = if (old == null) 0 else sess.indexOfFirst { it.day == old.day && it.st == old.start }.coerceAtLeast(0)
 
         val box = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(20), dp(6), dp(20), 0) }
-        val name = EditText(act).apply { hint = act.getString(R.string.subject); setTextColor(INK); setHintTextColor(MUT); setSingleLine(); setText(old?.name ?: "") }
-        val det = EditText(act).apply { hint = act.getString(R.string.details_hint); setTextColor(INK); setHintTextColor(MUT); setSingleLine(); setText(old?.detail ?: "") }
+        val name = EditText(act).apply { hint = act.getString(term(R.string.subject)); setTextColor(INK); setHintTextColor(MUT); setSingleLine(); setText(old?.name ?: "") }
+        val det = EditText(act).apply { hint = act.getString(term(R.string.details_hint)); setTextColor(INK); setHintTextColor(MUT); setSingleLine(); setText(old?.detail ?: "") }
         fun label(t: String, top: Int = 12) { box.addView(TextView(act).apply { text = t; textSize = 12f; setTextColor(MUT) }, lp(-1, -2, t = top, b = 4)) }
         fun hrow(v: List<View>) = HorizontalScrollView(act).apply {
             isHorizontalScrollBarEnabled = false
@@ -59,16 +59,16 @@ class ClassEditor(app: MainActivity) : AppUi(app) {
                                 else StripeDrawable(CARD, Color.argb(70, 128, 128, 128), dp(12).toFloat(), dp(10).toFloat(), dp(3).toFloat())
         }
         if (used.isNotEmpty()) {
-            label(act.getString(R.string.used_subjects), 0)
+            label(act.getString(term(R.string.used_subjects)), 0)
             box.addView(hrow(used.map { (n, d) -> chip(if (d.isEmpty()) n else "$n · $d", Colors.color(n)) {
                 name.setText(n); det.setText(d); name.setSelection(n.length)
                 other = items.firstOrNull { x -> x.name == n && x.detail == d }?.other ?: false
                 colors.select(n); paintType() } }))
         }
-        label(act.getString(R.string.subject), if (used.isNotEmpty()) 12 else 0)
+        label(act.getString(term(R.string.subject)), if (used.isNotEmpty()) 12 else 0)
         box.addView(name); box.addView(det)
-        label(act.getString(R.string.subject_type))
-        listOf(tClase to act.getString(R.string.type_class), tOutra to act.getString(R.string.type_other)).forEach { (t, s) ->
+        label(act.getString(term(R.string.subject_type)))
+        listOf(tClase to act.getString(term(R.string.type_class)), tOutra to act.getString(R.string.type_other)).forEach { (t, s) ->
             t.text = s; t.gravity = Gravity.CENTER; t.textSize = 14f; t.typeface = Fonts.bold
             t.setPadding(0, dp(11), 0, dp(11))
         }
@@ -78,9 +78,9 @@ class ClassEditor(app: MainActivity) : AppUi(app) {
         tRow.addView(tClase, lp(0, -2, wt = 1f)); tRow.addView(tOutra, lp(0, -2, l = 6, wt = 1f))
         box.addView(tRow)
         paintType()
-        label(act.getString(R.string.subject_color))
+        label(act.getString(term(R.string.subject_color)))
         box.addView(colors.view)
-        label(act.getString(R.string.sessions_label))
+        label(act.getString(term(R.string.sessions_label)))
         box.addView(list.view)
         box.addView(TextView(act).apply {
             text = act.getString(R.string.add_session); textSize = 14f; setTextColor(INK); gravity = Gravity.CENTER; typeface = Fonts.bold
@@ -96,18 +96,18 @@ class ClassEditor(app: MainActivity) : AppUi(app) {
 
         applyFont(box)
         val b = AlertDialog.Builder(act, dlg)
-            .setTitle(if (old == null) act.getString(R.string.new_subject) else act.getString(R.string.edit_subject))
+            .setTitle(if (old == null) act.getString(term(R.string.new_subject)) else act.getString(term(R.string.edit_subject)))
             .setView(ScrollView(act).apply { addView(box) })
             .setPositiveButton(act.getString(R.string.save), null).setNegativeButton(act.getString(R.string.cancel), null)
-        if (idx != null) b.setNeutralButton(act.getString(R.string.delete_subject)) { _, _ ->
-            val snap = items.toList(); items.removeAll(group.toSet()); commit(); app.editor.showUndo(act.getString(R.string.subject_deleted), snap)
+        if (idx != null) b.setNeutralButton(act.getString(term(R.string.delete_subject))) { _, _ ->
+            val snap = items.toList(); items.removeAll(group.toSet()); commit(); app.editor.showUndo(act.getString(term(R.string.subject_deleted)), snap)
         }
         val d = b.create(); d.show()
         d.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
             val nm = name.text.toString().trim().replace(";", ",")
             val bad = sess.firstOrNull { it.en <= it.st }
             when {
-                nm.isEmpty() -> toast(act.getString(R.string.need_name))
+                nm.isEmpty() -> toast(act.getString(term(R.string.need_name)))
                 bad != null -> toast(act.getString(R.string.bad_times, act.resources.getStringArray(R.array.days_long)[bad.day]))
                 else -> {
                     val dt = det.text.toString().trim().replace(";", ",")

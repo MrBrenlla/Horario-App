@@ -8,6 +8,8 @@ import android.graphics.Color
  * `configure(ctx, sid)` énchese sempre antes de debuxar un widget.
  */
 object Look {
+    /** Linguaxe do horario que se está a debuxar. */
+    var terms = Terms(false)
     /** Textos dos widgets (ver `str` en DrawKit). Énchese en `configure`. */
     lateinit var res: android.content.res.Resources
     var INK = Color.parseColor("#F4F0EA")
@@ -52,6 +54,7 @@ object Look {
         contrast = st == Style.CONTRAST
         DARK = Color.parseColor("#1D2137")
         title = Profiles.name(ctx, sid)
+        terms = Terms.of(ctx, sid)
         RED = Settings.accent.get(ctx); radiusPct = Settings.radius.get(ctx); bgCustom = Settings.bgColor.get(ctx); bgAlpha = Settings.bgAlpha.get(ctx)
         cshape = Settings.clockShape.get(ctx); cmarks = Settings.clockMarks.get(ctx)
         showNext = Settings.showNext.get(ctx); showRoom = Settings.showRoom.get(ctx); showDetail = Settings.showDetail.get(ctx)

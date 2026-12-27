@@ -26,7 +26,7 @@ internal fun ClockScene.list() {
         val ts = m * 0.07f; val rowH = ts * 2.3f
         val max = (rg.height() / rowH).toInt()
         val np = paint(MUT).apply { textSize = ts }
-        if (shown.isEmpty()) c.drawText(str(R.string.no_more_today), rg.left + 6f, rg.top + ts * 1.4f, np)
+        if (shown.isEmpty()) c.drawText(str(term(R.string.no_more_today)), rg.left + 6f, rg.top + ts * 1.4f, np)
         var y = rg.top
         shown.take(max).forEach {
             val isCur = live && now >= it.start && now < it.end

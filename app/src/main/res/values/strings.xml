@@ -5,8 +5,8 @@
     <string name="d_clock">O teu día nun reloxo con arcos de cores</string>
     <string name="d_sched">O horario da semana completo</string>
     <string name="refresh">Recargar</string>
-    <string name="w_next">Seguinte clase</string>
-    <string name="d_next">Só a clase actual ou a seguinte, en grande</string>
+    <string name="w_next">Seguinte sesión</string>
+    <string name="d_next">Só a actual ou a seguinte, en grande</string>
 
     <!-- App e widgets. Para engadir un idioma: copiar este ficheiro a res/values-XX/ e traducir. -->
     <string name="ok">Aceptar</string>
@@ -37,7 +37,7 @@
     <string name="shown_section">Que se mostra</string>
     <string name="show_next">Seguinte sesión no reloxo</string>
     <string name="show_rooms">Aulas</string>
-    <string name="show_groups">Grupos</string>
+    <string name="show_groups">Cursos</string>
     <string name="show_refresh">Frecha de recargar no reloxo</string>
     <string name="text_section">Texto</string>
     <string name="reset_custom">Restaurar toda a personalización</string>
@@ -57,8 +57,8 @@
     <string name="sample_subject_a">Materia A</string>
     <string name="sample_subject_b">Materia B</string>
     <string name="sample_subject_c">Materia C</string>
-    <string name="sample_group_1">Grupo 1</string>
-    <string name="sample_group_2">Grupo 2</string>
+    <string name="sample_group_1">Curso 1</string>
+    <string name="sample_group_2">Curso 2</string>
     <string name="sample_duty">Garda</string>
     <string name="low_contrast">Aviso: esta cor vese pouco sobre o fondo dos widgets.</string>
     <string name="hue">Tono</string>
@@ -68,7 +68,7 @@
     <string name="need_session">Debe haber polo menos unha sesión</string>
     <string name="session_room_hint">Aula desta sesión (opcional)</string>
     <string name="used_subjects">Materias que xa usaches (toca para copiar)</string>
-    <string name="details_hint">Grupos, aula... (opcional)</string>
+    <string name="details_hint">Curso, aula... (opcional)</string>
     <string name="subject_type">Tipo de materia</string>
     <string name="type_class">Clase</string>
     <string name="type_other">Outra (raiada)</string>
@@ -104,7 +104,7 @@
     <string name="backup_section">Copia de seguridade</string>
     <string name="backup_export">Exportar todos os horarios</string>
     <string name="backup_import">Importar copia</string>
-    <string name="backup_note">Garda todos os horarios, os días e as cores das materias nun só ficheiro.</string>
+    <string name="backup_note">Garda todos os horarios cos seus días, cores e axustes nun só ficheiro.</string>
     <string name="home_title">Horarios</string>
     <string name="home_note">Toca un horario para editalo. Cada widget pode mostrar un horario distinto.</string>
     <string name="new_schedule_name">Nome do novo horario</string>
@@ -236,9 +236,9 @@
     </string-array>
     <string name="need_day">Ten que quedar polo menos un día</string>
     <string name="holidays_section">Vacacións e festivos</string>
-    <string name="holidays_note">No calendario, toca un día para marcalo ou desmarcalo, e mantén premido outro para facer o mesmo con todo o tramo. Neses días non hai clases nin avisos.</string>
+    <string name="holidays_note">No calendario, toca un día para marcalo ou desmarcalo, e mantén premido outro para facer o mesmo con todo o tramo. Neses días os horarios quedan baleiros e non hai avisos.</string>
     <string name="notify_section">Avisos</string>
-    <string name="notify_toggle">Avisar antes de cada clase</string>
+    <string name="notify_toggle">Avisar antes de cada sesión</string>
     <string name="notify_lead">%1$d min</string>
     <string name="notify_blocked">As notificacións están bloqueadas. Permitir ›</string>
     <string name="main_schedule">Horario principal: %1$s</string>
@@ -267,7 +267,7 @@
     <string name="exam">Exame</string>
     <string name="tasks">Notas</string>
     <string name="add_task">+ Engadir nota</string>
-    <string name="mute_toggle">Silenciar o móbil en clase</string>
+    <string name="mute_toggle">Silenciar o móbil durante as sesións</string>
     <string name="mute_permission">Falta o permiso de «Non molestar». Permitir ›</string>
     <string name="go_on">Continuar</string>
     <string name="remove_changes">Quitar cambios</string>
@@ -276,4 +276,65 @@
         <item quantity="one">%1$d data</item>
         <item quantity="other">%1$d datas</item>
     </plurals>
+    <!-- Variantes para a linguaxe xenérica (ver data/Terms.kt). -->
+    <string name="no_classes_day_gen">Sen actividades este día.</string>
+    <string name="add_class_gen">"+  Engadir actividade"</string>
+    <string name="empty_schedule_gen">Este horario está baleiro.\nEngade actividades, ou importa un ficheiro .txt desde «Opcións».</string>
+    <string name="room_format_gen">Espazo %1$s</string>
+    <string name="show_rooms_gen">Espazos</string>
+    <string name="show_groups_gen">Grupos</string>
+    <string name="sample_subject_a_gen">Actividade A</string>
+    <string name="sample_subject_b_gen">Actividade B</string>
+    <string name="sample_subject_c_gen">Actividade C</string>
+    <string name="sample_group_1_gen">Grupo 1</string>
+    <string name="sample_group_2_gen">Grupo 2</string>
+    <string name="session_room_hint_gen">Espazo desta sesión (opcional)</string>
+    <string name="used_subjects_gen">Actividades que xa usaches (toca para copiar)</string>
+    <string name="details_hint_gen">Grupo, espazo... (opcional)</string>
+    <string name="subject_type_gen">Tipo de actividade</string>
+    <string name="type_class_gen">Actividade</string>
+    <string name="subject_color_gen">Cor da actividade (se non elixes, asígnase soa)</string>
+    <string name="sessions_label_gen">Sesións: día, hora e espazo (cada sesión pode ter o seu)</string>
+    <string name="new_subject_gen">Nova actividade</string>
+    <string name="edit_subject_gen">Editar actividade</string>
+    <string name="delete_subject_gen">Eliminar actividade</string>
+    <string name="subject_deleted_gen">Actividade eliminada</string>
+    <string name="need_name_gen">Pon un nome á actividade</string>
+    <string name="subject_gen">Actividade</string>
+    <string name="nothing_to_export_gen">Aínda non hai actividades para exportar</string>
+    <string name="import_question_gen">Este horario xa ten actividades. Que queres facer?</string>
+    <string name="no_valid_classes_gen">Non atopei actividades válidas no ficheiro</string>
+    <string name="days_note_gen">Escolle polo menos un. As actividades dos días desmarcados non se borran: só se ocultan.</string>
+    <string name="classes_section_gen">Actividades deste horario</string>
+    <string name="clear_question_gen">Queres borrar todas as actividades deste horario? Podes exportalas antes.</string>
+    <string name="classes_cleared_gen">Actividades borradas</string>
+    <string name="delete_question_gen">Eliminar «%1$s» con todas as súas actividades?</string>
+    <string name="day_empty_gen">%1$s non ten actividades</string>
+    <string name="before_class_gen">Antes de empezar</string>
+    <string name="no_more_today_gen">Sen máis actividades hoxe</string>
+    <string name="no_classes_gen">Sen actividades</string>
+    <string name="a11y_no_class_gen">Agora non hai actividade.</string>
+    <string name="no_class_day_gen">Non hai actividade</string>
+    <string name="other_room_gen">Outro espazo</string>
+    <string name="exam_gen">Evento</string>
+    <plurals name="import_classes_gen">
+        <item quantity="one">Importar %1$d actividade</item>
+        <item quantity="other">Importar %1$d actividades</item>
+    </plurals>
+    <plurals name="imported_classes_gen">
+        <item quantity="one">Importada %1$d actividade</item>
+        <item quantity="other">Importadas %1$d actividades</item>
+    </plurals>
+    <plurals name="classes_gen">
+        <item quantity="one">%1$d actividade</item>
+        <item quantity="other">%1$d actividades</item>
+    </plurals>
+    <plurals name="subjects_gen">
+        <item quantity="one">%1$d actividade</item>
+        <item quantity="other">%1$d actividades</item>
+    </plurals>
+    <string name="vocabulary_section">Linguaxe</string>
+    <string name="vocabulary_education">Educativa</string>
+    <string name="vocabulary_generic">Xeral</string>
+    <string name="vocabulary_note">Só para este horario. Educativa: materias, aulas e cursos. Xeral: actividades, espazos e grupos.</string>
 </resources>

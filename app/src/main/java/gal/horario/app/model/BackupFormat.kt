@@ -3,7 +3,7 @@ package gal.horario.app
 /** Un horario dentro dunha copia de seguridade. `colors` = materia a "#RRGGBB". */
 data class SavedSchedule(
     val name: String, val days: Set<Int>, val items: List<Item>, val colors: Map<String, String> = emptyMap(),
-    val changes: List<Change> = emptyList(), val tasks: List<Task> = emptyList()
+    val changes: List<Change> = emptyList(), val tasks: List<Task> = emptyList(), val generic: Boolean = false
 )
 data class BackupData(val holidays: List<Period>, val schedules: List<SavedSchedule>)
 
@@ -14,6 +14,7 @@ object BackupFormat {
         d.holidays.forEach { out.add("#@festivo;${it.from};${it.to}") }
         d.schedules.forEach { s ->
             out.add("#@horario;${s.name.replace(";", ",")};d:${s.days.sorted().joinToString(",")}")
+            if (s.generic) out.add("#@xeral")
             s.colors.forEach { (subject, color) -> out.add("#@cor;$subject;$color") }
             s.changes.forEach { out.add("#@cambio;${it.encode()}") }
             s.tasks.forEach { out.add("#@tarefa;${it.encode()}") }
@@ -40,6 +41,6 @@ object BackupFormat {
         fun tagged(tag: String) = block.filter { it.startsWith(tag) }.map { it.removePrefix(tag) }
         val colors = tagged("#@cor;").map { it.split(";") }.filter { it.size >= 2 }.associate { it[0] to it[1] }
         return SavedSchedule(head.getOrElse(1) { "" }, days.ifEmpty { (0..4).toSet() }, items, colors,
-            tagged("#@cambio;").mapNotNull { Change.decode(it) }, tagged("#@tarefa;").mapNotNull { Task.decode(it) })
+            tagged("#@cambio;").mapNotNull { Change.decode(it) }, tagged("#@tarefa;").mapNotNull { Task.decode(it) }, "#@xeral" in block)
     }
 }

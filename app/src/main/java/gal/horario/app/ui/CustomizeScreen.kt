@@ -54,11 +54,11 @@ class CustomizeScreen(app: MainActivity) : Screen(app) {
             .setNegativeButton(act.getString(R.string.cancel), null).show()
     }
 
-    private fun sampleItems(): List<Item> = listOf(
-        Item(0, 510, 560, act.getString(R.string.sample_subject_a), act.getString(R.string.sample_group_1), "12"), Item(0, 570, 620, act.getString(R.string.sample_subject_b), act.getString(R.string.sample_group_2), ""),
-        Item(0, 640, 690, act.getString(R.string.sample_subject_c), "", "Lab 2"), Item(0, 700, 750, act.getString(R.string.sample_duty), "", "", true),
-        Item(1, 510, 560, act.getString(R.string.sample_subject_b), act.getString(R.string.sample_group_2), ""), Item(1, 570, 620, act.getString(R.string.sample_subject_a), act.getString(R.string.sample_group_1), "12"),
-        Item(2, 640, 690, act.getString(R.string.sample_subject_c), "", "Lab 2"), Item(2, 700, 750, act.getString(R.string.sample_subject_a), act.getString(R.string.sample_group_1), "12"))
+    private fun sampleItems(words: Terms): List<Item> = listOf(
+        Item(0, 510, 560, act.getString(words.id(R.string.sample_subject_a)), act.getString(words.id(R.string.sample_group_1)), "12"), Item(0, 570, 620, act.getString(words.id(R.string.sample_subject_b)), act.getString(words.id(R.string.sample_group_2)), ""),
+        Item(0, 640, 690, act.getString(words.id(R.string.sample_subject_c)), "", "Lab 2"), Item(0, 700, 750, act.getString(R.string.sample_duty), "", "", true),
+        Item(1, 510, 560, act.getString(words.id(R.string.sample_subject_b)), act.getString(words.id(R.string.sample_group_2)), ""), Item(1, 570, 620, act.getString(words.id(R.string.sample_subject_a)), act.getString(words.id(R.string.sample_group_1)), "12"),
+        Item(2, 640, 690, act.getString(words.id(R.string.sample_subject_c)), "", "Lab 2"), Item(2, 700, 750, act.getString(words.id(R.string.sample_subject_a)), act.getString(words.id(R.string.sample_group_1)), "12"))
 
     /** Vista previa co mesmo código que debuxa os widgets, nunha hora simulada dentro dunha clase. */
     private fun updatePreview() {
@@ -66,7 +66,7 @@ class CustomizeScreen(app: MainActivity) : Screen(app) {
         val d = act.resources.displayMetrics.density
         val pid = Profiles.defaultId(act)
         var its = Profiles.items(act, pid)
-        if (its.isEmpty()) its = sampleItems()
+        if (its.isEmpty()) its = sampleItems(Terms.of(act, pid))
         Look.configure(act, pid)
         Look.px = d
         val ndp = Profiles.days(act, pid)
@@ -129,8 +129,8 @@ class CustomizeScreen(app: MainActivity) : Screen(app) {
         // contido
         col.addView(sectionHead(act.getString(R.string.shown_section)), lp(-1, -2, b = 6))
         col.addView(toggle(act.getString(R.string.show_next), Settings.showNext.get(act)) { Settings.showNext.set(act, it); Refresh.all(act); updatePreview() })
-        col.addView(toggle(act.getString(R.string.show_rooms), Settings.showRoom.get(act)) { Settings.showRoom.set(act, it); Refresh.all(act); updatePreview() })
-        col.addView(toggle(act.getString(R.string.show_groups), Settings.showDetail.get(act)) { Settings.showDetail.set(act, it); Refresh.all(act); updatePreview() })
+        col.addView(toggle(act.getString(term(R.string.show_rooms)), Settings.showRoom.get(act)) { Settings.showRoom.set(act, it); Refresh.all(act); updatePreview() })
+        col.addView(toggle(act.getString(term(R.string.show_groups)), Settings.showDetail.get(act)) { Settings.showDetail.set(act, it); Refresh.all(act); updatePreview() })
         col.addView(toggle(act.getString(R.string.show_refresh), Settings.showRefresh.get(act)) { Settings.showRefresh.set(act, it); Refresh.all(act) }, lp(-1, -2, b = 18))
         // texto
         val tLabel = note(act.getString(R.string.cell_text, Settings.cellScale.get(act)))

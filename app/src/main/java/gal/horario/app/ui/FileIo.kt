@@ -31,7 +31,7 @@ class FileIo(app: MainActivity) : AppUi(app) {
     }
 
     fun startExport() {
-        if (items.isEmpty()) { toast(act.getString(R.string.nothing_to_export)); return }
+        if (items.isEmpty()) { toast(act.getString(term(R.string.nothing_to_export))); return }
         act.startActivityForResult(Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
             .setType("text/plain").putExtra(Intent.EXTRA_TITLE,
                 Profiles.name(act, sid).filter { ch -> ch.isLetterOrDigit() || ch == ' ' || ch == '_' || ch == '-' }.ifBlank { "horario" } + ".txt"), REQ_EXPORT)
@@ -57,11 +57,11 @@ class FileIo(app: MainActivity) : AppUi(app) {
     }
 
     private fun askImport(n: List<Item>) {
-        if (n.isEmpty()) { toast(act.getString(R.string.no_valid_classes)); return }
-        if (items.isEmpty()) { items = n.toMutableList(); commit(); toast(act.resources.getQuantityString(R.plurals.imported_classes, n.size, n.size)); go(Nav.EDITOR); return }
+        if (n.isEmpty()) { toast(act.getString(term(R.string.no_valid_classes))); return }
+        if (items.isEmpty()) { items = n.toMutableList(); commit(); toast(act.resources.getQuantityString(term(R.plurals.imported_classes), n.size, n.size)); go(Nav.EDITOR); return }
         AlertDialog.Builder(act, dlg)
-            .setTitle(act.resources.getQuantityString(R.plurals.import_classes, n.size, n.size))
-            .setMessage(act.getString(R.string.import_question))
+            .setTitle(act.resources.getQuantityString(term(R.plurals.import_classes), n.size, n.size))
+            .setMessage(act.getString(term(R.string.import_question)))
             .setPositiveButton(act.getString(R.string.replace)) { _, _ -> items = n.toMutableList(); commit(); go(Nav.EDITOR) }
             .setNeutralButton(act.getString(R.string.add)) { _, _ -> items = (items + n).distinct().toMutableList(); commit(); go(Nav.EDITOR) }
             .setNegativeButton(act.getString(R.string.cancel), null).show()
@@ -76,7 +76,7 @@ class FileIo(app: MainActivity) : AppUi(app) {
                 toast(act.resources.getQuantityString(R.plurals.imported_schedules, k, k)); go(Nav.HOME); return
             }
             val n = TxtFormat.parse(t)
-            if (n.isEmpty()) { toast(act.getString(R.string.no_valid_classes)); return }
+            if (n.isEmpty()) { toast(act.getString(term(R.string.no_valid_classes))); return }
             ask(act.resources.getQuantityString(R.plurals.import_as_new, n.size, n.size), act.getString(R.string.imported_schedule)) { name ->
                 val id = Profiles.add(act, name, null)
                 Profiles.setDays(act, id, (0..4).toSet() + n.map { it.day })

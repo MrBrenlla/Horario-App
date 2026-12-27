@@ -56,7 +56,7 @@ class EditorScreen(app: MainActivity) : Screen(app) {
             }
         }
         v.addView(undoBar, lp(-1, -2, t = 8))
-        v.addView(bigButton(act.getString(R.string.add_class)) { app.classEditor.open(null) }, lp(-1, -2, t = 10))
+        v.addView(bigButton(act.getString(term(R.string.add_class))) { app.classEditor.open(null) }, lp(-1, -2, t = 10))
         applyFont(v)
     }
 
@@ -85,8 +85,8 @@ class EditorScreen(app: MainActivity) : Screen(app) {
         val rows = items.withIndex().filter { it.value.day == day }.sortedBy { it.value.start }
         if (rows.isEmpty()) {
             list.addView(TextView(act).apply {
-                text = if (items.isEmpty()) act.getString(R.string.empty_schedule)
-                       else act.getString(R.string.no_classes_day)
+                text = if (items.isEmpty()) act.getString(term(R.string.empty_schedule))
+                       else act.getString(term(R.string.no_classes_day))
                 textSize = 15f; setTextColor(MUT); gravity = Gravity.CENTER
             }, lp(-1, -2, t = 50, b = 24))
         }
@@ -101,7 +101,7 @@ class EditorScreen(app: MainActivity) : Screen(app) {
                 LinearLayout.LayoutParams(dp(6), dp(46)).apply { rightMargin = dp(14) })
             val tx = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL }
             tx.addView(TextView(act).apply { text = row.name; textSize = 19f; setTextColor(INK); typeface = Fonts.bold })
-            val sub = listOf(row.detail, roomLabel(row.room, act.getString(R.string.room_format))).filter { s -> s.isNotEmpty() }.joinToString(" · ")
+            val sub = listOf(row.detail, roomLabel(row.room, act.getString(term(R.string.room_format)))).filter { s -> s.isNotEmpty() }.joinToString(" · ")
             if (sub.isNotEmpty()) tx.addView(TextView(act).apply { text = sub; textSize = 13f; setTextColor(MUT) })
             card.addView(tx, lp(0, -2, wt = 1f))
             card.addView(TextView(act).apply {

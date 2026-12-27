@@ -44,7 +44,7 @@ class HomeScreen(app: MainActivity) : Screen(app) {
         setPadding(dp(20), dp(16), dp(20), dp(16)); setOnClickListener { openSchedule(id) }
         addView(TextView(act).apply { text = "● $label"; textSize = 12f; setTextColor(if (live) RED else MUT) })
         addView(TextView(act).apply { text = item.name; textSize = 22f; setTextColor(INK); typeface = Fonts.bold })
-        val sub = listOf("${fmtTime(item.start)}–${fmtTime(item.end)}", roomLabel(item.room, act.getString(R.string.room_format)), item.detail)
+        val sub = listOf("${fmtTime(item.start)}–${fmtTime(item.end)}", roomLabel(item.room, act.getString(Terms.of(act, id).id(R.string.room_format))), item.detail)
         addView(TextView(act).apply { text = sub.filter { it.isNotEmpty() }.joinToString(" · "); textSize = 13f; setTextColor(MUT) })
         // item.note leva aquí o exame, se o hai; despois van todas as notas da materia
         (listOf(item.note) + notes.filter { it.subject == item.name }.map { it.text }).filter { it.isNotEmpty() }.forEach { n ->

@@ -7,7 +7,7 @@ import org.junit.Test
 class BackupFormatTest {
     @Test fun gardaERecupera() {
         val s = SavedSchedule("H", setOf(0, 2), listOf(Item(0, 540, 590, "A", "")), mapOf("A" to "#FF0000"),
-            listOf(Change(20270111, 540, Change.ROOM, "A", "2")), listOf(Task("A", "Ler")))
+            listOf(Change(20270111, 540, Change.ROOM, "A", "2")), listOf(Task("A", "Ler")), generic = true)
         val data = BackupData(listOf(Period(20261222, 20270107)), listOf(s))
         assertEquals(data, BackupFormat.decode(BackupFormat.encode(data)))
     }

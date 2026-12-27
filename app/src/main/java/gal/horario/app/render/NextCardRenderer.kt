@@ -21,8 +21,8 @@ object NextCardRenderer {
         val it0: Item? = cur ?: nx?.first
         if (it0 == null) {
             val tp = paint(INK).apply { typeface = Fonts.bold; textAlign = Paint.Align.CENTER }
-            fit(tp, str(R.string.no_classes), w - 2 * pad, h * 0.2f)
-            c.drawText(str(R.string.no_classes), w / 2f, h / 2f + tp.textSize * 0.35f, tp)
+            fit(tp, str(term(R.string.no_classes)), w - 2 * pad, h * 0.2f)
+            c.drawText(str(term(R.string.no_classes)), w / 2f, h / 2f + tp.textSize * 0.35f, tp)
             return b
         }
         val lab = paint(MUT).apply { typeface = Fonts.regular; textSize = (h * 0.11f).coerceIn(9f * u, 12f * u) }

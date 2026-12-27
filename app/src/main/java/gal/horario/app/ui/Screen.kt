@@ -31,6 +31,8 @@ open class AppUi(protected val app: MainActivity) : UiBase(app) {
         set(v) { app.day = v }
     /** Días do horario aberto (5 ou 7). */
     protected val days: List<Int> get() = Profiles.days(act, sid)
+    /** Texto segundo a linguaxe do horario aberto. */
+    protected fun term(res: Int) = Terms.of(act, sid).id(res)
     protected fun go(s: Int) = app.go(s)
     protected fun openSchedule(id: String) = app.openSchedule(id)
     /** Garda `items` no horario aberto, actualiza widgets e redebuxa o editor. */

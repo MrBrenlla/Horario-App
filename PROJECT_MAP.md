@@ -77,6 +77,7 @@ Os widgets son **imaxes** (Bitmap debuxado con Canvas) dentro de `res/layout/wid
 | Partes do reloxo | `render/ClockMarks.kt`, `ClockCenter.kt`, `ClockList.kt` |
 | Editor de materias | `ui/ClassEditor.kt`, `ui/SessionList.kt`, `ui/SubjectColorPicker.kt` |
 | Formato da copia | `model/BackupFormat.kt` |
+| Linguaxe de cada horario | `data/Terms.kt` e as cadeas `*_gen` de `strings.xml` |
 | Formato do txt | `data/TxtFormat.kt` (+ `instrucciones_txt_horario.md`) |
 | Cores das materias | `data/Colors.kt` (UI: swatches en `ui/ClassEditor.kt`) |
 | Campos dunha sesión | `model/Model.kt::Item`, `data/TxtFormat.kt`, `ui/ClassEditor.kt`, e os debuxantes |

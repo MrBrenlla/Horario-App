@@ -52,11 +52,11 @@ internal fun ClockScene.center() {
             if (rl.isNotEmpty()) { sp.textSize = rad * 0.15f; c.drawText(rl, cx, cy + rad * 0.74f, sp) }
         } else {
             val ttl = when {
-                holiday -> str(R.string.no_classes)
-                live && now < S -> str(R.string.before_class)
+                holiday -> str(term(R.string.no_classes))
+                live && now < S -> str(term(R.string.before_class))
                 live && now >= E -> str(R.string.finished)
                 live -> str(R.string.free)
-                else -> Look.res.getQuantityString(R.plurals.classes, today.size, today.size)
+                else -> Look.res.getQuantityString(term(R.plurals.classes), today.size, today.size)
             }
             fit(tp, ttl, rad * 1.5f, rad * 0.3f)
             sp.textSize = rad * 0.16f
@@ -68,11 +68,11 @@ internal fun ClockScene.center() {
     val sp = paint(MUT).apply { textAlign = Paint.Align.CENTER }
     val title = when {
         cur != null -> shortName(tp, cur.name, rad * 1.5f, rad * 0.3f)
-        holiday -> str(R.string.no_classes)
-        live && now < S -> str(R.string.before_class)
+        holiday -> str(term(R.string.no_classes))
+        live && now < S -> str(term(R.string.before_class))
         live && now >= E -> str(R.string.finished)
         live -> str(R.string.free)
-        else -> Look.res.getQuantityString(R.plurals.classes, today.size, today.size)
+        else -> Look.res.getQuantityString(term(R.plurals.classes), today.size, today.size)
     }
     fit(tp, title, rad * 1.5f, rad * 0.3f)
     sp.textSize = rad * 0.16f

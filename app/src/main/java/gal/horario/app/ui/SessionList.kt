@@ -62,7 +62,7 @@ class SessionList(app: MainActivity, val sessions: MutableList<Sess>, private va
             }, lp(dp(40), -2, l = 6))
             wrap.addView(r)
             wrap.addView(EditText(act).apply {
-                hint = act.getString(R.string.session_room_hint); setTextColor(INK); setHintTextColor(MUT); setSingleLine(); textSize = 14f; setText(s.room)
+                hint = act.getString(term(R.string.session_room_hint)); setTextColor(INK); setHintTextColor(MUT); setSingleLine(); textSize = 14f; setText(s.room)
                 addTextChangedListener(object : TextWatcher {
                     override fun afterTextChanged(e: Editable?) { s.room = e?.toString() ?: "" }
                     override fun beforeTextChanged(a: CharSequence?, st: Int, cn: Int, af: Int) {}

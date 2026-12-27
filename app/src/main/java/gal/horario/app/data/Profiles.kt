@@ -44,7 +44,7 @@ object Profiles {
         val l = TxtFormat.parse(load(c, id)); val r = range(c, days(c, id))
         if (l.isEmpty()) return c.getString(R.string.empty_summary, r)
         val m = l.map { it.name.lowercase() }.distinct().size
-        return listOf(c.resources.getQuantityString(R.plurals.sessions, l.size, l.size), c.resources.getQuantityString(R.plurals.subjects, m, m), r).joinToString(" · ")
+        return listOf(c.resources.getQuantityString(R.plurals.sessions, l.size, l.size), c.resources.getQuantityString(Terms.of(c, id).id(R.plurals.subjects), m, m), r).joinToString(" · ")
     }
 
     /** Crea un horario (baleiro ou copia doutro). Devolve o seu id. */
@@ -56,6 +56,7 @@ object Profiles {
             .putString("c_$id", if (copyFrom != null) p.getString("c_$copyFrom", "") else "")
             .putInt("m_$id", if (copyFrom != null) mask(c, copyFrom) else WEEK)
             .putString("x_$id", if (copyFrom != null) p.getString("x_$copyFrom", "") else "")
+            .putBoolean("g_$id", copyFrom != null && isGeneric(c, copyFrom))
             .putString("q_$id", if (copyFrom != null) p.getString("q_$copyFrom", "") else "")
             .putString("k_$id", if (copyFrom != null) p.getString("k_$copyFrom", "") else "").apply()
         return id
@@ -64,7 +65,7 @@ object Profiles {
     fun delete(c: Context, id: String) {
         val l = idList(c); if (l.size <= 1) return
         val rest = l - id
-        val e = P(c).edit().putString("ids", rest.joinToString(",")).remove("n_$id").remove("t_$id").remove("c_$id").remove("d_$id").remove("m_$id").remove("x_$id").remove("q_$id").remove("k_$id")
+        val e = P(c).edit().putString("ids", rest.joinToString(",")).remove("n_$id").remove("t_$id").remove("c_$id").remove("d_$id").remove("m_$id").remove("x_$id").remove("q_$id").remove("g_$id").remove("k_$id")
         if (defaultId(c) == id) e.putString("active", rest.first())
         e.apply()
     }
@@ -83,6 +84,10 @@ object Profiles {
         if (days.isEmpty()) return
         P(c).edit().putInt("m_$id", days.fold(0) { m, d -> m or (1 shl d) }).apply()
     }
+
+    /** Linguaxe xenérica (actividade, espazo) en lugar da educativa (materia, aula). */
+    fun isGeneric(c: Context, id: String) = P(c).getBoolean("g_$id", false)
+    fun setGeneric(c: Context, id: String, v: Boolean) { P(c).edit().putBoolean("g_$id", v).apply() }
 
     /** Texto txt bruto do horario. */
     fun load(c: Context, id: String): String { ensure(c); return P(c).getString("t_$id", "") ?: "" }

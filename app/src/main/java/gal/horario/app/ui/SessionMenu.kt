@@ -13,7 +13,7 @@ class SessionMenu(app: MainActivity) : AppUi(app) {
     fun show(idx: Int) {
         val item = items[idx]
         sheet(item.name) { col, close ->
-            col.option(act.getString(R.string.edit_subject)) { close(); app.classEditor.open(idx) }
+            col.option(act.getString(term(R.string.edit_subject))) { close(); app.classEditor.open(idx) }
             col.option(act.getString(R.string.one_day_change)) { close(); dates(item) }
             col.option(act.getString(R.string.tasks)) { close(); tasks(item.name) }
         }
@@ -38,9 +38,9 @@ class SessionMenu(app: MainActivity) : AppUi(app) {
             saved()
         }
         sheet(act.resources.getQuantityString(R.plurals.selected_dates, dates.size, dates.size)) { col, close ->
-            col.option(act.getString(R.string.no_class_day)) { close(); apply(Change.CANCEL) }
-            col.option(act.getString(R.string.other_room)) { close(); ask(act.getString(R.string.other_room), item.room) { apply(Change.ROOM, it) } }
-            col.option(act.getString(R.string.exam)) { close(); ask(act.getString(R.string.exam), act.getString(R.string.exam)) { apply(Change.EXAM, it) } }
+            col.option(act.getString(term(R.string.no_class_day))) { close(); apply(Change.CANCEL) }
+            col.option(act.getString(term(R.string.other_room))) { close(); ask(act.getString(term(R.string.other_room)), item.room) { apply(Change.ROOM, it) } }
+            col.option(act.getString(term(R.string.exam))) { close(); ask(act.getString(term(R.string.exam)), act.getString(term(R.string.exam))) { apply(Change.EXAM, it) } }
             col.option(act.getString(R.string.remove_changes)) { close(); apply(null) }
         }
     }
