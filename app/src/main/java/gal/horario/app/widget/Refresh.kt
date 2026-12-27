@@ -23,6 +23,7 @@ object Refresh {
     fun all(ctx: Context) {
         try { Icon.sync(ctx) } catch (e: Exception) { }
         try { Notify.schedule(ctx) } catch (e: Exception) { }
+        try { Quiet.update(ctx) } catch (e: Exception) { }
         val m = AppWidgetManager.getInstance(ctx)
         var n = 0
         PROVIDERS.forEach { (cls, kind) ->
@@ -62,19 +63,20 @@ object Refresh {
         if (s < 1) { w = (w * s).toInt(); h = (h * s).toInt() }
         Look.px = w / wd.toFloat()
         val (dow, now) = Moment.now()
+        val rules = Rules(ctx, sid)
         val off = Holidays.checker(ctx)
         val sid = Profiles.widgetSchedule(ctx, id)
         val items = Profiles.items(ctx, sid)
         Look.configure(ctx, sid)
         val days = Profiles.days(ctx, sid)
         val bmp = when (kind) {
-            0 -> ClockRenderer.draw(w, h, items, if (dow in days) dow else days.firstOrNull { it > dow } ?: days.first(), now, dow in days, dow, off)
-            1 -> ScheduleRenderer.draw(w, h, items, if (dow in days && !off(0)) dow else -1, now)
-            else -> NextCardRenderer.draw(w, h, items, dow, now, off)
+            0 -> ClockRenderer.draw(w, h, items, if (dow in days) dow else days.firstOrNull { it > dow } ?: days.first(), now, dow in days, dow, rules.upcoming)
+            1 -> ScheduleRenderer.draw(w, h, rules.week(items, dow), if (dow in days && !off(0)) dow else -1, now)
+            else -> NextCardRenderer.draw(w, h, items, dow, now, rules.upcoming)
         }
         val rv = RemoteViews(ctx.packageName, R.layout.widget_image)
         rv.setImageViewBitmap(R.id.img, bmp)
-        rv.setContentDescription(R.id.img, Describe.of(ctx, kind, sid, items, dow, now, days, off))
+        rv.setContentDescription(R.id.img, Describe.of(ctx, kind, sid, items, dow, now, days, rules.upcoming))
         rv.setViewVisibility(R.id.refresh, if (kind == 0 && Settings.showRefresh.get(ctx)) View.VISIBLE else View.GONE)
         rv.setInt(R.id.refresh, "setColorFilter", Look.iconTint())
         val open = PendingIntent.getActivity(ctx, id, Intent(ctx, MainActivity::class.java).putExtra("sid", sid),

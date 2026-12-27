@@ -13,6 +13,8 @@ object Holidays {
     private fun day(offset: Int) = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, offset) }
     fun key(cal: Calendar) = cal.get(Calendar.YEAR) * 10000 + (cal.get(Calendar.MONTH) + 1) * 100 + cal.get(Calendar.DAY_OF_MONTH)
 
+    fun dateIn(offset: Int) = key(day(offset))
+
     /** Función "non hai clase dentro de k días?" (0 = hoxe). */
     fun checker(c: Context): (Int) -> Boolean { val l = all(c); return { k -> val d = key(day(k)); l.any { d in it } } }
 

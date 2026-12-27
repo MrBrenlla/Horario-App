@@ -11,7 +11,7 @@ import android.widget.*
 class BatterySection(app: MainActivity, private val render: () -> Unit) : AppUi(app) {
     fun addTo(col: LinearLayout) {
         // aforro de batería: só se o sistema pode frear a app e hai algo que frear
-        val on = Settings.notify.get(act)
+        val on = Settings.notify.get(act) || Settings.mute.get(act)
         val widgets = listOf(ClockWidget::class.java, ScheduleWidget::class.java, NextWidget::class.java)
             .any { AppWidgetManager.getInstance(act).getAppWidgetIds(ComponentName(act, it)).isNotEmpty() }
         val power = act.getSystemService(Context.POWER_SERVICE) as PowerManager

@@ -3,7 +3,9 @@ package gal.horario.app
 /** Unha sesión (day 0 = luns). Os tempos son minutos desde as 0:00. `other` = non é clase (garda, reunión...). */
 data class Item(
     val day: Int, val start: Int, val end: Int, val name: String, val detail: String,
-    val room: String = "", val other: Boolean = false
+    val room: String = "", val other: Boolean = false,
+    /** Exame ou tarefa pendente: engádeo unha [Rule] e non se garda no txt. */
+    val note: String = ""
 )
 
 /** Nomes usados no formato txt: non se traducen. Os que se amosan están en `res/values/strings.xml`. */

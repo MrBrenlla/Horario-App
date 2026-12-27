@@ -27,9 +27,9 @@ class HomeScreen(app: MainActivity) : Screen(app) {
         if (its.isEmpty()) return null
         val (dow, now) = Moment.now()
         val ds = Profiles.days(act, id)
-        val off = Holidays.checker(act)
-        val cur = Timeline.current(its, dow, now, ds, off)
-        val nx = if (cur == null) Timeline.nextItem(its, dow, now, ds, off) else null
+        val rule = Rules(act, id).upcoming
+        val cur = Timeline.current(its, dow, now, ds, rule)
+        val nx = if (cur == null) Timeline.nextItem(its, dow, now, ds, rule) else null
         val item = cur ?: nx?.first ?: return null
         val k = nx?.second ?: 0
         val label = when {
@@ -43,7 +43,7 @@ class HomeScreen(app: MainActivity) : Screen(app) {
             setPadding(dp(20), dp(16), dp(20), dp(16)); setOnClickListener { openSchedule(id) }
             addView(TextView(act).apply { text = "● $label"; textSize = 12f; setTextColor(if (cur != null) RED else MUT) })
             addView(TextView(act).apply { text = item.name; textSize = 22f; setTextColor(INK); typeface = Fonts.bold })
-            val sub = listOf("${fmtTime(item.start)}–${fmtTime(item.end)}", roomLabel(item.room, act.getString(R.string.room_format)), item.detail)
+            val sub = listOf("${fmtTime(item.start)}–${fmtTime(item.end)}", roomLabel(item.room, act.getString(R.string.room_format)), item.detail, item.note)
             addView(TextView(act).apply { text = sub.filter { it.isNotEmpty() }.joinToString(" · "); textSize = 13f; setTextColor(MUT) })
         }
     }

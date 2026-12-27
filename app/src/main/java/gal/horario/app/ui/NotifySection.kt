@@ -31,6 +31,13 @@ class NotifySection(app: MainActivity, private val render: () -> Unit) : AppUi(a
                         .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, act.packageName))
                 }, lp(-2, -2, b = 6))
         }
+        col.addView(toggle(act.getString(R.string.mute_toggle), Settings.mute.get(act)) { v ->
+            Settings.mute.set(act, v); Refresh.all(act); render()
+        })
+        if (Settings.mute.get(act) && !(act.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).isNotificationPolicyAccessGranted)
+            col.addView(pill(act.getString(R.string.mute_permission)) {
+                act.startActivity(Intent(android.provider.Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
+            }, lp(-2, -2, b = 6))
         val all = Profiles.all(act)
         if (all.size > 1) {
             col.addView(pill(act.getString(R.string.main_schedule, Profiles.name(act, Settings.mainId(act)))) {

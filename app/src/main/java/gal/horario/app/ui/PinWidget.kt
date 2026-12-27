@@ -50,23 +50,4 @@ class PinWidget(app: MainActivity) : AppUi(app) {
 
     private fun unsupported() = Toast.makeText(act, act.getString(R.string.widget_help), Toast.LENGTH_LONG).show()
 
-    private fun label(t: String) = TextView(act).apply { text = t; textSize = 15f; setTextColor(INK); typeface = Fonts.bold }
-
-    private fun card(tap: () -> Unit) = LinearLayout(act).apply {
-        orientation = LinearLayout.VERTICAL; background = round(CARD, 24)
-        setPadding(dp(16), dp(16), dp(16), dp(16)); setOnClickListener { tap() }
-    }
-
-    /** Diálogo propio con estética Nothing: fondo plano, título en puntos e tarxetas redondeadas. */
-    private fun sheet(title: String, fill: (LinearLayout, () -> Unit) -> Unit) {
-        val col = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(18), dp(20), dp(18), dp(10)) }
-        val head = TextView(act).apply { text = title; textSize = 28f; setTextColor(INK) }
-        col.addView(head, lp(-1, -2, b = 14))
-        val d = AlertDialog.Builder(act, dlg).setView(ScrollView(act).apply { addView(col) }).create()
-        fill(col) { d.dismiss() }
-        applyFont(col)
-        head.typeface = Fonts.dot
-        d.window?.setBackgroundDrawable(round(BG, 28))
-        d.show()
-    }
 }

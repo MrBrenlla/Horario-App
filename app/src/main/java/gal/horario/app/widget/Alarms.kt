@@ -22,14 +22,13 @@ object Alarms {
         var wait = 30 * 60_000L
         val toMidnight = (24 * 60 - nowMin) * 60_000L - into + 60_000L
         if (toMidnight < wait) wait = toMidnight
-        val off = Holidays.checker(ctx)(0)
         for ((sid, _) in Profiles.all(ctx)) {
-            if (off) break
             if (dow !in Profiles.days(ctx, sid)) continue
-            val today = TxtFormat.parse(Profiles.load(ctx, sid)).filter { it.day == dow }
+            val today = Timeline.on(TxtFormat.parse(Profiles.load(ctx, sid)), dow, 0, Rules(ctx, sid).upcoming)
             val next = today.flatMap { listOf(it.start, it.end) }.filter { it > nowMin }.minOrNull()
             if (next != null) wait = minOf(wait, (next - nowMin) * 60_000L - into)
-            if (today.any { nowMin >= it.start && nowMin < it.end }) wait = minOf(wait, 5 * 60_000L)
+            // tamén nos ocos entre clases, pola conta atrás
+            if (today.isNotEmpty() && nowMin >= today.first().start && nowMin < today.maxOf { it.end }) wait = minOf(wait, 5 * 60_000L)
         }
         return nowMs + maxOf(wait, 60_000L)
     }

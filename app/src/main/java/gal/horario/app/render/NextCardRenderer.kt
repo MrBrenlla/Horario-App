@@ -12,12 +12,12 @@ import gal.horario.app.Look.RED
 
 object NextCardRenderer {
     /** Tarxeta pequena: só a clase actual (co tempo que queda) ou a seguinte (coa súa hora). */
-    fun draw(w: Int, h: Int, items: List<Item>, dow: Int, now: Int, off: (Int) -> Boolean = { false }): Bitmap {
+    fun draw(w: Int, h: Int, items: List<Item>, dow: Int, now: Int, rule: Rule = { _, i -> i }): Bitmap {
         val (b, c) = baseBitmap(w, h)
         val u = px
         val pad = 14f * u
-        val cur = Timeline.current(items, dow, now, days, off)
-        val nx = if (cur == null) Timeline.nextItem(items, dow, now, days, off) else null
+        val cur = Timeline.current(items, dow, now, days, rule)
+        val nx = if (cur == null) Timeline.nextItem(items, dow, now, days, rule) else null
         val it0: Item? = cur ?: nx?.first
         if (it0 == null) {
             val tp = paint(INK).apply { typeface = Fonts.bold; textAlign = Paint.Align.CENTER }

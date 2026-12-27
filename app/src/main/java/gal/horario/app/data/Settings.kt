@@ -36,6 +36,9 @@ object Settings {
 
     // ----- avisos -----
     val notify = Pref("notify", false)
+    val mute = Pref("mute", false)
+    /** Se o silencio actual o puxo a app (para non quitar un que puxese a persoa). */
+    val muted = Pref("muted", false)
     val notifyLead = Pref("notifyLead", 5)
     /** Último aviso amosado (horario, data e hora), para non repetilo nin perder un pendente. */
     val lastNotified = Pref("lastNotified", "")

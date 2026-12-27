@@ -20,6 +20,8 @@ object Backup {
             l.map { it.name }.distinct().forEach { n ->
                 sb.append("#@cor;").append(n).append(';').append(String.format("#%06X", Colors.color(n) and 0xFFFFFF)).append('\n')
             }
+            Changes.all(c, id).forEach { sb.append("#@cambio;").append(it.encode()).append('\n') }
+            Tasks.all(c, id).forEach { sb.append("#@tarefa;").append(it.encode()).append('\n') }
             sb.append(TxtFormat.serialize(l)).append('\n')
         }
         return sb.toString()
@@ -45,6 +47,9 @@ object Backup {
                 else (if (saved.trim() == "7") 0..6 else 0..4) + its.map { it.day }
             Profiles.setDays(c, id, days.ifEmpty { (0..4).toList() }.toSet())
             Profiles.saveItems(c, id, its)
+            fun tagged(tag: String) = lines.map { it.trim() }.filter { it.startsWith(tag) }.map { it.removePrefix(tag) }
+            Changes.save(c, id, tagged("#@cambio;").mapNotNull { Change.decode(it) })
+            Tasks.save(c, id, tagged("#@tarefa;").mapNotNull { Task.decode(it) })
             lines.forEach { ln ->
                 val t = ln.trim()
                 if (t.startsWith("#@cor;")) {

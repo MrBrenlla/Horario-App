@@ -23,7 +23,7 @@ class ScheduleWidget : BaseWidget(1)
 class NextWidget : BaseWidget(2)
 
 class TickReceiver : BroadcastReceiver() {
-    companion object { const val REFRESH = "gal.horario.app.REFRESH"; const val PINNED = "gal.horario.app.PINNED"; const val NOTIFY = "gal.horario.app.NOTIFY" }
+    companion object { const val REFRESH = "gal.horario.app.REFRESH"; const val PINNED = "gal.horario.app.PINNED"; const val NOTIFY = "gal.horario.app.NOTIFY"; const val QUIET = "gal.horario.app.QUIET" }
     override fun onReceive(ctx: Context, i: Intent) {
         if (i.action == PINNED) {
             // widget colocado desde a app: lembrar o horario escollido

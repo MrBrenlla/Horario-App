@@ -24,6 +24,8 @@ class EditorScreen(app: MainActivity) : Screen(app) {
     private lateinit var list: LinearLayout
     private lateinit var edTitle: TextView
     private lateinit var undoBar: TextView
+    private var weekMode = false
+    private lateinit var mode: FrameLayout
     private var undoItems: List<Item>? = null
     private val ui = android.os.Handler(android.os.Looper.getMainLooper())
 
@@ -40,6 +42,8 @@ class EditorScreen(app: MainActivity) : Screen(app) {
         head.addView(pill(act.getString(R.string.options)) { go(Nav.OPTIONS) })
         v.addView(head, lp(-1, -2, b = 12))
         tabs = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL }
+        mode = FrameLayout(act)
+        v.addView(mode, lp(-1, -2, b = 8))
         v.addView(tabs, lp(-1, -2, b = 12))
         list = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL }
         v.addView(ScrollView(act).apply { addView(list); isVerticalScrollBarEnabled = false }, lp(-1, 0, wt = 1f))
@@ -60,6 +64,9 @@ class EditorScreen(app: MainActivity) : Screen(app) {
         if (day !in days) day = days.first()
         Colors.useColors(act, sid)
         edTitle.text = "‹  ${Profiles.name(act, sid)}"
+        mode.removeAllViews()
+        mode.addView(seg(listOf(act.getString(R.string.view_day), act.getString(R.string.view_week)), if (weekMode) 1 else 0) { weekMode = it == 1; render() })
+        tabs.visibility = if (weekMode) View.GONE else View.VISIBLE
         tabs.removeAllViews()
         val names = act.resources.getStringArray(R.array.days_short)
         days.forEachIndexed { col, i ->
@@ -74,6 +81,7 @@ class EditorScreen(app: MainActivity) : Screen(app) {
             }, lp(0, -2, l = if (col == 0) 0 else 5, wt = 1f))
         }
         list.removeAllViews()
+        if (weekMode && items.isNotEmpty()) { list.addView(WeekView(app).build()); applyFont(list); return }
         val rows = items.withIndex().filter { it.value.day == day }.sortedBy { it.value.start }
         if (rows.isEmpty()) {
             list.addView(TextView(act).apply {
@@ -87,7 +95,7 @@ class EditorScreen(app: MainActivity) : Screen(app) {
                 orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
                 background = if (row.other) StripeDrawable(Color.TRANSPARENT, CARD2, dp(24).toFloat(), dp(14).toFloat(), dp(9).toFloat()) else round(CARD, 24)
                 setPadding(dp(12), dp(12), dp(16), dp(12))
-                setOnClickListener { app.classEditor.open(idx) }
+                setOnClickListener { SessionMenu(app).show(idx) }
             }
             card.addView(View(act).apply { background = round(Colors.color(row.name), 4) },
                 LinearLayout.LayoutParams(dp(6), dp(46)).apply { rightMargin = dp(14) })

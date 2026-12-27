@@ -55,6 +55,8 @@ object Profiles {
             .putString("t_$id", if (copyFrom != null) p.getString("t_$copyFrom", "") else "")
             .putString("c_$id", if (copyFrom != null) p.getString("c_$copyFrom", "") else "")
             .putInt("m_$id", if (copyFrom != null) mask(c, copyFrom) else WEEK)
+            .putString("x_$id", if (copyFrom != null) p.getString("x_$copyFrom", "") else "")
+            .putString("q_$id", if (copyFrom != null) p.getString("q_$copyFrom", "") else "")
             .putString("k_$id", if (copyFrom != null) p.getString("k_$copyFrom", "") else "").apply()
         return id
     }
@@ -62,7 +64,7 @@ object Profiles {
     fun delete(c: Context, id: String) {
         val l = idList(c); if (l.size <= 1) return
         val rest = l - id
-        val e = P(c).edit().putString("ids", rest.joinToString(",")).remove("n_$id").remove("t_$id").remove("c_$id").remove("d_$id").remove("m_$id").remove("k_$id")
+        val e = P(c).edit().putString("ids", rest.joinToString(",")).remove("n_$id").remove("t_$id").remove("c_$id").remove("d_$id").remove("m_$id").remove("x_$id").remove("q_$id").remove("k_$id")
         if (defaultId(c) == id) e.putString("active", rest.first())
         e.apply()
     }

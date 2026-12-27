@@ -18,13 +18,13 @@ import gal.horario.app.Look.showNext
 /** Widget Reloxo do día. A pista/marcas, o centro, a liña "Seguinte" e a lista debúxanse en métodos separados. */
 object ClockRenderer {
     fun draw(w: Int, h: Int, items: List<Item>, day: Int, now: Int, live: Boolean, dow: Int,
-             off: (Int) -> Boolean = { false }): Bitmap =
-        ClockScene(w, h, items, day, now, live, dow, off).render()
+             rule: Rule = { _, i -> i }): Bitmap =
+        ClockScene(w, h, items, day, now, live, dow, rule).render()
 }
 
 private class ClockScene(
     val w: Int, val h: Int, val items: List<Item>, val day: Int, val now: Int, val live: Boolean, val dow: Int,
-    val off: (Int) -> Boolean
+    val rule: Rule
 ) {
     private val range = scheduleRange(items)
     val S = range.first
@@ -45,8 +45,10 @@ private class ClockScene(
         val oval = RectF(cx - rad, cy - rad, cx + rad, cy + rad)
         fun ang(x: Int) = A0 + (x - S) / (E - S).toFloat() * SP
         val pa = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = sw; color = LINE }
-        val holiday = live && off(0)
-        val today = items.filter { !holiday && it.day == day }.sortedBy { it.start }
+        private val planned = items.filter { it.day == day }
+        val today = (if (live) planned.mapNotNull { rule(0, it) } else planned).sortedBy { it.start }
+        val holiday = live && today.isEmpty() && planned.isNotEmpty()
+        val gap = if (live) Timeline.gap(today, now) else null
         val cur: Item? = if (live) today.firstOrNull { now >= it.start && now < it.end } else null
 
     fun render(): Bitmap {
@@ -69,6 +71,12 @@ private class ClockScene(
 
     /** Arcos das clases (os aspectos Lucent e Cores). */
     private fun arcs() {
+        gap?.let { (from, next) ->
+            if (!nothing) {
+                val g = Paint(pa).apply { color = RED; strokeWidth = sw * 0.25f; pathEffect = DashPathEffect(floatArrayOf(sw * 0.2f, sw * 0.3f), 0f) }
+                c.drawArc(oval, ang(from) - 90f, ang(next.start) - ang(from), false, g)
+            }
+        }
         today.forEach {
             if (nothing) return@forEach
             pa.strokeWidth = if (nothing) sw * 0.8f else sw
@@ -120,13 +128,13 @@ private class ClockScene(
                     val slot = today.firstOrNull { s -> t >= s.start && t < s.end }
                     if (cmarks == 1) {
                         val len = if (slot == null) dr * 1.4f else if (slot.other) dr * 2.0f else dr * 3.4f
-                        tick.color = if (slot == null) LINE else {
+                        tick.color = if (slot == null) (if (inGap(t)) RED else LINE) else {
                             val bc = if (live && slot === cur && t < now) RED else INK
                             withAlpha(bc, if (live && slot.end <= now) 80 else 255)
                         }
                         c.drawLine(p[0] - p[2] * len / 2f, p[1] - p[3] * len / 2f, p[0] + p[2] * len / 2f, p[1] + p[3] * len / 2f, tick)
                     } else {
-                        if (slot == null) { dot.color = LINE; c.drawCircle(p[0], p[1], dr * 0.45f, dot); continue }
+                        if (slot == null) { dot.color = if (inGap(t)) RED else LINE; c.drawCircle(p[0], p[1], dr * 0.45f, dot); continue }
                         val bc = if (live && slot === cur && t < now) RED else INK
                         val col = withAlpha(bc, if (live && slot.end <= now) 80 else 255)
                         if (slot.other) { hollow.color = col; c.drawCircle(p[0], p[1], dr * 0.85f, hollow) }
@@ -159,7 +167,27 @@ private class ClockScene(
     }
 
     /** Texto do centro: materia actual, tempo que queda, aula. */
+    /** Parte xa pasada do oco libre actual. */
+    private fun inGap(t: Int) = gap != null && t >= gap.first && t < now
+
+    /** Recreo ou oco: conta atrás ata a seguinte sesión. */
+    private fun gapCenter(next: Item) {
+        val p = paint(INK).apply { textAlign = Paint.Align.CENTER; typeface = Fonts.bold }
+        fit(p, str(R.string.free), rad * 1.4f, rad * 0.24f)
+        c.drawText(str(R.string.free), cx, cy - rad * 0.32f, p)
+        val left = next.start - now
+        val time = if (left >= 60) str(R.string.hours_minutes, left / 60, left % 60) else str(R.string.minutes_short, left)
+        val big = paint(INK).apply { textAlign = Paint.Align.CENTER; typeface = if (nothing) Fonts.dot else Fonts.bold }
+        fit(big, time, rad * 1.45f, rad * 0.5f)
+        c.drawText(time, cx, cy + rad * 0.2f, big)
+        val sp = paint(MUT).apply { textAlign = Paint.Align.CENTER }
+        val name = shortName(sp, next.name, rad * 1.4f, rad * 0.17f)
+        fit(sp, name, rad * 1.4f, rad * 0.17f)
+        c.drawText(name, cx, cy + rad * 0.52f, sp)
+    }
+
     private fun center() {
+        gap?.let { gapCenter(it.second); return }
         if (nothing) {
             val tp = paint(INK).apply { textAlign = Paint.Align.CENTER; typeface = Fonts.bold }
             val sp = paint(MUT).apply { textAlign = Paint.Align.CENTER; typeface = Fonts.regular }
@@ -212,7 +240,7 @@ private class ClockScene(
 
     /** Liña "Seguinte · ..." debaixo do reloxo. */
     private fun nextStrip() {
-        val nextS = Timeline.nextItem(items, dow, now, days, off)
+        val nextS = Timeline.nextItem(items, dow, now, days, rule)
         if (showNext && nextS != null) {
             val (ni, k) = nextS
             val pre = when (k) { 0 -> ""; 1 -> str(R.string.tomorrow_short) + " "; else -> Holidays.dayName(Look.res, k, ni.day) + " " }

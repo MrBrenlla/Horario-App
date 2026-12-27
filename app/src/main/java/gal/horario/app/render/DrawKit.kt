@@ -10,7 +10,7 @@ fun mix(a: Int, b: Int, t: Float): Int = Color.rgb(
     (Color.green(a) * (1 - t) + Color.green(b) * t).toInt(),
     (Color.blue(a) * (1 - t) + Color.blue(b) * t).toInt())
 fun roomOf(i: Item) = if (showRoom) roomLabel(i.room, str(R.string.room_format)) else ""
-fun detailOf(i: Item) = if (showDetail) i.detail else ""
+fun detailOf(i: Item) = listOf(i.note, if (showDetail) i.detail else "").filter { it.isNotEmpty() }.joinToString(" · ")
 
 fun paint(c: Int) = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = c; typeface = Fonts.regular }
 
