@@ -23,6 +23,7 @@ object Refresh {
 
     fun all(ctx: Context) {
         try { Icon.sync(ctx) } catch (e: Exception) { }
+        try { Notify.schedule(ctx) } catch (e: Exception) { }
         val m = AppWidgetManager.getInstance(ctx)
         var n = 0
         PROVIDERS.forEach { (cls, kind) ->
@@ -70,7 +71,7 @@ object Refresh {
         val days = Profiles.days(ctx, sid)
         val bmp = when (kind) {
             0 -> ClockRenderer.draw(w, h, items, if (dow in days) dow else days.firstOrNull { it > dow } ?: days.first(), now, dow in days, dow)
-            1 -> ScheduleRenderer.draw(w, h, items, if (dow in days) dow else -1, now)
+            1 -> ScheduleRenderer.draw(w, h, items, if (dow in days && !Look.off) dow else -1, now)
             else -> NextCardRenderer.draw(w, h, items, dow, now)
         }
         val rv = RemoteViews(ctx.packageName, R.layout.widget_image)

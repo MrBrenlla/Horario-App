@@ -41,7 +41,7 @@ open class UiBase(protected val act: Activity) {
     protected fun pickColor(initial: Int, onPick: (Int) -> Unit) = ColorPicker(act).show(initial, onPick)
 
     protected fun applyFont(v: View) {
-        if (v is TextView && v.typeface !== Fonts.bold) v.typeface = Fonts.regular
+        if (v is TextView && v.typeface !== Fonts.bold && v.typeface !== Fonts.title) v.typeface = Fonts.regular
         if (v is ViewGroup) for (i in 0 until v.childCount) applyFont(v.getChildAt(i))
     }
 
@@ -64,7 +64,7 @@ open class UiBase(protected val act: Activity) {
     protected fun note(t: String) = TextView(act).apply { text = t; textSize = 12f; setTextColor(MUT) }
 
     protected fun bigButton(t: String, fn: () -> Unit) = TextView(act).apply {
-        text = t; textSize = 17f; setTextColor(Color.WHITE); typeface = Fonts.bold
+        text = t; textSize = 17f; setTextColor(if (Settings.look(act) == 2) Color.WHITE else Colors.textOn(RED)); typeface = Fonts.bold
         gravity = Gravity.CENTER; background = round(RED, 28)
         setPadding(0, dp(15), 0, dp(15)); setOnClickListener { fn() }
     }
@@ -111,6 +111,7 @@ open class UiBase(protected val act: Activity) {
 
     protected fun slider(min: Int, max: Int, value: Int, onChange: (Int) -> Unit, onDone: () -> Unit) = SeekBar(act).apply {
         this.max = max - min; progress = value - min
+        thumbTintList = android.content.res.ColorStateList.valueOf(RED); progressTintList = thumbTintList
         setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(s: SeekBar?, p: Int, fromUser: Boolean) { if (fromUser) { onChange(p + min); onSliderMoved() } }
             override fun onStartTrackingTouch(s: SeekBar?) {}
@@ -120,6 +121,8 @@ open class UiBase(protected val act: Activity) {
 
     protected fun toggle(label: String, on: Boolean, fn: (Boolean) -> Unit) = Switch(act).apply {
         text = label; isChecked = on; setTextColor(INK); textSize = 14f
+        val tint = android.content.res.ColorStateList(arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()), intArrayOf(RED, MUT))
+        thumbTintList = tint; trackTintList = tint
         setPadding(0, dp(6), 0, dp(6)); setOnCheckedChangeListener { _, v -> fn(v) }
     }
 }

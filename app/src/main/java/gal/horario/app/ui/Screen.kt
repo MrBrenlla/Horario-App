@@ -43,6 +43,6 @@ abstract class Screen(app: MainActivity) : AppUi(app) {
     abstract fun render()
 
     protected fun back(t: String, to: Int) = TextView(act).apply {
-        text = "‹  $t"; textSize = 26f; setTextColor(INK); typeface = Fonts.bold; setOnClickListener { go(to) }
+        text = "‹  $t"; textSize = 26f; setTextColor(INK); typeface = Fonts.title; setOnClickListener { go(to) }
     }
 }

@@ -22,7 +22,9 @@ object Alarms {
         var wait = 30 * 60_000L
         val toMidnight = (24 * 60 - nowMin) * 60_000L - into + 60_000L
         if (toMidnight < wait) wait = toMidnight
+        val off = Holidays.checker(ctx)(0)
         for ((sid, _) in Profiles.all(ctx)) {
+            if (off) break
             if (dow !in Profiles.days(ctx, sid)) continue
             val today = TxtFormat.parse(Profiles.load(ctx, sid)).filter { it.day == dow }
             val next = today.flatMap { listOf(it.start, it.end) }.filter { it > nowMin }.minOrNull()

@@ -33,7 +33,7 @@ class EditorScreen(app: MainActivity) : Screen(app) {
         val v = view
         val head = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         edTitle = TextView(act).apply {
-            textSize = 26f; setTextColor(INK); typeface = Fonts.bold; setSingleLine(); ellipsize = TextUtils.TruncateAt.END
+            textSize = 26f; setTextColor(INK); typeface = Fonts.title; setSingleLine(); ellipsize = TextUtils.TruncateAt.END
             setOnClickListener { go(Nav.HOME) }
         }
         head.addView(edTitle, lp(0, -2, r = 8, wt = 1f))

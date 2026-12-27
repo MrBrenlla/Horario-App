@@ -34,6 +34,13 @@ object Settings {
     val showRefresh = Pref("showRefresh", true)
     val cellScale = Pref("cellScale", 100)
 
+    // ----- avisos -----
+    val notify = Pref("notify", false)
+    val notifyLead = Pref("notifyLead", 5)
+    /** Horario dos avisos e da tarxeta de inicio ("" = o predeterminado). */
+    val mainSchedule = Pref("mainSchedule", "")
+    fun mainId(c: Context): String = mainSchedule.get(c).let { id -> if (Profiles.all(c).any { it.first == id }) id else Profiles.defaultId(c) }
+
     private val customizable: List<Pref<*>> = listOf(fontMain, fontNum, accent, radius, bgColor, bgAlpha,
         clockShape, clockMarks, showNext, showRoom, showDetail, showRefresh, cellScale)
 

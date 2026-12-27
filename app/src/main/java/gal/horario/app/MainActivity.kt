@@ -64,6 +64,16 @@ class MainActivity : Activity() {
         handleIntent(intent)
     }
 
+    override fun onResume() {
+        super.onResume()
+        if (current == Nav.HOME || current == Nav.SETTINGS) go(current)
+    }
+
+    override fun onRequestPermissionsResult(req: Int, perms: Array<out String>, results: IntArray) {
+        super.onRequestPermissionsResult(req, perms, results)
+        Refresh.all(this); go(current)
+    }
+
     override fun onNewIntent(i: Intent) { super.onNewIntent(i); setIntent(i); handleIntent(i) }
 
     /** Tocar un widget abre directamente o horario que ese widget mostra. */

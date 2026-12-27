@@ -13,6 +13,7 @@ object Backup {
 
     fun exportAll(c: Context): String {
         val sb = StringBuilder("# Copia de seguridade de Horario\n")
+        Holidays.all(c).forEach { sb.append("#@festivo;").append(it.from).append(';').append(it.to).append('\n') }
         Profiles.all(c).forEach { (id, name) ->
             val l = Profiles.items(c, id)
             sb.append("#@horario;").append(name.replace(";", ",")).append(';').append("d:").append(Profiles.days(c, id).joinToString(",")).append('\n')
@@ -34,6 +35,8 @@ object Backup {
                 blocks.add(Triple(p.getOrElse(1) { "" }.ifBlank { c.getString(R.string.default_schedule) }, p.getOrElse(2) { "" }, mutableListOf()))
             } else if (blocks.isNotEmpty()) blocks.last().third.add(ln)
         }
+        val free = parsePeriods(text.lines().filter { it.startsWith("#@festivo;") }.joinToString("\n") { it.substringAfter(';').replace(';', '-') })
+        if (free.isNotEmpty()) Holidays.save(c, Holidays.all(c) + free)
         blocks.forEach { (name, saved, lines) ->
             val its = TxtFormat.parse(lines.joinToString("\n"))
             val id = Profiles.add(c, uniqueName(c, name), null)

@@ -33,6 +33,20 @@ object Palette {
     /** Tema dos diálogos (escuro ou claro). */
     val dlg: Int get() = if (night) AlertDialog.THEME_DEVICE_DEFAULT_DARK else AlertDialog.THEME_DEVICE_DEFAULT_LIGHT
 
+    /** Os aspectos Sistema, Alto contraste e Cores cambian tamén as cores da app; Nothing e Lucent quedan coas de arriba. */
+    private fun followStyle(c: Context) {
+        val look = Settings.look(c)
+        fun col(light: String, dark: String) = Color.parseColor(if (night) dark else light)
+        if (look == 3 || look == 4) {
+            Look.configure(c, Profiles.defaultId(c))
+            BG = Look.NBG; INK = Look.INK; MUT = Look.MUT; RED = Look.RED; DARK = BG
+            CARD = mix(BG, INK, 0.07f); CARD2 = mix(BG, INK, 0.14f); ACT = mix(BG, INK, 0.22f)
+        } else if (look == 1) {
+            BG = col("#EEF0FA", "#1D2137"); CARD = col("#FFFFFF", "#2A3052"); CARD2 = col("#DFE2F2", "#363C63"); ACT = col("#C9CEE8", "#49507D")
+            INK = col("#1D2137", "#F4F0EA"); MUT = col("#5A6085", "#A4AAC8"); DARK = col("#FFFFFF", "#1D2137")
+        }
+    }
+
     fun init(c: Context) {
         night = Settings.isNight(c)
         RED = Settings.accent.get(c)
@@ -43,5 +57,6 @@ object Palette {
             INK = Color.parseColor("#131316"); MUT = Color.parseColor("#66666E"); CARD = Color.parseColor("#FFFFFF")
             CARD2 = Color.parseColor("#E6E6E3"); DARK = Color.parseColor("#F5F5F3"); BG = Color.parseColor("#ECECEA"); ACT = Color.parseColor("#D3D3CF")
         }
+        followStyle(c)
     }
 }

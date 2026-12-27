@@ -43,7 +43,7 @@ private class ClockScene(
         val oval = RectF(cx - rad, cy - rad, cx + rad, cy + rad)
         fun ang(x: Int) = A0 + (x - S) / (E - S).toFloat() * SP
         val pa = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = sw; color = LINE }
-        val today = items.filter { it.day == day }.sortedBy { it.start }
+        val today = items.filter { !(live && Look.off) && it.day == day }.sortedBy { it.start }
         val cur: Item? = if (live) today.firstOrNull { now >= it.start && now < it.end } else null
 
     fun render(): Bitmap {
@@ -173,6 +173,7 @@ private class ClockScene(
                 if (rl.isNotEmpty()) { sp.textSize = rad * 0.15f; c.drawText(rl, cx, cy + rad * 0.74f, sp) }
             } else {
                 val ttl = when {
+                    live && Look.off -> str(R.string.no_classes)
                     live && now < S -> str(R.string.before_class)
                     live && now >= E -> str(R.string.finished)
                     live -> str(R.string.free)
@@ -188,6 +189,7 @@ private class ClockScene(
         val sp = paint(MUT).apply { textAlign = Paint.Align.CENTER }
         val title = when {
             cur != null -> shortName(tp, cur.name, rad * 1.5f, rad * 0.3f)
+            live && Look.off -> str(R.string.no_classes)
             live && now < S -> str(R.string.before_class)
             live && now >= E -> str(R.string.finished)
             live -> str(R.string.free)
@@ -207,10 +209,10 @@ private class ClockScene(
 
     /** Liña "Seguinte · ..." debaixo do reloxo. */
     private fun nextStrip() {
-        val nextS = Timeline.nextItem(items, dow, now, days)
+        val nextS = Timeline.nextItem(items, dow, now, days, Look.offIn)
         if (showNext && nextS != null) {
             val (ni, k) = nextS
-            val pre = when (k) { 0 -> ""; 1 -> str(R.string.tomorrow_short) + " "; else -> Look.res.getStringArray(R.array.days_short)[ni.day] + " " }
+            val pre = when (k) { 0 -> ""; 1 -> str(R.string.tomorrow_short) + " "; else -> (if (k < 7) Look.res.getStringArray(R.array.days_short)[ni.day] else Holidays.short(k)) + " " }
             val rl = roomOf(ni)
             fun line(n: String) = str(R.string.next_line, "$pre${fmtTime(ni.start)} $n") + (if (rl.isEmpty()) "" else " · $rl")
             val np2 = paint(INK).apply { textAlign = Paint.Align.CENTER }

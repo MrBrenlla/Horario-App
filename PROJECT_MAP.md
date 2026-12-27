@@ -66,6 +66,8 @@ Os widgets son **imaxes** (Bitmap debuxado con Canvas) dentro de `res/layout/wid
 | Engadir widget desde a app / vistas previas | `ui/PinWidget.kt`, `res/drawable*-nodpi/preview_*.png` |
 | Aspecto por defecto e aspecto «Sistema» | `data/Settings.kt::look`, `render/Look.kt::systemColors` |
 | Letras do teléfono (listado, filtro, NDot/NType) | `render/PhoneFonts.kt` |
+| Vacacións | `data/Holidays.kt`, `model/Periods.kt` |
+| Avisos antes de clase | `widget/Notify.kt` |
 | Formato do txt | `data/TxtFormat.kt` (+ `instrucciones_txt_horario.md`) |
 | Cores das materias | `data/Colors.kt` (UI: swatches en `ui/ClassEditor.kt`) |
 | Campos dunha sesión | `model/Model.kt::Item`, `data/TxtFormat.kt`, `ui/ClassEditor.kt`, e os debuxantes |
