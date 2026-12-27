@@ -11,8 +11,11 @@ class Rules(c: Context, sid: String) {
     /** Só os cambios puntuais (para as vistas semanais). */
     val changed: Rule = { k, i -> applyChanges(i, Holidays.dateIn(k), changes) }
 
-    /** O que vai pasar de verdade: festivos, cambios e tarefas. */
-    val upcoming: Rule = { k, i -> if (holiday(k)) null else changed(k, i)?.let { addTask(it, tasks) } }
+    /** Festivos e cambios, sen as notas. */
+    val scheduled: Rule = { k, i -> if (holiday(k)) null else changed(k, i) }
+
+    /** O que vai pasar de verdade, coa primeira nota pendente. */
+    val upcoming: Rule = { k, i -> scheduled(k, i)?.let { addTask(it, tasks) } }
 
     /** A semana que vén vista desde hoxe (`dow`), cos cambios aplicados. */
     fun week(items: List<Item>, dow: Int) = items.mapNotNull { changed((it.day - dow + 7) % 7, it) }
