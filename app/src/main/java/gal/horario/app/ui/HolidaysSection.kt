@@ -11,7 +11,8 @@ class HolidaysSection(app: MainActivity, private val render: () -> Unit) : AppUi
             col.addView(note(dates), lp(-1, -2, b = 4))
         }
         col.addView(pill(act.getString(R.string.holidays_open)) {
-            HolidayCalendar(app) { Holidays.save(act, it); Refresh.all(act); render() }.show()
+            val current = Holidays.all(act).flatMap { datesBetween(it.from, it.to) }
+            DateCalendar(app, current, R.string.save) { Holidays.save(act, toPeriods(it)); Refresh.all(act); render() }.show()
         }, lp(-2, -2, t = 4, b = 6))
         col.addView(note(act.getString(R.string.holidays_note)), lp(-1, -2, b = 24))
     }

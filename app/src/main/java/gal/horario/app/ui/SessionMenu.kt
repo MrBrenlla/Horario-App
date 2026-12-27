@@ -19,34 +19,29 @@ class SessionMenu(app: MainActivity) : AppUi(app) {
         }
     }
 
-    /** As próximas catro datas desta sesión; os cambios xa feitos quítanse tocándoos. */
+    /** Escolle no calendario as datas (de calquera día da materia) e despois o cambio para todas. */
     private fun dates(item: Item) {
-        val dow = Moment.now().dow
-        val names = act.resources.getStringArray(R.array.days_short)
-        sheet(act.getString(R.string.one_day_change)) { col, close ->
-            val changes = Changes.all(act, sid)
-            (0..27).filter { (dow + it) % 7 == item.day }.forEach { k ->
-                val date = Holidays.dateIn(k)
-                val title = "${names[item.day]} ${Holidays.short(k)}"
-                col.option(title) { close(); actions(item, date, title) }
-                changes.filter { it.date == date && it.start == item.start && it.name == item.name }.forEach { ch ->
-                    val what = if (ch.type == Change.CANCEL) act.getString(R.string.no_class_day) else ch.value
-                    col.addView(pill("$what   ✕") { Changes.save(act, sid, changes - ch); saved(); close() }, lp(-2, -2, b = 8))
-                }
-            }
-        }
+        val sessions = items.filter { it.name == item.name && it.detail == item.detail }
+        val weekdays = sessions.map { it.day }.toSet()
+        val today = Holidays.dateIn(0)
+        val holidays = Holidays.all(act)
+        val changed = Changes.all(act, sid).filter { it.name == item.name }.map { it.date }.toSet()
+        fun usable(date: Int) = date >= today && weekdayOf(date) in weekdays && holidays.none { date in it }
+        DateCalendar(app, emptySet(), R.string.go_on, changed, ::usable) { chosen ->
+            if (chosen.isEmpty()) toast(act.getString(R.string.no_date_selected)) else actions(item, sessions, chosen)
+        }.show()
     }
 
-    private fun actions(item: Item, date: Int, title: String) {
-        fun add(type: Int, value: String) {
-            val others = Changes.all(act, sid).filterNot { it.date == date && it.start == item.start && it.name == item.name && it.type == type }
-            Changes.save(act, sid, others + Change(date, item.start, type, item.name, value.replace(";", ",")))
+    private fun actions(item: Item, sessions: List<Item>, dates: Set<Int>) {
+        fun apply(type: Int?, value: String = "") {
+            Changes.save(act, sid, bulkChange(Changes.all(act, sid), sessions, dates, type, value.replace(";", ",")))
             saved()
         }
-        sheet(title) { col, close ->
-            col.option(act.getString(R.string.no_class_day)) { close(); add(Change.CANCEL, "") }
-            col.option(act.getString(R.string.other_room)) { close(); ask(act.getString(R.string.other_room), item.room) { add(Change.ROOM, it) } }
-            col.option(act.getString(R.string.exam)) { close(); ask(act.getString(R.string.exam), act.getString(R.string.exam)) { add(Change.EXAM, it) } }
+        sheet(act.resources.getQuantityString(R.plurals.selected_dates, dates.size, dates.size)) { col, close ->
+            col.option(act.getString(R.string.no_class_day)) { close(); apply(Change.CANCEL) }
+            col.option(act.getString(R.string.other_room)) { close(); ask(act.getString(R.string.other_room), item.room) { apply(Change.ROOM, it) } }
+            col.option(act.getString(R.string.exam)) { close(); ask(act.getString(R.string.exam), act.getString(R.string.exam)) { apply(Change.EXAM, it) } }
+            col.option(act.getString(R.string.remove_changes)) { close(); apply(null) }
         }
     }
 

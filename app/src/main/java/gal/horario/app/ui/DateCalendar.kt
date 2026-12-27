@@ -6,11 +6,15 @@ import android.widget.*
 import java.util.Calendar
 
 /**
- * Calendario mensual para marcar os días sen clases: un toque marca ou desmarca;
- * mantendo premido aplícase o mesmo a todo o tramo desde o último día tocado.
+ * Calendario mensual de selección múltiple: un toque marca ou desmarca; mantendo premido aplícase o mesmo
+ * a todo o tramo desde o último día tocado. Só se poden tocar as datas `enabled`; as `marked` levan un aro.
  */
-class HolidayCalendar(app: MainActivity, private val onSave: (List<Period>) -> Unit) : AppUi(app) {
-    private val selected = Holidays.all(act).flatMap { datesBetween(it.from, it.to) }.toMutableSet()
+class DateCalendar(
+    app: MainActivity, initial: Collection<Int>, private val confirm: Int,
+    private val marked: Set<Int> = emptySet(), private val enabled: (Int) -> Boolean = { true },
+    private val onConfirm: (Set<Int>) -> Unit
+) : AppUi(app) {
+    private val selected = initial.toMutableSet()
     private val month = Calendar.getInstance().apply { set(Calendar.DAY_OF_MONTH, 1) }
     private val today = Holidays.key(Calendar.getInstance())
     private var anchor: Int? = null
@@ -18,7 +22,7 @@ class HolidayCalendar(app: MainActivity, private val onSave: (List<Period>) -> U
 
     fun show() {
         val d = AlertDialog.Builder(act, dlg).setView(ScrollView(act).apply { addView(box) })
-            .setPositiveButton(act.getString(R.string.save)) { _, _ -> onSave(toPeriods(selected)) }
+            .setPositiveButton(act.getString(confirm)) { _, _ -> onConfirm(selected) }
             .setNegativeButton(act.getString(R.string.cancel), null).create()
         draw()
         d.window?.setBackgroundDrawable(round(BG, 28))
@@ -64,19 +68,24 @@ class HolidayCalendar(app: MainActivity, private val onSave: (List<Period>) -> U
     }
 
     private fun dayCell(date: Int, day: Int) = cell("").apply {
+        val usable = enabled(date)
         fun paint() {
             val on = date in selected
-            setTextColor(if (on) Colors.textOn(RED) else INK)
-            background = if (on) round(RED, 20) else if (date == today) round(CARD2, 20) else null
+            setTextColor(if (on) Colors.textOn(RED) else if (usable) INK else MUT)
+            alpha = if (usable || on) 1f else 0.4f
+            background = round(if (on) RED else if (date == today) CARD2 else 0, 20).apply {
+                if (date in marked) setStroke(dp(2), RED)
+            }
         }
         text = "$day"; paint()
+        if (!usable) return@apply
         setOnClickListener {
             if (!selected.remove(date)) selected.add(date)
             anchor = date; paint()
         }
         setOnLongClickListener {
             val from = anchor ?: date
-            val range = datesBetween(from, date)
+            val range = datesBetween(from, date).filter { enabled(it) }
             if (from == date || from in selected) selected.addAll(range) else selected.removeAll(range.toSet())
             anchor = date; draw(); true
         }

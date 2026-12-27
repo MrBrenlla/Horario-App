@@ -261,7 +261,7 @@
     </string-array>
     <string name="view_day">Día</string>
     <string name="view_week">Semana</string>
-    <string name="one_day_change">Cambio nun día concreto</string>
+    <string name="one_day_change">Cambios en datas concretas</string>
     <string name="no_class_day">Non hai clase</string>
     <string name="other_room">Outra aula</string>
     <string name="exam">Exame</string>
@@ -269,4 +269,11 @@
     <string name="add_task">+ Engadir nota</string>
     <string name="mute_toggle">Silenciar o móbil en clase</string>
     <string name="mute_permission">Falta o permiso de «Non molestar». Permitir ›</string>
+    <string name="go_on">Continuar</string>
+    <string name="remove_changes">Quitar cambios</string>
+    <string name="no_date_selected">Non marcaches ningunha data</string>
+    <plurals name="selected_dates">
+        <item quantity="one">%1$d data</item>
+        <item quantity="other">%1$d datas</item>
+    </plurals>
 </resources>
