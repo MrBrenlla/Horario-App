@@ -63,9 +63,9 @@ object Refresh {
         if (s < 1) { w = (w * s).toInt(); h = (h * s).toInt() }
         Look.px = w / wd.toFloat()
         val (dow, now) = Moment.now()
-        val rules = Rules(ctx, sid)
         val off = Holidays.checker(ctx)
         val sid = Profiles.widgetSchedule(ctx, id)
+        val rules = Rules(ctx, sid)
         val items = Profiles.items(ctx, sid)
         Look.configure(ctx, sid)
         val days = Profiles.days(ctx, sid)
