@@ -14,6 +14,8 @@ object Settings {
     val style = Pref("style2", Style.NOTHING)
     /** Tema: 0 = sistema, 1 = claro, 2 = escuro. */
     val theme = Pref("theme", 0)
+    /** Xa se amosou a guía do primeiro uso. */
+    val onboarded = Pref("onboarded", false)
     val iconAuto = Pref("iconAuto", false)
     val iconState = Pref("iconState", 0)
 

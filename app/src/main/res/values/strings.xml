@@ -360,4 +360,16 @@
     <string name="need_schedule_name">Pon un nome ao horario</string>
     <string name="main_toggle">Usar como horario principal (avisos, silencio e inicio)</string>
     <string name="main_is">Este é o horario principal: úsase nos avisos, no silencio e na pantalla de inicio.</string>
+    <string name="repeat_toggle">Non se repite todas as semanas</string>
+    <string name="repeat_every">Cada %1$d semanas</string>
+    <string name="repeat_first">Primeira semana: %1$s</string>
+    <string name="welcome_title">Benvida</string>
+    <string name="welcome_note">Como queres empezar?</string>
+    <string name="welcome_create">Crear un horario</string>
+    <string name="welcome_create_note">Engade as túas sesións a man.</string>
+    <string name="welcome_import">Importar un ficheiro</string>
+    <string name="welcome_import_note">Un txt ou unha copia de seguridade.</string>
+    <string name="welcome_example">Ver un exemplo</string>
+    <string name="welcome_example_note">Un horario de mostra que podes cambiar ou borrar.</string>
+    <string name="example_name">Exemplo</string>
 </resources>

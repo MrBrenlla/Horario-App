@@ -22,11 +22,11 @@ class SessionMenu(app: MainActivity) : AppUi(app) {
     /** Escolle no calendario as datas (de calquera día da materia) e despois o cambio para todas. */
     private fun dates(item: Item) {
         val sessions = items.filter { it.name == item.name && it.detail == item.detail }
-        val weekdays = sessions.map { it.day }.toSet()
         val today = Holidays.dateIn(0)
         val holidays = Holidays.all(act)
         val changed = Changes.all(act, sid).filter { it.name == item.name }.map { it.date }.toSet()
-        fun usable(date: Int) = date >= today && weekdayOf(date) in weekdays && holidays.none { date in it }
+        fun usable(date: Int) = date >= today && holidays.none { date in it } &&
+            sessions.any { it.day == weekdayOf(date) && occursOn(it, date, ALWAYS) }
         DateCalendar(app, emptySet(), R.string.go_on, changed, ::usable) { chosen ->
             if (chosen.isEmpty()) toast(act.getString(R.string.no_date_selected)) else actions(item, sessions, chosen)
         }.show()

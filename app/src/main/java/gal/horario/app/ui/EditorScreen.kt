@@ -103,7 +103,8 @@ class EditorScreen(app: MainActivity) : Screen(app) {
                 LinearLayout.LayoutParams(dp(6), dp(46)).apply { rightMargin = dp(14) })
             val tx = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL }
             tx.addView(TextView(act).apply { text = row.name; textSize = 19f; setTextColor(INK); typeface = Fonts.bold })
-            val sub = listOf(row.detail, roomLabel(row.room, act.getString(term(R.string.room_format)))).filter { s -> s.isNotEmpty() }.joinToString(" · ")
+            val sub = listOf(row.detail, roomLabel(row.room, act.getString(term(R.string.room_format))),
+                if (row.every > 1) act.getString(R.string.repeat_every, row.every) else "").filter { s -> s.isNotEmpty() }.joinToString(" · ")
             if (sub.isNotEmpty()) tx.addView(TextView(act).apply { text = sub; textSize = 13f; setTextColor(MUT) })
             card.addView(tx, lp(0, -2, wt = 1f))
             card.addView(TextView(act).apply {

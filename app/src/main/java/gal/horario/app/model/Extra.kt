@@ -14,8 +14,9 @@ data class Extra(val date: Int, val start: Int, val end: Int, val name: String, 
     }
 }
 
-/** Se a sesión ten lugar nesa data, tendo en conta o inicio e fin do horario. */
-fun occursOn(item: Item, date: Int, term: Period) = (item.date == 0 || item.date == date) && date in term
+/** Se a sesión ten lugar nesa data: data propia, inicio e fin do horario e repetición cada x semanas. */
+fun occursOn(item: Item, date: Int, term: Period) = (item.date == 0 || item.date == date) && date in term &&
+    (item.every <= 1 || Math.floorMod(weekNumber(date) - weekNumber(item.anchor), item.every.toLong()) == 0L)
 
 /** Horario sen límites de inicio nin fin. */
 val ALWAYS = Period(0, 99999999)

@@ -23,6 +23,7 @@ class ClassEditor(app: MainActivity) : AppUi(app) {
         val colors = SubjectColorPicker(app)
         old?.let { colors.select(it.name) }
         var other = old?.other ?: false
+        val repeat = RepeatPicker(app, old?.every ?: 1, old?.anchor ?: 0)
         if (old == null) {
             val s0 = slots.firstOrNull()
             sess.add(Sess(day, s0?.first ?: 480, s0?.second ?: 530))
@@ -68,6 +69,7 @@ class ClassEditor(app: MainActivity) : AppUi(app) {
         paintType()
         label(act.getString(term(R.string.subject_color)))
         box.addView(colors.view)
+        box.addView(repeat.view, lp(-1, -2, t = 8))
         label(act.getString(term(R.string.sessions_label)))
         box.addView(list.view)
         box.addView(TextView(act).apply {
@@ -100,7 +102,8 @@ class ClassEditor(app: MainActivity) : AppUi(app) {
                 else -> {
                     val dt = det.text.toString().trim().replace(";", ",")
                     items.removeAll(group.toSet())
-                    val saved = sess.map { s -> s.origin to Item(s.day, s.st, s.en, nm, dt, s.room.trim().replace(";", ","), other) }
+                    val saved = sess.map { s -> s.origin to Item(s.day, s.st, s.en, nm, dt, s.room.trim().replace(";", ","), other,
+                        every = repeat.every, anchor = repeat.anchor) }
                     items.addAll(saved.map { it.second })
                     items = items.distinct().toMutableList()
                     colors.save(nm)

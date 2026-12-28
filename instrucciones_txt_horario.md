@@ -22,6 +22,8 @@ días;inicio;fin;materia;grupos;aula;tipo
 
 Os campos optativos poden quedar baleiros. Se non hai grupos nin aula pero si tipo, deixa os ocos: `Martes;12:25;13:15;XD;;;outra`.
 
+**Columna 8, opcional (repetición):** para materias que non se repiten todas as semanas, `semanas@data`, onde a data (aaaammdd) é o luns dunha semana con clase. Exemplo, cada dúas semanas desde o 4/1/2027: `Luns;9:15;10:05;Materia;;;;2@20270104`.
+
 ## Regras importantes
 
 1. **Unha liña por cada combinación de hora, materia, grupos e aula.** Se a mesma materia ten a mesma hora en varios días, xunta os días na mesma liña: `Mércores,Xoves;9:15;10:05;Materia;Grupo`.

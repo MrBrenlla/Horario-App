@@ -44,6 +44,11 @@ class FileIo(app: MainActivity) : AppUi(app) {
         toast(act.getString(R.string.font_imported)); app.customize.render()
     }
 
+    private fun restore(t: String) {
+        val n = Backup.importAll(act, t)
+        toast(act.resources.getQuantityString(R.plurals.imported_schedules, n, n)); Refresh.all(act); go(Nav.HOME)
+    }
+
     private fun askImport(n: List<Item>) {
         if (n.isEmpty()) { toast(act.getString(term(R.string.no_valid_classes))); return }
         if (items.isEmpty()) { items = n.toMutableList(); commit(); toast(act.resources.getQuantityString(term(R.plurals.imported_classes), n.size, n.size)); go(Nav.EDITOR); return }
@@ -83,7 +88,8 @@ class FileIo(app: MainActivity) : AppUi(app) {
                 toast(act.getString(R.string.schedule_exported))
             } else if (req == REQ_IMPORT) {
                 val t = act.contentResolver.openInputStream(uri)!!.bufferedReader(Charsets.UTF_8).use { it.readText() }
-                askImport(TxtFormat.parse(t.removePrefix("\uFEFF")))
+                // unha copia de seguridade restáurase enteira, non se mestura co horario aberto
+                if (t.contains("#@horario;")) restore(t.removePrefix("\uFEFF")) else askImport(TxtFormat.parse(t.removePrefix("\uFEFF")))
             } else if (req == REQ_FONT) {
                 importFont(uri)
             } else if (req == REQ_BK_EXPORT) {

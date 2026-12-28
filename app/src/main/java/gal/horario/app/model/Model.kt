@@ -7,7 +7,9 @@ data class Item(
     /** Exame ou tarefa pendente: engádeo unha [Rule] e non se garda no txt. */
     val note: String = "",
     /** 0 = sesión semanal; se non, só existe nesa data (aaaammdd). */
-    val date: Int = 0
+    val date: Int = 0,
+    /** Repítese cada `every` semanas, contando desde a do luns `anchor` (aaaammdd). */
+    val every: Int = 1, val anchor: Int = 0
 )
 
 /** Nomes usados no formato txt: non se traducen. Os que se amosan están en `res/values/strings.xml`. */

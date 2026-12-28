@@ -3,7 +3,7 @@ package gal.horario.app
 import android.widget.*
 
 /** Creación dun horario con todas as súas opcións; só o nome é obrigatorio. */
-class NewScheduleForm(app: MainActivity) : AppUi(app) {
+class NewScheduleForm(app: MainActivity, private val onCreated: (String) -> Unit = {}) : AppUi(app) {
     private var draft = ScheduleConfig()
 
     fun show() {
@@ -33,6 +33,7 @@ class NewScheduleForm(app: MainActivity) : AppUi(app) {
     private fun create(name: String) {
         val id = Profiles.add(act, name, null)
         Profiles.configure(act, id, draft)
+        onCreated(id)
         Refresh.all(act)
         openSchedule(id)
     }

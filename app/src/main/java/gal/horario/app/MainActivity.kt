@@ -60,7 +60,9 @@ class MainActivity : Activity() {
         screens.forEach { frame.addView(it.view, FrameLayout.LayoutParams(-1, -1)) }
         setContentView(frame)
         if (reopen >= 0) { val r = reopen; reopen = -1; go(r) } else go(Nav.HOME)
+        val openingFile = intent?.action == Intent.ACTION_VIEW
         handleIntent(intent)
+        if (!openingFile) Onboarding(this).showIfFirstRun()
     }
 
     override fun onResume() {

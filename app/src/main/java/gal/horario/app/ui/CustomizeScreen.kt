@@ -42,19 +42,13 @@ class CustomizeScreen(app: MainActivity) : Screen(app) {
             .setNegativeButton(act.getString(R.string.cancel), null).show()
     }
 
-    private fun sampleItems(words: Terms): List<Item> = listOf(
-        Item(0, 510, 560, act.getString(words.id(R.string.sample_subject_a)), act.getString(words.id(R.string.sample_group_1)), "12"), Item(0, 570, 620, act.getString(words.id(R.string.sample_subject_b)), act.getString(words.id(R.string.sample_group_2)), ""),
-        Item(0, 640, 690, act.getString(words.id(R.string.sample_subject_c)), "", "Lab 2"), Item(0, 700, 750, act.getString(R.string.sample_duty), "", "", true),
-        Item(1, 510, 560, act.getString(words.id(R.string.sample_subject_b)), act.getString(words.id(R.string.sample_group_2)), ""), Item(1, 570, 620, act.getString(words.id(R.string.sample_subject_a)), act.getString(words.id(R.string.sample_group_1)), "12"),
-        Item(2, 640, 690, act.getString(words.id(R.string.sample_subject_c)), "", "Lab 2"), Item(2, 700, 750, act.getString(words.id(R.string.sample_subject_a)), act.getString(words.id(R.string.sample_group_1)), "12"))
-
     /** Vista previa co mesmo código que debuxa os widgets, nunha hora simulada dentro dunha clase. */
     private fun updatePreview() {
         if (!::previewImg.isInitialized) return
         val d = act.resources.displayMetrics.density
         val pid = Profiles.defaultId(act)
         var its = Profiles.items(act, pid)
-        if (its.isEmpty()) its = sampleItems(Terms.of(act, pid))
+        if (its.isEmpty()) its = SampleSchedule.items(act, Terms.of(act, pid))
         Look.configure(act, pid)
         Look.px = d
         val ndp = Profiles.days(act, pid)
