@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Horario</string>
+    <string name="app_name">Puntual</string>
     <string name="w_clock">Reloxo do día</string>
     <string name="w_sched">Horario semanal</string>
     <string name="d_clock">O teu día nun reloxo con arcos de cores</string>
@@ -109,7 +109,7 @@
     <string name="home_note">Toca un horario para editalo. Cada widget pode mostrar un horario distinto.</string>
     <string name="new_schedule_name">Nome do novo horario</string>
     <string name="add_widget">"+  Engadir widget"</string>
-    <string name="widget_help">Para engadir un widget: mantén premida a pantalla principal › Widgets › Horario. Ao colocalo escolles que horario mostra.</string>
+    <string name="widget_help">Para engadir un widget: mantén premida a pantalla principal › Widgets › Puntual. Ao colocalo escolles que horario mostra.</string>
     <string name="new_schedule">"+  Novo horario"</string>
     <string name="nothing_to_export">Aínda non hai clases para exportar</string>
     <string name="bad_font">Ese ficheiro non é unha tipografía válida</string>
@@ -121,7 +121,7 @@
     <string name="read_error">Non se puido ler o ficheiro</string>
     <string name="schedule_exported">Horario exportado</string>
     <string name="backup_exported">Copia exportada</string>
-    <string name="not_backup">Non parece unha copia de Horario</string>
+    <string name="not_backup">Non parece unha copia de Puntual</string>
     <string name="io_error">Non se puido ler ou gardar o ficheiro</string>
     <string name="no_valid_classes">Non atopei clases válidas no ficheiro</string>
     <string name="name">Nome</string>

@@ -18,7 +18,7 @@ jobs:
       - run: gradle assembleDebug --no-daemon
       - uses: actions/upload-artifact@v6
         with:
-          name: horario-apk
+          name: puntual-apk
           path: app/build/outputs/apk/debug/*.apk
       - name: Probas unitarias (o APK xa está subido)
         run: gradle testDebugUnitTest --no-daemon

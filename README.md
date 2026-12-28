@@ -1,4 +1,4 @@
-# Horario
+# Puntual
 
 App Android (Kotlin, sen dependencias) para ter o horario na pantalla principal.
 
@@ -7,7 +7,7 @@ App Android (Kotlin, sen dependencias) para ter o horario na pantalla principal.
 - Aspectos: Nothing (plano, letra de puntos), Lucent (translúcido) e Cores. Moi personalizable: letras, cores, formas do reloxo...
 
 ## Compilar
-Sube o proxecto a GitHub: a pestana **Actions** compila o APK (artefacto `horario-apk`) e executa as probas
+Sube o proxecto a GitHub: a pestana **Actions** compila o APK (artefacto `puntual-apk`) e executa as probas
 unitarias (`app/src/test`). O APK súbese antes, así que está dispoñible aínda que unha proba falle. O APK asínase sempre coa mesma clave (`app/horario.jks`),
 así que cada versión instálase como actualización.
 

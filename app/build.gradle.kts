@@ -2,6 +2,9 @@ plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
 }
+// Nome do ficheiro APK. O applicationId non cambia, para que se instale como actualización.
+base { archivesName.set("Puntual") }
+
 android {
     namespace = "gal.horario.app"
     compileSdk = 34

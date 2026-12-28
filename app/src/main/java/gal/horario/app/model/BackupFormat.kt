@@ -10,7 +10,7 @@ data class BackupData(val holidays: List<Period>, val schedules: List<SavedSched
 /** Formato da copia: un txt normal no que as liñas `#@...` levan o resto dos datos. */
 object BackupFormat {
     fun encode(d: BackupData): String {
-        val out = mutableListOf("# Copia de seguridade de Horario")
+        val out = mutableListOf("# Copia de seguridade de Puntual")
         d.holidays.forEach { out.add("#@festivo;${it.from};${it.to}") }
         d.schedules.forEach { s ->
             out.add("#@horario;${s.name.replace(";", ",")};d:${s.days.sorted().joinToString(",")}")
