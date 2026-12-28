@@ -5,7 +5,6 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.FrameLayout
-import java.util.Calendar
 
 /**
  * Controlador: estado compartido (horario aberto, sesións, día), navegación entre pantallas e dispatch de intents.
@@ -88,7 +87,7 @@ class MainActivity : Activity() {
     fun openSchedule(id: String) {
         sid = id
         items = Profiles.items(this, id).toMutableList()
-        val dow = (Calendar.getInstance().get(Calendar.DAY_OF_WEEK) + 5) % 7
+        val dow = Moment.now().dow
         day = if (dow in days) dow else days.first()
         go(Nav.EDITOR)
     }

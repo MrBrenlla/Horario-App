@@ -1,11 +1,9 @@
 package gal.horario.app
 
-import android.app.AlertDialog
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Intent
-import android.view.View
 import android.widget.*
 
 /** «Engadir widget» desde a app: escoller tipo (e horario, se hai varios) e pedirlle ao lanzador que o coloque. */

@@ -1,20 +1,6 @@
 package gal.horario.app
 
-import android.app.Activity
-import android.app.AlertDialog
-import android.app.TimePickerDialog
-import android.content.Context
-import android.content.Intent
-import android.graphics.Color
-import android.graphics.Typeface
-import android.graphics.drawable.GradientDrawable
-import android.os.Bundle
-import android.text.Editable
-import android.text.TextUtils
-import android.text.TextWatcher
-import android.view.Gravity
 import android.view.View
-import android.view.ViewGroup
 import android.widget.*
 
 /** Axustes da app: tema, aspecto dos widgets, icono, copia de seguridade. */
@@ -31,7 +17,7 @@ class SettingsScreen(app: MainActivity) : Screen(app) {
         col.addView(View(act), lp(-1, dp(1), b = 20))
         col.addView(sectionHead(act.getString(R.string.theme_section)), lp(-1, -2, b = 8))
         col.addView(seg(listOf(act.getString(R.string.system), act.getString(R.string.theme_light), act.getString(R.string.theme_dark)), Settings.theme.get(act)) { i ->
-            Settings.theme.set(act, i); MainActivity.reopen = 3; Refresh.all(act); act.recreate()
+            Settings.theme.set(act, i); MainActivity.reopen = Nav.SETTINGS; Refresh.all(act); act.recreate()
         }, lp(-1, -2, b = 6))
         col.addView(note(act.getString(R.string.theme_note)), lp(-1, -2, b = 24))
         col.addView(sectionHead(act.getString(R.string.style_section)), lp(-1, -2, b = 8))

@@ -1,22 +1,10 @@
 package gal.horario.app
 
-import android.app.Activity
 import android.app.AlertDialog
-import android.app.TimePickerDialog
-import android.content.Context
-import android.content.Intent
 import android.graphics.Color
-import android.graphics.Typeface
-import android.graphics.drawable.GradientDrawable
-import android.os.Bundle
-import android.text.Editable
-import android.text.TextUtils
-import android.text.TextWatcher
 import android.view.Gravity
 import android.view.View
-import android.view.ViewGroup
 import android.widget.*
-import java.util.Calendar
 
 /** Diálogo para crear ou editar unha materia: sesións, cor, tipo. */
 class ClassEditor(app: MainActivity) : AppUi(app) {

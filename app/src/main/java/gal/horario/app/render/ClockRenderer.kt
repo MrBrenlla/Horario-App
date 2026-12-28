@@ -1,19 +1,9 @@
 package gal.horario.app
 
 import android.graphics.*
-import gal.horario.app.Look.INK
-import gal.horario.app.Look.MUT
 import gal.horario.app.Look.LINE
-import gal.horario.app.Look.lucent
-import gal.horario.app.Look.system
 import gal.horario.app.Look.nothing
-import gal.horario.app.Look.title
-import gal.horario.app.Look.days
-import gal.horario.app.Look.HL
-import gal.horario.app.Look.RED
 import gal.horario.app.Look.cshape
-import gal.horario.app.Look.cmarks
-import gal.horario.app.Look.showNext
 
 /** Widget Reloxo do día. A pista/marcas, o centro, a liña "Seguinte" e a lista debúxanse en ClockMarks, ClockCenter e ClockList. */
 object ClockRenderer {

@@ -1,29 +1,32 @@
 package gal.horario.app
 
-import android.app.AlarmManager
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
-import android.graphics.Bitmap
-import android.graphics.Canvas
-import android.graphics.Color
-import android.graphics.Paint
+import android.util.Log
 import android.view.View
 import android.widget.RemoteViews
 
 object Refresh {
+    private const val TAG = "Horario"
+
+    /** Un fallo nunha tarefa secundaria non debe impedir actualizar os widgets. */
+    private fun safely(what: String, block: () -> Unit) {
+        try { block() } catch (e: Exception) { Log.w(TAG, "Fallou $what", e) }
+    }
+
     private val PROVIDERS = listOf(ClockWidget::class.java to 0, ScheduleWidget::class.java to 1, NextWidget::class.java to 2)
 
     /** 0 = reloxo, 1 = horario semanal, 2 = seguinte clase. */
     fun kindOf(className: String?): Int = PROVIDERS.firstOrNull { it.first.name == className }?.second ?: 0
 
     fun all(ctx: Context) {
-        try { Icon.sync(ctx) } catch (e: Exception) { }
-        try { Notify.schedule(ctx) } catch (e: Exception) { }
-        try { Quiet.update(ctx) } catch (e: Exception) { }
+        safely("Icon.sync") { Icon.sync(ctx) }
+        safely("Notify.schedule") { Notify.schedule(ctx) }
+        safely("Quiet.update") { Quiet.update(ctx) }
         val m = AppWidgetManager.getInstance(ctx)
         var n = 0
         PROVIDERS.forEach { (cls, kind) ->
@@ -39,6 +42,7 @@ object Refresh {
         try {
             draw(ctx, m, id, kind)
         } catch (e: Throwable) {
+            Log.e(TAG, "Non se puido debuxar o widget $id", e)
             try {
                 val rv = RemoteViews(ctx.packageName, R.layout.widget_image)
                 rv.setImageViewBitmap(R.id.img, ErrorCard.bitmap(ctx))
@@ -47,7 +51,7 @@ object Refresh {
                 rv.setOnClickPendingIntent(R.id.root, PendingIntent.getActivity(ctx, id, Intent(ctx, MainActivity::class.java),
                     PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
                 m.updateAppWidget(id, rv)
-            } catch (e2: Throwable) { }
+            } catch (e2: Throwable) { Log.e(TAG, "Sen tarxeta de erro", e2) }
         }
     }
 

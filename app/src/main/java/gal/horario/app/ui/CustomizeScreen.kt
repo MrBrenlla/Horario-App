@@ -1,22 +1,10 @@
 package gal.horario.app
 
-import android.app.Activity
 import android.app.AlertDialog
-import android.app.TimePickerDialog
-import android.content.Context
-import android.content.Intent
 import android.graphics.Color
-import android.graphics.Typeface
-import android.graphics.drawable.GradientDrawable
-import android.os.Bundle
-import android.text.Editable
-import android.text.TextUtils
-import android.text.TextWatcher
-import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.*
-import java.util.Calendar
 
 /** Axustes › Personalizar: letras, cores, formas do reloxo... con vista previa. */
 class CustomizeScreen(app: MainActivity) : Screen(app) {
@@ -27,7 +15,7 @@ class CustomizeScreen(app: MainActivity) : Screen(app) {
 
     override fun onSliderMoved() = updatePreview()
 
-    private fun fontChanged() { Fonts.reload(act); Refresh.all(act); MainActivity.reopen = 4; act.recreate() }
+    private fun fontChanged() { Fonts.reload(act); Refresh.all(act); MainActivity.reopen = Nav.CUSTOMIZE; act.recreate() }
 
     private fun fontRow(label: String, cur: String, pick: (String) -> Unit): View {
         val r = LinearLayout(act).apply {
@@ -101,14 +89,14 @@ class CustomizeScreen(app: MainActivity) : Screen(app) {
         // cores
         col.addView(sectionHead(act.getString(R.string.colors_section)), lp(-1, -2, b = 8))
         col.addView(colorRow(act.getString(R.string.accent_color), Settings.accent.get(act)) {
-            pickColor(Settings.accent.get(act)) { c -> Settings.accent.set(act, c); Refresh.all(act); MainActivity.reopen = 4; act.recreate() }
+            pickColor(Settings.accent.get(act)) { c -> Settings.accent.set(act, c); Refresh.all(act); MainActivity.reopen = Nav.CUSTOMIZE; act.recreate() }
         }, lp(-1, -2, b = 8))
         col.addView(colorRow(act.getString(R.string.bg_color), if (Settings.bgColor.get(act) == 0) null else Settings.bgColor.get(act)) {
             pickColor(if (Settings.bgColor.get(act) == 0) Color.parseColor("#1D1D1F") else Settings.bgColor.get(act)) { c -> Settings.bgColor.set(act, c); Refresh.all(act); render() }
         }, lp(-1, -2, b = 8))
         val r1 = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL }
         r1.addView(pill(act.getString(R.string.bg_auto)) { Settings.bgColor.set(act, 0); Refresh.all(act); render() }, lp(-2, -2, r = 6))
-        r1.addView(pill(act.getString(R.string.accent_nothing)) { Settings.accent.set(act, Color.parseColor("#D71921")); Refresh.all(act); MainActivity.reopen = 4; act.recreate() })
+        r1.addView(pill(act.getString(R.string.accent_nothing)) { Settings.accent.set(act, Settings.NOTHING_RED); Refresh.all(act); MainActivity.reopen = Nav.CUSTOMIZE; act.recreate() })
         col.addView(r1, lp(-1, -2, b = 10))
         val aLabel = note(act.getString(R.string.opacity, Settings.bgAlpha.get(act)))
         col.addView(aLabel)
@@ -138,7 +126,7 @@ class CustomizeScreen(app: MainActivity) : Screen(app) {
         col.addView(tLabel)
         col.addView(slider(60, 150, Settings.cellScale.get(act), { p -> Settings.cellScale.set(act, p); tLabel.text = act.getString(R.string.cell_text, p) }, { Refresh.all(act) }), lp(-1, -2, b = 24))
         col.addView(pill(act.getString(R.string.reset_custom)) {
-            Settings.resetCustom(act); Fonts.reload(act); Refresh.all(act); MainActivity.reopen = 4; act.recreate()
+            Settings.resetCustom(act); Fonts.reload(act); Refresh.all(act); MainActivity.reopen = Nav.CUSTOMIZE; act.recreate()
         }.apply { setTextColor(RED) }, lp(-2, -2, b = 12))
         val sv = ScrollView(act).apply { addView(col); isVerticalScrollBarEnabled = false }
         cScrollView = sv

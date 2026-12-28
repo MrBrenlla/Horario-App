@@ -8,7 +8,7 @@ App Android (Kotlin, sen dependencias) para ter o horario na pantalla principal.
 
 ## Compilar
 Sube o proxecto a GitHub: a pestana **Actions** compila o APK (artefacto `horario-apk`) e executa as probas
-unitarias (`app/src/test`), que non impiden xerar o APK. O APK asínase sempre coa mesma clave (`app/horario.jks`),
+unitarias (`app/src/test`). O APK súbese antes, así que está dispoñible aínda que unha proba falle. O APK asínase sempre coa mesma clave (`app/horario.jks`),
 así que cada versión instálase como actualización.
 
 ## Para modificalo

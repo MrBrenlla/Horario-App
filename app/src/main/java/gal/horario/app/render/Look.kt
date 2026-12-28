@@ -125,5 +125,4 @@ object Look {
     }
 
     fun iconTint(): Int = INK
-    fun darkStyle(): Boolean = dark
 }

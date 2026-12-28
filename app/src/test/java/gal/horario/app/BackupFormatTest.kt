@@ -1,7 +1,6 @@
 package gal.horario.app
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class BackupFormatTest {

@@ -6,6 +6,9 @@ import android.graphics.Color
 
 /** Axustes globais da app e dos widgets. Para engadir un: unha liña `val` aquí e usalo con `.get(ctx)` / `.set(ctx, v)`. */
 object Settings {
+    /** Acento orixinal de Nothing. */
+    val NOTHING_RED = Color.parseColor("#D71921")
+
     /** Aspecto dos widgets: 0 = Lucent (translúcido), 1 = Cores (opaco), 2 = Nothing (plano, letra de puntos),
      *  3 = Sistema (Material You), 4 = Alto contraste. Ler sempre con `look(ctx)`, que escolle o valor inicial. */
     val style = Pref("style2", Style.NOTHING)
@@ -18,7 +21,7 @@ object Settings {
     val fontMain = Pref("fontMain", "geist")
     val fontNum = Pref("fontNum", "dot")
     val customFontName = Pref("fontCustomName", "")
-    val accent = Pref("accent", Color.parseColor("#D71921"))
+    val accent = Pref("accent", NOTHING_RED)
     /** Esquinas dos widgets en %, ou -1 para o valor de cada aspecto. */
     val radius = Pref("radius", -1)
     /** Cor de fondo do aspecto Nothing (0 = automática segundo o tema). */
