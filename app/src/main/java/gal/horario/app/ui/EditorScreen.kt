@@ -27,6 +27,7 @@ class EditorScreen(app: MainActivity) : Screen(app) {
             setOnClickListener { go(Nav.HOME) }
         }
         head.addView(edTitle, lp(0, -2, r = 8, wt = 1f))
+        head.addView(pill(act.getString(R.string.pending)) { AgendaSheet(app).show() }, lp(-2, -2, r = 6))
         head.addView(pill(act.getString(R.string.options)) { go(Nav.OPTIONS) })
         v.addView(head, lp(-1, -2, b = 12))
         tabs = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL }
@@ -44,8 +45,21 @@ class EditorScreen(app: MainActivity) : Screen(app) {
             }
         }
         v.addView(undoBar, lp(-1, -2, t = 8))
-        v.addView(bigButton(act.getString(term(R.string.add_class))) { app.classEditor.open(null) }, lp(-1, -2, t = 10))
+        v.addView(bigButton(act.getString(term(R.string.add_class))) { chooseKind() }, lp(-1, -2, t = 10))
         applyFont(v)
+    }
+
+    /** Ao engadir: unha sesión que se repite cada semana ou unha solta nunha data. */
+    private fun chooseKind() {
+        sheet(act.getString(term(R.string.add_class)).removePrefix("+").trim()) { col, close ->
+            fun option(title: Int, tap: () -> Unit) {
+                val c = card { close(); tap() }
+                c.addView(label(act.getString(title)))
+                col.addView(c, lp(-1, -2, b = 8))
+            }
+            option(R.string.add_weekly) { app.classEditor.open(null) }
+            option(R.string.extra_title) { ExtraForm(app) { Refresh.all(act); render() }.show() }
+        }
     }
 
     override fun render() {

@@ -78,6 +78,9 @@ Os widgets son **imaxes** (Bitmap debuxado con Canvas) dentro de `res/layout/wid
 | Editor de materias | `ui/ClassEditor.kt`, `ui/SessionList.kt`, `ui/SubjectColorPicker.kt` |
 | Formato da copia | `model/BackupFormat.kt` |
 | Linguaxe de cada horario | `data/Terms.kt` e as cadeas `*_gen` de `strings.xml` |
+| «Pendente» e sesións soltas | `model/Extra.kt`, `model/Agenda.kt`, `data/OneOffs.kt`, `ui/AgendaSheet.kt`, `ui/ExtraForm.kt` |
+| Inicio e fin do horario | `data/SchedulePeriod.kt` |
+| Opcións dun horario (novo e existente) | `model/ScheduleConfig.kt`, `ui/ScheduleFields.kt`, `ui/NewScheduleForm.kt` |
 | Formato do txt | `data/TxtFormat.kt` (+ `instrucciones_txt_horario.md`) |
 | Cores das materias | `data/Colors.kt` (UI: swatches en `ui/ClassEditor.kt`) |
 | Campos dunha sesión | `model/Model.kt::Item`, `data/TxtFormat.kt`, `ui/ClassEditor.kt`, e os debuxantes |

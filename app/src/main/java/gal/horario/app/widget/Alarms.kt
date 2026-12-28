@@ -9,7 +9,8 @@ object Alarms {
         var wait = 30
         for ((sid, _) in Profiles.all(ctx)) {
             if (dow !in Profiles.days(ctx, sid)) continue
-            val today = Timeline.on(TxtFormat.parse(Profiles.load(ctx, sid)), dow, 0, Rules(ctx, sid).upcoming)
+            val rules = Rules(ctx, sid)
+            val today = Timeline.on(rules.withExtras(TxtFormat.parse(Profiles.load(ctx, sid))), dow, 0, rules.upcoming)
             wait = minOf(wait, redrawWait(today, now))
         }
         // tamén ao cambiar de día

@@ -3,7 +3,6 @@ package gal.horario.app
 import android.app.AlertDialog
 import android.text.Editable
 import android.text.TextWatcher
-import android.view.Gravity
 import android.widget.*
 
 /** Opcións dun horario: nome, días, importar/exportar, copiar día, duplicar, eliminar. */
@@ -27,27 +26,8 @@ class OptionsScreen(app: MainActivity) : Screen(app) {
             })
         }
         col.addView(et, lp(-1, -2, b = 24))
-        col.addView(sectionHead(act.getString(R.string.days_section)), lp(-1, -2, b = 8))
-        val chips = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL }
-        act.resources.getStringArray(R.array.days_short).forEachIndexed { d, n ->
-            val on = d in days
-            chips.addView(TextView(act).apply {
-                text = n; gravity = Gravity.CENTER; textSize = 13f; typeface = Fonts.bold
-                setTextColor(if (on) DARK else INK); background = round(if (on) INK else CARD, 20)
-                setPadding(0, dp(11), 0, dp(11))
-                setOnClickListener {
-                    if (on && days.size == 1) toast(act.getString(R.string.need_day))
-                    else { Profiles.setDays(act, sid, if (on) days - d else days + d); Refresh.all(act); render() }
-                }
-            }, lp(0, -2, l = if (d == 0) 0 else 4, wt = 1f))
-        }
-        col.addView(chips, lp(-1, -2, b = 6))
-        col.addView(note(act.getString(term(R.string.days_note))), lp(-1, -2, b = 24))
-        col.addView(sectionHead(act.getString(R.string.vocabulary_section)), lp(-1, -2, b = 8))
-        col.addView(seg(listOf(act.getString(R.string.vocabulary_education), act.getString(R.string.vocabulary_generic)), if (Profiles.isGeneric(act, sid)) 1 else 0) { i ->
-            Profiles.setGeneric(act, sid, i == 1); Refresh.all(act); render()
-        }, lp(-1, -2, b = 6))
-        col.addView(note(act.getString(R.string.vocabulary_note)), lp(-1, -2, b = 24))
+        val config = Profiles.config(act, sid)
+        ScheduleFields(app, config, isMain = config.main) { Profiles.configure(act, sid, it); Refresh.all(act); render() }.addTo(col)
         col.addView(sectionHead(act.getString(term(R.string.classes_section))), lp(-1, -2, b = 8))
         val r1 = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL }
         r1.addView(pill(act.getString(R.string.import_txt)) { app.files.startImport() }, lp(-2, -2, r = 6))

@@ -57,6 +57,8 @@ object Profiles {
             .putInt("m_$id", if (copyFrom != null) mask(c, copyFrom) else WEEK)
             .putString("x_$id", if (copyFrom != null) p.getString("x_$copyFrom", "") else "")
             .putBoolean("g_$id", copyFrom != null && isGeneric(c, copyFrom))
+            .putString("e_$id", if (copyFrom != null) p.getString("e_$copyFrom", "") else "")
+            .putString("p_$id", if (copyFrom != null) p.getString("p_$copyFrom", "") else "")
             .putString("q_$id", if (copyFrom != null) p.getString("q_$copyFrom", "") else "")
             .putString("k_$id", if (copyFrom != null) p.getString("k_$copyFrom", "") else "").apply()
         return id
@@ -65,7 +67,7 @@ object Profiles {
     fun delete(c: Context, id: String) {
         val l = idList(c); if (l.size <= 1) return
         val rest = l - id
-        val e = P(c).edit().putString("ids", rest.joinToString(",")).remove("n_$id").remove("t_$id").remove("c_$id").remove("d_$id").remove("m_$id").remove("x_$id").remove("q_$id").remove("g_$id").remove("k_$id")
+        val e = P(c).edit().putString("ids", rest.joinToString(",")).remove("n_$id").remove("t_$id").remove("c_$id").remove("d_$id").remove("m_$id").remove("x_$id").remove("q_$id").remove("g_$id").remove("e_$id").remove("p_$id").remove("k_$id")
         if (defaultId(c) == id) e.putString("active", rest.first())
         e.apply()
     }
@@ -88,6 +90,14 @@ object Profiles {
     /** Linguaxe xenérica (actividade, espazo) en lugar da educativa (materia, aula). */
     fun isGeneric(c: Context, id: String) = P(c).getBoolean("g_$id", false)
     fun setGeneric(c: Context, id: String, v: Boolean) { P(c).edit().putBoolean("g_$id", v).apply() }
+
+    fun config(c: Context, id: String) =
+        ScheduleConfig(days(c, id).toSet(), isGeneric(c, id), SchedulePeriod.get(c, id), Settings.mainId(c) == id)
+
+    fun configure(c: Context, id: String, config: ScheduleConfig) {
+        setDays(c, id, config.days); setGeneric(c, id, config.generic); SchedulePeriod.set(c, id, config.period)
+        if (config.main) Settings.mainSchedule.set(c, id)
+    }
 
     /** Texto txt bruto do horario. */
     fun load(c: Context, id: String): String { ensure(c); return P(c).getString("t_$id", "") ?: "" }

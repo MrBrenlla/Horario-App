@@ -51,6 +51,7 @@ class Terms(private val generic: Boolean) {
             R.string.no_class_day to R.string.no_class_day_gen,
             R.string.other_room to R.string.other_room_gen,
             R.string.exam to R.string.exam_gen,
+            R.string.pending_exams to R.string.pending_exams_gen,
             R.plurals.import_classes to R.plurals.import_classes_gen,
             R.plurals.imported_classes to R.plurals.imported_classes_gen,
             R.plurals.classes to R.plurals.classes_gen,

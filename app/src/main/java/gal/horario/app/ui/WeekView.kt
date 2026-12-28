@@ -9,16 +9,17 @@ class WeekView(app: MainActivity) : AppUi(app) {
     private val perMinute = 1.1f
 
     fun build(): View {
-        val (start, end) = scheduleRange(items)
-        val names = act.resources.getStringArray(R.array.days_short)
         val rules = Rules(act, sid)
+        val all = rules.withExtras(items, horizon = 6)
+        val (start, end) = scheduleRange(all)
+        val names = act.resources.getStringArray(R.array.days_short)
         val dow = Moment.now().dow
         val row = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL }
         days.forEach { d ->
             val col = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL }
             col.addView(note(names[d]).apply { gravity = android.view.Gravity.CENTER; setTextColor(if (d == dow) RED else MUT) }, lp(-1, -2, b = 4))
             val frame = FrameLayout(act)
-            overlapGroups(items.filter { it.day == d }).forEach { group ->
+            overlapGroups(all.filter { it.day == d }).forEach { group ->
                 val lanes = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL }
                 group.lanes.forEach { lane ->
                     val space = FrameLayout(act)
@@ -48,6 +49,7 @@ class WeekView(app: MainActivity) : AppUi(app) {
         textSize = 11f; setTextColor(Colors.textOn(Colors.color(item.name))); ellipsize = TextUtils.TruncateAt.END
         background = round(Colors.color(item.name), 10); setPadding(dp(4), dp(3), dp(4), dp(3))
         alpha = if (changed == null) 0.3f else 1f
-        setOnClickListener { SessionMenu(app).show(items.indexOf(item)) }
+        // as soltas xestiónanse desde «Pendente»
+        setOnClickListener { if (item.date == 0) SessionMenu(app).show(items.indexOf(item)) else AgendaSheet(app).show() }
     }
 }

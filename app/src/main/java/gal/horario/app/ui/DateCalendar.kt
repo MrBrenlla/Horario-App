@@ -12,7 +12,7 @@ import java.util.Calendar
 class DateCalendar(
     app: MainActivity, initial: Collection<Int>, private val confirm: Int,
     private val marked: Set<Int> = emptySet(), private val enabled: (Int) -> Boolean = { true },
-    private val onConfirm: (Set<Int>) -> Unit
+    private val single: Boolean = false, private val onConfirm: (Set<Int>) -> Unit
 ) : AppUi(app) {
     private val selected = initial.toMutableSet()
     private val month = Calendar.getInstance().apply { set(Calendar.DAY_OF_MONTH, 1) }
@@ -80,10 +80,14 @@ class DateCalendar(
         text = "$day"; paint()
         if (!usable) return@apply
         setOnClickListener {
-            if (!selected.remove(date)) selected.add(date)
-            anchor = date; paint()
+            if (single) {
+                selected.clear(); selected.add(date); draw()
+            } else {
+                if (!selected.remove(date)) selected.add(date)
+                anchor = date; paint()
+            }
         }
-        setOnLongClickListener {
+        if (!single) setOnLongClickListener {
             val from = anchor ?: date
             val range = datesBetween(from, date).filter { enabled(it) }
             if (from == date || from in selected) selected.addAll(range) else selected.removeAll(range.toSet())

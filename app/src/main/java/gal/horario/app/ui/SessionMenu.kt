@@ -49,7 +49,10 @@ class SessionMenu(app: MainActivity) : AppUi(app) {
         sheet(act.getString(R.string.tasks)) { col, close ->
             val all = Tasks.all(act, sid)
             all.filter { it.subject == subject }.forEach { t ->
-                col.option("✓   ${t.text}") { Tasks.save(act, sid, all - t); saved(); close(); tasks(subject) }
+                col.option("✓   ${t.text}") {
+                    close()
+                    confirm(R.string.confirm_done, t.text, R.string.done, { tasks(subject) }) { Tasks.save(act, sid, all - t); saved(); tasks(subject) }
+                }
             }
             col.option(act.getString(R.string.add_task)) {
                 close()

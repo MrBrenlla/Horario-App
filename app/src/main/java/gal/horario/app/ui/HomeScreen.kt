@@ -9,10 +9,11 @@ class HomeScreen(app: MainActivity) : Screen(app) {
     /** Tarxetas «Agora» (se hai clase) e «Seguinte» do horario principal, coas súas notas. */
     private fun nowCards(): List<View> {
         val id = Settings.mainId(act)
-        val its = TxtFormat.parse(Profiles.load(act, id))
+        val rules = Rules(act, id)
+        val its = rules.withExtras(TxtFormat.parse(Profiles.load(act, id)))
         val (dow, now) = Moment.now()
         val ds = Profiles.days(act, id)
-        val rule = Rules(act, id).scheduled
+        val rule = rules.scheduled
         val notes = Tasks.all(act, id)
         val current = Timeline.current(its, dow, now, ds, rule)?.let { classCard(id, it, act.getString(R.string.label_now), true, notes) }
         val next = Timeline.nextItem(its, dow, now, ds, rule)?.let { (item, k) -> classCard(id, item, nextLabel(k, item.day), false, notes) }
@@ -62,7 +63,7 @@ class HomeScreen(app: MainActivity) : Screen(app) {
         }
         v.addView(ScrollView(act).apply { addView(col); isVerticalScrollBarEnabled = false }, lp(-1, 0, wt = 1f))
         v.addView(bigButton(act.getString(R.string.new_schedule)) {
-            ask(act.getString(R.string.new_schedule_name), "") { n -> openSchedule(Profiles.add(act, n, null)) }
+            NewScheduleForm(app).show()
         }, lp(-1, -2, t = 10))
         v.addView(pill(act.getString(R.string.add_widget)) { PinWidget(app).show() }.apply {
             gravity = Gravity.CENTER; textSize = 15f; setPadding(0, dp(14), 0, dp(14)); background = round(CARD, 28)

@@ -12,9 +12,10 @@ object Quiet {
         if (!nm.isNotificationPolicyAccessGranted) return
         if (!Settings.mute.get(ctx)) { apply(ctx, nm, false); return }
         val sid = Settings.mainId(ctx)
-        val items = TxtFormat.parse(Profiles.load(ctx, sid)).filter { !it.other }
+        val rules = Rules(ctx, sid)
+        val items = rules.withExtras(TxtFormat.parse(Profiles.load(ctx, sid))).filter { !it.other }
         val (dow, now) = Moment.now()
-        val state = quietState(items, dow, now, Profiles.days(ctx, sid), Rules(ctx, sid).upcoming)
+        val state = quietState(items, dow, now, Profiles.days(ctx, sid), rules.upcoming)
         apply(ctx, nm, state.inClass)
         val (minute, k) = state.change ?: return
         Scheduler.set(ctx, Scheduler.QUIET, alarm, Scheduler.timeAt(k, minute), exact = true)

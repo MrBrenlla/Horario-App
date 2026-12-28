@@ -7,7 +7,7 @@ private val asIs: Rule = { _, i -> i }
 
 /** Consultas sobre o que toca agora e despois. `days` = días que amosa o horario. */
 object Timeline {
-    private const val HORIZON = 60
+    private const val HORIZON = 120
 
     /** Sesións do día que cae dentro de `k` días, ordenadas. */
     fun on(items: List<Item>, dow: Int, k: Int, rule: Rule = asIs): List<Item> =

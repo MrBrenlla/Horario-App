@@ -70,7 +70,7 @@ object Refresh {
         val off = Holidays.checker(ctx)
         val sid = Profiles.widgetSchedule(ctx, id)
         val rules = Rules(ctx, sid)
-        val items = Profiles.items(ctx, sid)
+        val items = rules.withExtras(Profiles.items(ctx, sid), horizon = 6)
         Look.configure(ctx, sid)
         val days = Profiles.days(ctx, sid)
         val bmp = when (kind) {

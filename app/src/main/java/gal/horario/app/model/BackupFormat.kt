@@ -3,7 +3,8 @@ package gal.horario.app
 /** Un horario dentro dunha copia de seguridade. `colors` = materia a "#RRGGBB". */
 data class SavedSchedule(
     val name: String, val days: Set<Int>, val items: List<Item>, val colors: Map<String, String> = emptyMap(),
-    val changes: List<Change> = emptyList(), val tasks: List<Task> = emptyList(), val generic: Boolean = false
+    val changes: List<Change> = emptyList(), val tasks: List<Task> = emptyList(), val generic: Boolean = false,
+    val extras: List<Extra> = emptyList(), val period: Period = ALWAYS
 )
 data class BackupData(val holidays: List<Period>, val schedules: List<SavedSchedule>)
 
@@ -15,6 +16,8 @@ object BackupFormat {
         d.schedules.forEach { s ->
             out.add("#@horario;${s.name.replace(";", ",")};d:${s.days.sorted().joinToString(",")}")
             if (s.generic) out.add("#@xeral")
+            if (s.period != ALWAYS) out.add("#@periodo;${s.period.from};${s.period.to}")
+            s.extras.forEach { out.add("#@extra;${it.encode()}") }
             s.colors.forEach { (subject, color) -> out.add("#@cor;$subject;$color") }
             s.changes.forEach { out.add("#@cambio;${it.encode()}") }
             s.tasks.forEach { out.add("#@tarefa;${it.encode()}") }
@@ -41,6 +44,8 @@ object BackupFormat {
         fun tagged(tag: String) = block.filter { it.startsWith(tag) }.map { it.removePrefix(tag) }
         val colors = tagged("#@cor;").map { it.split(";") }.filter { it.size >= 2 }.associate { it[0] to it[1] }
         return SavedSchedule(head.getOrElse(1) { "" }, days.ifEmpty { (0..4).toSet() }, items, colors,
-            tagged("#@cambio;").mapNotNull { Change.decode(it) }, tagged("#@tarefa;").mapNotNull { Task.decode(it) }, "#@xeral" in block)
+            tagged("#@cambio;").mapNotNull { Change.decode(it) }, tagged("#@tarefa;").mapNotNull { Task.decode(it) }, "#@xeral" in block,
+            tagged("#@extra;").mapNotNull { Extra.decode(it) },
+            parsePeriods(tagged("#@periodo;").joinToString("\n") { it.replace(';', '-') }).firstOrNull() ?: ALWAYS)
     }
 }

@@ -14,10 +14,11 @@ object Notify {
         Scheduler.cancel(ctx, Scheduler.NOTIFY, intent(ctx))
         if (!Settings.notify.get(ctx)) return
         val sid = Settings.mainId(ctx)
-        val items = TxtFormat.parse(Profiles.load(ctx, sid))
+        val rules = Rules(ctx, sid)
+        val items = rules.withExtras(TxtFormat.parse(Profiles.load(ctx, sid)))
         val lead = Settings.notifyLead.get(ctx)
         val last = Settings.lastNotified.get(ctx)
-        val rule = Rules(ctx, sid).upcoming
+        val rule = rules.upcoming
         val (dow, now) = Moment.now()
         val (next, k) = nextNotice(items, dow, now, Profiles.days(ctx, sid), rule) { k, start -> key(sid, k, start) == last } ?: return
         val same = Timeline.on(items, dow, k, rule).filter { it.start == next.start }

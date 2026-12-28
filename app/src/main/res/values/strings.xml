@@ -107,7 +107,6 @@
     <string name="backup_note">Garda todos os horarios cos seus días, cores e axustes nun só ficheiro.</string>
     <string name="home_title">Horarios</string>
     <string name="home_note">Toca un horario para editalo. Cada widget pode mostrar un horario distinto.</string>
-    <string name="new_schedule_name">Nome do novo horario</string>
     <string name="add_widget">"+  Engadir widget"</string>
     <string name="widget_help">Para engadir un widget: mantén premida a pantalla principal › Widgets › Puntual. Ao colocalo escolles que horario mostra.</string>
     <string name="new_schedule">"+  Novo horario"</string>
@@ -337,4 +336,28 @@
     <string name="vocabulary_education">Educativa</string>
     <string name="vocabulary_generic">Xeral</string>
     <string name="vocabulary_note">Só para este horario. Educativa: materias, aulas e cursos. Xeral: actividades, espazos e grupos.</string>
+    <string name="pending">Pendente</string>
+    <string name="extra_title">Sesión solta</string>
+    <string name="nothing_pending">Non hai nada pendente.</string>
+    <string name="pick_date">Escoller data</string>
+    <string name="start">Inicio</string>
+    <string name="end">Fin</string>
+    <string name="end_before_start">A hora de fin debe ser despois da de inicio</string>
+    <string name="period_section">Inicio e fin</string>
+    <string name="period_from">Desde: %1$s</string>
+    <string name="period_to">Ata: %1$s</string>
+    <string name="period_clear">Quitar límites</string>
+    <string name="period_note">Fóra destas datas os widgets non amosan sesións de hoxe nin hai avisos.</string>
+    <string name="confirm_delete">Eliminar?</string>
+    <string name="confirm_done">Dar por feita?</string>
+    <string name="done">Feita</string>
+    <string name="add_weekly">Cada semana</string>
+    <string name="pending_sessions">Sesións soltas e cambios</string>
+    <string name="pending_exams">Exames e notas</string>
+    <string name="pending_exams_gen">Eventos e notas</string>
+    <string name="new_schedule_title">Novo horario</string>
+    <string name="create">Crear</string>
+    <string name="need_schedule_name">Pon un nome ao horario</string>
+    <string name="main_toggle">Usar como horario principal (avisos, silencio e inicio)</string>
+    <string name="main_is">Este é o horario principal: úsase nos avisos, no silencio e na pantalla de inicio.</string>
 </resources>

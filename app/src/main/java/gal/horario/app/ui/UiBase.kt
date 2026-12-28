@@ -136,4 +136,17 @@ open class UiBase(protected val act: Activity) {
         d.window?.setBackgroundDrawable(round(BG, 28))
         d.show()
     }
+
+    /** Confirmación con estética Nothing antes de quitar algo. `back` chámase ao cancelar. */
+    protected fun confirm(question: Int, detail: String, action: Int, back: () -> Unit, ok: () -> Unit) {
+        sheet(act.getString(question)) { col, close ->
+            col.addView(note(detail).apply { textSize = 15f }, lp(-1, -2, b = 14))
+            val yes = card { close(); ok() }
+            yes.addView(label(act.getString(action)).apply { setTextColor(RED) })
+            col.addView(yes, lp(-1, -2, b = 8))
+            val no = card { close(); back() }
+            no.addView(label(act.getString(R.string.cancel)))
+            col.addView(no, lp(-1, -2, b = 8))
+        }
+    }
 }
