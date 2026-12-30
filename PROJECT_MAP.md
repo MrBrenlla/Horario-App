@@ -86,6 +86,7 @@ Os widgets son **imaxes** (Bitmap debuxado con Canvas) dentro de `res/layout/wid
 | Fondo e acento (todos os aspectos) | `render/ThemeColors.kt` |
 | Titorial | `ui/Tutorial.kt` e cadeas `help_*` |
 | Mover unha clase | `ui/ExtraForm.kt`, `data/OneOffs.kt::put/remove` |
+| Exames e notas | `ui/NotesSheet.kt`; datas e horas dunha materia: `ui/SubjectDates.kt` |
 | Formato do txt | `data/TxtFormat.kt` (+ `instrucciones_txt_horario.md`) |
 | Cores das materias | `data/Colors.kt` (UI: swatches en `ui/ClassEditor.kt`) |
 | Campos dunha sesión | `model/Model.kt::Item`, `data/TxtFormat.kt`, `ui/ClassEditor.kt`, e os debuxantes |

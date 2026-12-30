@@ -149,4 +149,11 @@ open class UiBase(protected val act: Activity) {
             col.addView(no, lp(-1, -2, b = 8))
         }
     }
+
+    /** Tarxeta tocable cunha soa liña, para as listas dos diálogos. */
+    protected fun LinearLayout.option(text: String, tap: () -> Unit) {
+        val c = card(tap)
+        c.addView(label(text))
+        addView(c, lp(-1, -2, b = 8))
+    }
 }

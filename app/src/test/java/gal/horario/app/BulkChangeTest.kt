@@ -19,4 +19,16 @@ class BulkChangeTest {
         assertEquals(listOf(Change.ROOM, Change.ROOM), room.map { it.type })
         assertEquals(0, bulkChange(room, sessions, dates, null).size)
     }
+
+    @Test fun osCambiosNonTocanOsExames() {
+        val exam = bulkChange(emptyList(), sessions, dates, Change.EXAM, "E")
+        val cancelled = bulkChange(exam, sessions, dates, Change.CANCEL)
+        assertEquals(2, bulkChange(cancelled, sessions, dates, null).count { it.type == Change.EXAM })
+    }
+
+    @Test fun variasHorasNoMesmoDia() {
+        val twice = listOf(Item(0, 540, 590, "A", ""), Item(0, 700, 750, "A", ""))
+        assertEquals(listOf(540, 700), slotsOn(twice, listOf(20270111)).map { it.start })
+        assertEquals(1, bulkChange(emptyList(), twice.drop(1), listOf(20270111), Change.CANCEL).size)
+    }
 }

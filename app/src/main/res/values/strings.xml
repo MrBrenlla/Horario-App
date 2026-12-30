@@ -380,11 +380,11 @@
     <string name="help_add">Abre un horario e toca «+ Engadir clase».\n\n«Cada semana» crea unha materia, con todas as súas clases, aula, curso e cor.\n\n«Sesión solta» crea unha clase dun só día. Podes partir dunha materia que xa teñas. No horario leva ★ e un bordo descontinuo; tócaa para editala.</string>
     <string name="help_add_gen">Abre un horario e toca «+ Engadir actividade».\n\n«Cada semana» crea unha actividade, con todas as súas sesións, espazo, grupo e cor.\n\n«Sesión solta» crea unha sesión dun só día. Podes partir dunha actividade que xa teñas. No horario leva ★ e un bordo descontinuo; tócaa para editala.</string>
     <string name="help_changes_title">Cambios nunha clase concreta</string>
-    <string name="help_changes">Toca unha clase, escolle «Cambios en datas concretas», marca os días e toca «Continuar».\n\n• Non hai clase: ese día non sae nin avisa.\n• Outra aula: cambia a aula só nesas datas.\n• Exame: márcao nesas clases.\n• Mover: cun só día marcado, lévaa a outra data e hora.\n\n«Quitar cambios» déixao como estaba.</string>
-    <string name="help_changes_gen">Toca unha sesión, escolle «Cambios en datas concretas», marca os días e toca «Continuar».\n\n• Non hai actividade: ese día non sae nin avisa.\n• Outro espazo: cambia o espazo só nesas datas.\n• Proba: márcaa nesas sesións.\n• Mover: cun só día marcado, lévaa a outra data e hora.\n\n«Quitar cambios» déixao como estaba.</string>
+    <string name="help_changes">Toca unha clase, escolle «Cambios en datas concretas», marca os días e toca «Continuar». Se ese día tes varias horas, escolle cales.\n\n• Non hai clase: ese día non sae nin avisa.\n• Outra aula: cambia a aula só nesas datas.\n• Mover: cunha soa clase dun día, lévaa a outra data e hora.\n\n«Quitar cambios» déixao como estaba.</string>
+    <string name="help_changes_gen">Toca unha sesión, escolle «Cambios en datas concretas», marca os días e toca «Continuar». Se ese día tes varias horas, escolle cales.\n\n• Non hai actividade: ese día non sae nin avisa.\n• Outro espazo: cambia o espazo só nesas datas.\n• Mover: cunha soa sesión dun día, lévaa a outra data e hora.\n\n«Quitar cambios» déixao como estaba.</string>
     <string name="help_notes_title">Notas e exames</string>
-    <string name="help_notes">Para unha nota, toca unha clase, escolle «Notas» e «+ Engadir nota».\n\nA diferenza é importante:\n• O exame vai unido a unha clase dun día concreto. Pasada a data, desaparece.\n• A nota é da materia, sen data: acompaña á seguinte clase ata que a des por feita.</string>
-    <string name="help_notes_gen">Para unha nota, toca unha sesión, escolle «Notas» e «+ Engadir nota».\n\nA diferenza é importante:\n• A proba vai unida a unha sesión dun día concreto. Pasada a data, desaparece.\n• A nota é da actividade, sen data: acompaña á seguinte sesión ata que a des por feita.</string>
+    <string name="help_notes">Toca unha clase e escolle «Exames e notas».\n\nA diferenza é importante:\n• O exame vai unido a unha clase dunha data e hora concretas. Pasada a data, desaparece.\n• A nota é da materia, sen data: acompaña á seguinte clase ata que a des por feita.</string>
+    <string name="help_notes_gen">Toca unha sesión e escolle «Probas e notas».\n\nA diferenza é importante:\n• A proba vai unida a unha sesión dunha data e hora concretas. Pasada a data, desaparece.\n• A nota é da actividade, sen data: acompaña á seguinte sesión ata que a des por feita.</string>
     <string name="help_look_title">Aparencia</string>
     <string name="help_look">En «Axustes › Aparencia» podes cambiar o aspecto da app e dos widgets.</string>
     <string name="help_holidays_title">Vacacións e festivos</string>
@@ -409,4 +409,8 @@
     <string name="close">Pechar</string>
     <string name="help_step">%1$d de %2$d</string>
     <string name="based_on_gen">Baseada nunha actividade</string>
+    <string name="add_exam">+ Engadir exame</string>
+    <string name="which_hours">A que horas afecta?</string>
+    <string name="no_hour_selected">Escolle polo menos unha hora</string>
+    <string name="add_exam_gen">+ Engadir proba</string>
 </resources>
