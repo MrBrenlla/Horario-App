@@ -70,18 +70,10 @@ class ExtraForm(
         val (endView, paintEnd) = time(R.string.end, { end }) { end = it }
 
         val box = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(20), dp(8), dp(20), 0) }
-        val subjects = items.distinctBy { it.name to it.detail }.sortedBy { it.name.lowercase() }
-        if (existing == null && movedFrom == null && subjects.isNotEmpty()) {
-            box.addView(note(act.getString(term(R.string.based_on))), lp(-1, -2, b = 4))
-            val chips = LinearLayout(act)
-            subjects.forEach { s ->
-                chips.addView(pill(if (s.detail.isEmpty()) s.name else "${s.name} · ${s.detail}") {
-                    name.setText(s.name); detail.setText(s.detail); room.setText(s.room); other = s.other
-                    end = start + (s.end - s.start)
-                    colors.select(s.name); drawType(); paintStart(); paintEnd()
-                }, lp(-2, -2, r = 6))
-            }
-            box.addView(HorizontalScrollView(act).apply { addView(chips); isHorizontalScrollBarEnabled = false }, lp(-1, -2, b = 8))
+        if (existing == null && movedFrom == null) addSubjectChips(box) { s ->
+            name.setText(s.name); detail.setText(s.detail); room.setText(s.room); other = s.other
+            end = start + (s.end - s.start)
+            colors.select(s.name); drawType(); paintStart(); paintEnd()
         }
         box.addView(name); box.addView(detail); box.addView(room)
         box.addView(dateButton(), lp(-2, -2, t = 8, b = 8))
@@ -103,20 +95,39 @@ class ExtraForm(
         }
         val dialog = builder.create()
         dialog.show()
+        // o botón asígnase despois de amosar para que un erro non peche o diálogo
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-            fun clean(e: EditText) = e.text.toString().trim().replace(";", ",")
-            when {
-                clean(name).isEmpty() -> toast(act.getString(term(R.string.need_name)))
-                date == 0 -> toast(act.getString(R.string.no_date_selected))
-                end <= start -> toast(act.getString(R.string.end_before_start))
-                else -> {
-                    Extras.put(act, sid, existing,
-                        Extra(date, start, end, clean(name), clean(room), clean(detail), other, movedDate, movedStart))
-                    colors.save(clean(name))
-                    dialog.dismiss(); done()
-                }
-            }
+            if (save(clean(name), clean(detail), clean(room), colors)) { dialog.dismiss(); done() }
         }
+    }
+
+    /** «Baseada nunha materia»: un toque copia os seus datos. */
+    private fun addSubjectChips(box: LinearLayout, pick: (Item) -> Unit) {
+        val subjects = items.distinctBy { it.name to it.detail }.sortedBy { it.name.lowercase() }
+        if (subjects.isEmpty()) return
+        box.addView(note(act.getString(term(R.string.based_on))), lp(-1, -2, b = 4))
+        val chips = LinearLayout(act)
+        subjects.forEach { s ->
+            val title = if (s.detail.isEmpty()) s.name else "${s.name} · ${s.detail}"
+            chips.addView(pill(title) { pick(s) }, lp(-2, -2, r = 6))
+        }
+        box.addView(HorizontalScrollView(act).apply { addView(chips); isHorizontalScrollBarEnabled = false }, lp(-1, -2, b = 8))
+    }
+
+    private fun clean(field: EditText) = field.text.toString().trim().replace(";", ",")
+
+    /** Garda se os datos son válidos; se non, avisa e devolve false. */
+    private fun save(name: String, detail: String, room: String, colors: SubjectColorPicker): Boolean {
+        val error = when {
+            name.isEmpty() -> term(R.string.need_name)
+            date == 0 -> R.string.no_date_selected
+            end <= start -> R.string.end_before_start
+            else -> null
+        }
+        if (error != null) { toast(act.getString(error)); return false }
+        Extras.put(act, sid, existing, Extra(date, start, end, name, room, detail, other, movedDate, movedStart))
+        colors.save(name)
+        return true
     }
 
     private fun done() { Refresh.all(act); onSaved() }

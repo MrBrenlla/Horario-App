@@ -1,6 +1,5 @@
 package gal.horario.app
 
-import android.widget.LinearLayout
 
 /** «Pendente» do horario aberto, en dous bloques: o que altera o horario e o que hai que preparar. Tocar quita. */
 class AgendaSheet(app: MainActivity) : AppUi(app) {
@@ -11,7 +10,7 @@ class AgendaSheet(app: MainActivity) : AppUi(app) {
             val notes = Tasks.all(act, sid)
 
             fun header(title: Int) = col.addView(sectionHead(act.getString(title)), lp(-1, -2, t = 8, b = 8))
-            fun dated(e: AgendaEntry) = col.entry(if (e is AgendaEntry.Added) "${describe(e)}   ›" else "${describe(e)}   ✕") {
+            fun dated(e: AgendaEntry) = col.option(if (e is AgendaEntry.Added) "${describe(e)}   ›" else "${describe(e)}   ✕") {
                 close()
                 when (e) {
                     is AgendaEntry.Added -> ExtraForm(app, e.extra) { app.editor.render(); show() }.show()
@@ -25,17 +24,13 @@ class AgendaSheet(app: MainActivity) : AppUi(app) {
             if (exams.isNotEmpty() || notes.isNotEmpty()) header(term(R.string.pending_exams))
             exams.forEach { dated(it) }
             notes.forEach { n ->
-                col.entry("✓   ${n.subject}: ${n.text}") {
+                col.option("✓   ${n.subject}: ${n.text}") {
                     close()
                     confirm(R.string.confirm_done, "${n.subject}: ${n.text}", R.string.done, ::show) { Tasks.save(act, sid, notes - n); saved(); show() }
                 }
             }
             if (sessions.isEmpty() && exams.isEmpty() && notes.isEmpty()) col.addView(note(act.getString(R.string.nothing_pending)), lp(-1, -2, b = 8))
         }
-    }
-
-    private fun LinearLayout.entry(text: String, tap: () -> Unit) {
-        val c = card(tap); c.addView(label(text)); addView(c, lp(-1, -2, b = 8))
     }
 
     private fun day(date: Int) = "${act.resources.getStringArray(R.array.days_short)[weekdayOf(date)]} ${Holidays.format(date)}"

@@ -2,7 +2,6 @@ package gal.horario.app
 
 import android.content.Context
 import android.content.res.Configuration
-import android.graphics.Color
 
 /** Axustes globais da app e dos widgets. Para engadir un: unha liña `val` aquí e usalo con `.get(ctx)` / `.set(ctx, v)`. */
 object Settings {

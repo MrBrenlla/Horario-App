@@ -260,7 +260,6 @@
     <string name="no_class_day">Non hai clase</string>
     <string name="other_room">Outra aula</string>
     <string name="exam">Exame</string>
-    <string name="tasks">Notas</string>
     <string name="add_task">+ Engadir nota</string>
     <string name="mute_toggle">Silenciar o móbil durante as sesións</string>
     <string name="mute_permission">Falta o permiso de «Non molestar». Permitir ›</string>

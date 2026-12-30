@@ -4,7 +4,6 @@ import android.graphics.*
 import gal.horario.app.Look.INK
 import gal.horario.app.Look.LINE
 import gal.horario.app.Look.lucent
-import gal.horario.app.Look.system
 import gal.horario.app.Look.nothing
 import gal.horario.app.Look.RED
 import gal.horario.app.Look.cshape

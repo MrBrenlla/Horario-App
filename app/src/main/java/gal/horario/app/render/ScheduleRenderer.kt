@@ -6,7 +6,6 @@ import gal.horario.app.Look.MUT
 import gal.horario.app.Look.LINE
 import gal.horario.app.Look.DARK
 import gal.horario.app.Look.lucent
-import gal.horario.app.Look.system
 import gal.horario.app.Look.contrast
 import gal.horario.app.Look.nothing
 import gal.horario.app.Look.days

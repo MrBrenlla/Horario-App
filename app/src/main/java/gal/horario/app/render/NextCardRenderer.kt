@@ -3,8 +3,6 @@ package gal.horario.app
 import android.graphics.*
 import gal.horario.app.Look.INK
 import gal.horario.app.Look.MUT
-import gal.horario.app.Look.lucent
-import gal.horario.app.Look.system
 import gal.horario.app.Look.nothing
 import gal.horario.app.Look.px
 import gal.horario.app.Look.days
