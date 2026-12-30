@@ -83,6 +83,7 @@ Os widgets son **imaxes** (Bitmap debuxado con Canvas) dentro de `res/layout/wid
 | Opcións dun horario (novo e existente) | `model/ScheduleConfig.kt`, `ui/ScheduleFields.kt`, `ui/NewScheduleForm.kt` |
 | Repetición cada x semanas | `model/Extra.kt::occursOn`, `ui/RepeatPicker.kt` |
 | Primeiro uso | `ui/Onboarding.kt`, `data/SampleSchedule.kt` |
+| Fondo e acento (todos os aspectos) | `render/ThemeColors.kt` |
 | Formato do txt | `data/TxtFormat.kt` (+ `instrucciones_txt_horario.md`) |
 | Cores das materias | `data/Colors.kt` (UI: swatches en `ui/ClassEditor.kt`) |
 | Campos dunha sesión | `model/Model.kt::Item`, `data/TxtFormat.kt`, `ui/ClassEditor.kt`, e os debuxantes |

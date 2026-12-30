@@ -34,7 +34,7 @@ object ScheduleClassic {
         for ((col, d) in days.withIndex()) {
             val x0 = lw + col * cw
             if (d == today) c.drawRoundRect(x0 + 2, pad, x0 + cw - 2, pad + hh - 4, 12f, 12f, paint(if (lucent) RED else INK))
-            tp.color = if (d == today) (if (lucent) Color.WHITE else DARK) else INK
+            tp.color = if (d == today) (if (lucent) Colors.textOn(RED) else DARK) else INK
             fit(tp, Look.res.getStringArray(R.array.days_short)[d], cw * 0.8f, hh * 0.45f)
             c.drawText(Look.res.getStringArray(R.array.days_short)[d], x0 + cw / 2, pad + hh * 0.62f, tp)
         }
@@ -70,7 +70,7 @@ object ScheduleClassic {
         }
         if (today in days && now in S..E) {
             val ly = y(now); val x0 = lw + days.indexOf(today) * cw
-            val np = paint(if (lucent || system) RED else Color.WHITE).apply { strokeWidth = 3f }
+            val np = paint(RED).apply { strokeWidth = 3f }
             c.drawLine(x0, ly, x0 + cw, ly, np)
             c.drawCircle(x0, ly, 6f, np)
         }

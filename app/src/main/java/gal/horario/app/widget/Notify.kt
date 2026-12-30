@@ -41,7 +41,7 @@ object Notify {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         nm.notify(1, Notification.Builder(ctx, CHANNEL).setSmallIcon(R.drawable.ic_mono)
             .setContentTitle(i.getStringExtra("title")).setContentText(i.getStringExtra("text"))
-            .setColor(Settings.accent.get(ctx)).setContentIntent(open).setAutoCancel(true)
+            .setColor(ThemeColors.accent(ctx, Settings.look(ctx), Settings.isNight(ctx))).setContentIntent(open).setAutoCancel(true)
             .setTimeoutAfter((Settings.notifyLead.get(ctx) + 15) * 60_000L).build())
     }
 }

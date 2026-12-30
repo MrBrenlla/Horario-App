@@ -10,8 +10,9 @@ class SettingsScreen(app: MainActivity) : Screen(app) {
         v.removeAllViews()
         v.addView(back(act.getString(R.string.settings), Nav.HOME), lp(-1, -2, b = 18))
         val col = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL }
+        col.addView(sectionHead(act.getString(R.string.appearance_section)), lp(-1, -2, b = 8))
         col.addView(pill(act.getString(R.string.customize_link)) { app.customize.cScroll = 0; go(Nav.CUSTOMIZE) }, lp(-2, -2, b = 22))
-        HolidaysSection(app, ::render).addTo(col)
+        holidays.addTo(col)
         NotifySection(app, ::render).addTo(col)
         BatterySection(app, ::render).addTo(col)
         col.addView(View(act), lp(-1, dp(1), b = 20))
@@ -20,14 +21,6 @@ class SettingsScreen(app: MainActivity) : Screen(app) {
             Settings.theme.set(act, i); MainActivity.reopen = Nav.SETTINGS; Refresh.all(act); act.recreate()
         }, lp(-1, -2, b = 6))
         col.addView(note(act.getString(R.string.theme_note)), lp(-1, -2, b = 24))
-        col.addView(sectionHead(act.getString(R.string.style_section)), lp(-1, -2, b = 8))
-        // dúas filas: cinco opcións nunha soa non caben
-        fun styles(ids: List<Int>, names: List<String>) = seg(names, ids.indexOf(Settings.look(act))) { i ->
-            Settings.style.set(act, ids[i]); Fonts.reload(act); Refresh.all(act); MainActivity.reopen = Nav.SETTINGS; act.recreate()
-        }
-        col.addView(styles(listOf(Style.SYSTEM, Style.NOTHING, Style.LUCENT), listOf(act.getString(R.string.system), "Nothing", "Lucent")), lp(-1, -2, b = 6))
-        col.addView(styles(listOf(Style.COLORS, Style.CONTRAST), listOf(act.getString(R.string.style_colors), act.getString(R.string.style_contrast))), lp(-1, -2, b = 6))
-        col.addView(note(act.getString(R.string.style_note)), lp(-1, -2, b = 24))
         col.addView(sectionHead(act.getString(R.string.icon_section)), lp(-1, -2, b = 8))
         col.addView(seg(listOf(act.getString(R.string.icon_fixed), act.getString(R.string.icon_theme)), if (Settings.iconAuto.get(act)) 1 else 0) { i ->
             Settings.iconAuto.set(act, i == 1); Icon.sync(act); render()
@@ -51,4 +44,5 @@ class SettingsScreen(app: MainActivity) : Screen(app) {
     }
 
     private var scroll: ScrollView? = null
+    private val holidays by lazy { HolidaysSection(app, ::render) }
 }

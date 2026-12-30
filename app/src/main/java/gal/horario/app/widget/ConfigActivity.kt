@@ -20,7 +20,7 @@ class ConfigActivity : Activity() {
         Fonts.init(this)
         Palette.init(this)
         val ink = Palette.INK; val mut = Palette.MUT; val card = Palette.CARD; val bg = Palette.BG
-        if (!night) window.decorView.systemUiVisibility = android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+        if (!Palette.night) window.decorView.systemUiVisibility = android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
         window.statusBarColor = bg; window.navigationBarColor = bg
         val d = resources.displayMetrics.density
         fun dp(v: Int) = (v * d).toInt()

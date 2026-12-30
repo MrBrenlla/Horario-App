@@ -27,7 +27,9 @@ internal class ClockScene(
         val m = when { tall -> w.toFloat(); wide -> h / 1.16f; else -> minOf(w.toFloat(), h / 1.16f) }
         val top = if (tall) 0f else (h - m * 1.16f) / 2f
         val cx = if (wide) m / 2f else w / 2f
-        val line = nothing && cshape == 3
+        val line = cshape == 3
+        /** Puntos, raias ou arcos propios; se non, os arcos de cores das materias. A liña precisa marcas. */
+        val useMarks = nothing || cmarks != 2 || line
         val A0 = when (cshape) { 1 -> 0f; 2 -> -90f; else -> -150f }
         val SP = when (cshape) { 1 -> 360f; 2 -> 180f; else -> 300f }
         val cy = top + m * (if (cshape == 2 && !line) 0.62f else 0.5f)

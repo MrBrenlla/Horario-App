@@ -32,7 +32,7 @@ object NextCardRenderer {
             else -> str(R.string.label_next_day, Holidays.dayName(Look.res, nx.second, nx.first.day).uppercase())
         }
         var lx = pad
-        if (cur != null && (nothing || lucent || system)) { c.drawCircle(pad + 3.5f * u, pad + lab.textSize * 0.45f, 3.5f * u, paint(RED)); lx = pad + 12f * u }
+        if (cur != null) { c.drawCircle(pad + 3.5f * u, pad + lab.textSize * 0.45f, 3.5f * u, paint(RED)); lx = pad + 12f * u }
         c.drawText(label, lx, pad + lab.textSize * 0.85f, lab)
         val tsz = (h * 0.26f).coerceIn(14f * u, 34f * u)
         val tp = paint(INK).apply { typeface = if (nothing) Fonts.dot else Fonts.bold; textSize = tsz }

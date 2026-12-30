@@ -55,7 +55,7 @@ open class UiBase(protected val act: Activity) {
     protected fun note(t: String) = TextView(act).apply { text = t; textSize = 12f; setTextColor(MUT) }
 
     protected fun bigButton(t: String, fn: () -> Unit) = TextView(act).apply {
-        text = t; textSize = 17f; setTextColor(if (Settings.look(act) == Style.NOTHING) Color.WHITE else Colors.textOn(RED)); typeface = Fonts.bold
+        text = t; textSize = 17f; setTextColor(Colors.textOn(RED)); typeface = Fonts.bold
         gravity = Gravity.CENTER; background = round(RED, 28)
         setPadding(0, dp(15), 0, dp(15)); setOnClickListener { fn() }
     }

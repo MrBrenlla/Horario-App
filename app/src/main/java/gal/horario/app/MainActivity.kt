@@ -49,7 +49,7 @@ class MainActivity : Activity() {
         super.onCreate(s)
         Fonts.init(this)
         Palette.init(this)
-        if (!night) window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+        if (!Palette.night) window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
         window.statusBarColor = Palette.BG
         window.navigationBarColor = Palette.BG
         Icon.sync(this)

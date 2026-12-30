@@ -6,9 +6,6 @@ import android.graphics.Color
 
 /** Axustes globais da app e dos widgets. Para engadir un: unha liña `val` aquí e usalo con `.get(ctx)` / `.set(ctx, v)`. */
 object Settings {
-    /** Acento orixinal de Nothing. */
-    val NOTHING_RED = Color.parseColor("#D71921")
-
     /** Aspecto dos widgets: 0 = Lucent (translúcido), 1 = Cores (opaco), 2 = Nothing (plano, letra de puntos),
      *  3 = Sistema (Material You), 4 = Alto contraste. Ler sempre con `look(ctx)`, que escolle o valor inicial. */
     val style = Pref("style2", Style.NOTHING)
@@ -23,7 +20,7 @@ object Settings {
     val fontMain = Pref("fontMain", "geist")
     val fontNum = Pref("fontNum", "dot")
     val customFontName = Pref("fontCustomName", "")
-    val accent = Pref("accent", NOTHING_RED)
+    val accent = Pref("accent", 0) // 0 = automático (ver ThemeColors)
     /** Esquinas dos widgets en %, ou -1 para o valor de cada aspecto. */
     val radius = Pref("radius", -1)
     /** Cor de fondo do aspecto Nothing (0 = automática segundo o tema). */
@@ -32,7 +29,7 @@ object Settings {
     /** Forma do reloxo: 0 anel aberto, 1 círculo, 2 semicírculo, 3 liña (só aspecto Nothing). */
     val clockShape = Pref("clockShape", 0)
     /** Marcas do reloxo no aspecto Nothing: 0 puntos, 1 raias, 2 arcos. */
-    val clockMarks = Pref("clockMarks", 0)
+    val clockMarks = Pref("clockMarks", -1)
     val showNext = Pref("showNext", true)
     val showRoom = Pref("showRoom", true)
     val showDetail = Pref("showDetail", true)
@@ -74,6 +71,9 @@ object Settings {
             else -> pref.get(c)
         }
     }
+
+    /** Marcas do reloxo: 0 puntos, 1 raias, 2 arcos; sen escoller, o propio do aspecto. */
+    fun marks(c: Context) = clockMarks.get(c).takeIf { it >= 0 } ?: if (look(c) == Style.NOTHING) 0 else 2
 
     fun resetCustom(c: Context) { customizable.forEach { it.reset(c) } }
 

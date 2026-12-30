@@ -36,7 +36,7 @@ object ScheduleNothing {
         val dp1 = paint(MUT).apply { typeface = Fonts.dot; textSize = 14f * u; textAlign = Paint.Align.CENTER }
         for ((col, d) in days.withIndex()) {
             val cx = left + lw + col * cw + cw / 2f
-            if (d == today) { c.drawCircle(cx, 57f * u, 14f * u, paint(RED)); dp1.color = Color.WHITE } else dp1.color = MUT
+            if (d == today) { c.drawCircle(cx, 57f * u, 14f * u, paint(RED)); dp1.color = Colors.textOn(RED) } else dp1.color = MUT
             c.drawText(letters[d], cx, 62f * u, dp1)
         }
 
