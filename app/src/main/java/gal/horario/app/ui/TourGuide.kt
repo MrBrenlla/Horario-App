@@ -52,7 +52,10 @@ class TourGuide(app: MainActivity) : AppUi(app) {
     private fun step(root: View) {
         val layer = overlay ?: return
         // os pasos sen control á vista (p. ex. un horario baleiro) sáltanse
-        val steps = Tours.of(screen).filter { root.findViewWithTag<View>(it.tag)?.isShown == true }
+        val known = seen()
+        val steps = Tours.of(screen).filter {
+            it.teaches?.toString() !in known && root.findViewWithTag<View>(it.tag)?.isShown == true
+        }
         if (index >= steps.size) { if (steps.isEmpty()) close() else finish(); return }
         val s = steps[index]
         val target = root.findViewWithTag<View>(s.tag)
