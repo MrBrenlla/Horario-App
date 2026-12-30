@@ -26,13 +26,15 @@ class EditorScreen(app: MainActivity) : Screen(app) {
             textSize = 26f; setTextColor(INK); typeface = Fonts.title; setSingleLine(); ellipsize = TextUtils.TruncateAt.END
             setOnClickListener { go(Nav.HOME) }
         }
+        edTitle.tag = "title"
         head.addView(edTitle, lp(0, -2, r = 8, wt = 1f))
-        head.addView(pill(act.getString(R.string.pending)) { AgendaSheet(app).show() }, lp(-2, -2, r = 6))
-        head.addView(pill(act.getString(R.string.options)) { go(Nav.OPTIONS) })
+        head.addView(pill(act.getString(R.string.pending)) { AgendaSheet(app).show() }.apply { tag = "pending" }, lp(-2, -2, r = 6))
+        head.addView(pill(act.getString(R.string.options)) { go(Nav.OPTIONS) }.apply { tag = "options" })
         v.addView(head, lp(-1, -2, b = 12))
         tabs = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL }
-        mode = FrameLayout(act)
+        mode = FrameLayout(act).apply { tag = "mode" }
         v.addView(mode, lp(-1, -2, b = 8))
+        tabs.tag = "days"
         v.addView(tabs, lp(-1, -2, b = 12))
         list = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL }
         v.addView(ScrollView(act).apply { addView(list); isVerticalScrollBarEnabled = false }, lp(-1, 0, wt = 1f))
@@ -45,20 +47,17 @@ class EditorScreen(app: MainActivity) : Screen(app) {
             }
         }
         v.addView(undoBar, lp(-1, -2, t = 8))
-        v.addView(bigButton(act.getString(term(R.string.add_class))) { chooseKind() }, lp(-1, -2, t = 10))
+        v.addView(bigButton(act.getString(term(R.string.add_class))) { chooseKind() }.apply { tag = "add" }, lp(-1, -2, t = 10))
         applyFont(v)
     }
 
     /** Ao engadir: unha sesión que se repite cada semana ou unha solta nunha data. */
     private fun chooseKind() {
         sheet(act.getString(term(R.string.add_class)).removePrefix("+").trim()) { col, close ->
-            fun option(title: Int, tap: () -> Unit) {
-                val c = card { close(); tap() }
-                c.addView(label(act.getString(title)))
-                col.addView(c, lp(-1, -2, b = 8))
+            col.option(act.getString(R.string.add_weekly), act.getString(R.string.add_weekly_detail)) { close(); app.classEditor.open(null) }
+            col.option(act.getString(R.string.extra_title), act.getString(R.string.extra_detail)) {
+                close(); ExtraForm(app) { Refresh.all(act); render() }.show()
             }
-            option(R.string.add_weekly) { app.classEditor.open(null) }
-            option(R.string.extra_title) { ExtraForm(app) { Refresh.all(act); render() }.show() }
         }
     }
 
@@ -97,7 +96,9 @@ class EditorScreen(app: MainActivity) : Screen(app) {
                 textSize = 15f; setTextColor(MUT); gravity = Gravity.CENTER
             }, lp(-1, -2, t = 50, b = 24))
         }
-        rows.forEach { (row, open) -> list.addView(sessionCard(row, open), lp(-1, -2, b = 8)) }
+        rows.forEachIndexed { i, (row, open) ->
+            list.addView(sessionCard(row, open).apply { if (i == 0) tag = "session" }, lp(-1, -2, b = 8))
+        }
         applyFont(tabs); applyFont(list)
     }
 

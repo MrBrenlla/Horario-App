@@ -24,6 +24,7 @@ class MainActivity : Activity() {
     lateinit var customize: CustomizeScreen
     lateinit var classEditor: ClassEditor
     lateinit var files: FileIo
+    lateinit var guide: TourGuide
     private val screens: List<Screen> get() = listOf(home, editor, options, settings, customize)
 
     companion object { var reopen = -1 }
@@ -32,9 +33,11 @@ class MainActivity : Activity() {
         current = s
         screens.forEachIndexed { i, sc -> sc.view.visibility = if (i == s) View.VISIBLE else View.GONE }
         screens[s].render()
+        guide.onScreen(s, screens[s].view)
     }
 
     override fun onBackPressed() {
+        if (guide.active) return // a guía non se pode saltar
         when (current) {
             Nav.OPTIONS -> go(Nav.EDITOR)
             Nav.CUSTOMIZE -> go(Nav.SETTINGS)
@@ -55,7 +58,7 @@ class MainActivity : Activity() {
         Icon.sync(this)
 
         home = HomeScreen(this); editor = EditorScreen(this); options = OptionsScreen(this); settings = SettingsScreen(this)
-        customize = CustomizeScreen(this); classEditor = ClassEditor(this); files = FileIo(this)
+        customize = CustomizeScreen(this); classEditor = ClassEditor(this); files = FileIo(this); guide = TourGuide(this)
         val frame = FrameLayout(this)
         screens.forEach { frame.addView(it.view, FrameLayout.LayoutParams(-1, -1)) }
         setContentView(frame)

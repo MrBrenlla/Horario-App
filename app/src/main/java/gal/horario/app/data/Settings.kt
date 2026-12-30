@@ -13,6 +13,8 @@ object Settings {
     val theme = Pref("theme", 0)
     /** Xa se amosou a guía do primeiro uso. */
     val onboarded = Pref("onboarded", false)
+    /** Pantallas coa guía xa rematada (índices de Nav separados por comas). */
+    val seenTours = Pref("seenTours", "")
     val iconAuto = Pref("iconAuto", false)
     val iconState = Pref("iconState", 0)
 

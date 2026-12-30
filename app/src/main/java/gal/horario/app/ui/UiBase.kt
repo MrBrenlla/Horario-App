@@ -125,7 +125,7 @@ open class UiBase(protected val act: Activity) {
     }
 
     /** Diálogo propio con estética Nothing: fondo plano, título en puntos e tarxetas redondeadas. */
-    protected fun sheet(title: String, fill: (LinearLayout, () -> Unit) -> Unit) {
+    protected fun sheet(title: String, cancelable: Boolean = true, onCancel: () -> Unit = {}, fill: (LinearLayout, () -> Unit) -> Unit) {
         val col = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(18), dp(20), dp(18), dp(10)) }
         val head = TextView(act).apply { text = title; textSize = 28f; setTextColor(INK) }
         col.addView(head, lp(-1, -2, b = 14))
@@ -133,6 +133,8 @@ open class UiBase(protected val act: Activity) {
         fill(col) { d.dismiss() }
         applyFont(col)
         head.typeface = Fonts.dot
+        d.setCancelable(cancelable)
+        d.setOnCancelListener { onCancel() }
         d.window?.setBackgroundDrawable(round(BG, 28))
         d.show()
     }
@@ -151,9 +153,10 @@ open class UiBase(protected val act: Activity) {
     }
 
     /** Tarxeta tocable cunha soa liña, para as listas dos diálogos. */
-    protected fun LinearLayout.option(text: String, tap: () -> Unit) {
+    protected fun LinearLayout.option(text: String, detail: String? = null, tap: () -> Unit) {
         val c = card(tap)
         c.addView(label(text))
+        if (detail != null) c.addView(note(detail))
         addView(c, lp(-1, -2, b = 8))
     }
 }

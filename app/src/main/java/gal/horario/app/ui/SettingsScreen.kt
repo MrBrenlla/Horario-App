@@ -11,7 +11,7 @@ class SettingsScreen(app: MainActivity) : Screen(app) {
         v.addView(back(act.getString(R.string.settings), Nav.HOME), lp(-1, -2, b = 18))
         val col = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL }
         col.addView(sectionHead(act.getString(R.string.appearance_section)), lp(-1, -2, b = 8))
-        col.addView(pill(act.getString(R.string.customize_link)) { app.customize.cScroll = 0; go(Nav.CUSTOMIZE) }, lp(-2, -2, b = 22))
+        col.addView(pill(act.getString(R.string.customize_link)) { app.customize.cScroll = 0; go(Nav.CUSTOMIZE) }.apply { tag = "look" }, lp(-2, -2, b = 22))
         holidays.addTo(col)
         NotifySection(app, ::render).addTo(col)
         BatterySection(app, ::render).addTo(col)
@@ -27,7 +27,7 @@ class SettingsScreen(app: MainActivity) : Screen(app) {
         }, lp(-1, -2, b = 6))
         col.addView(note(act.getString(R.string.icon_note)))
         col.addView(sectionHead(act.getString(R.string.help_section)), lp(-1, -2, t = 24, b = 8))
-        col.addView(pill(act.getString(R.string.help_open)) { Tutorial(app).show() }, lp(-2, -2))
+        col.addView(pill(act.getString(R.string.help_open)) { app.guide.restart() }.apply { tag = "help" }, lp(-2, -2))
         col.addView(sectionHead(act.getString(R.string.backup_section)), lp(-1, -2, t = 24, b = 8))
         val bk = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL }
         bk.addView(pill(act.getString(R.string.backup_export)) {

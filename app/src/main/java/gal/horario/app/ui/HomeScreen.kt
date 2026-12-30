@@ -47,7 +47,7 @@ class HomeScreen(app: MainActivity) : Screen(app) {
             text = android.text.SpannableString(act.getString(R.string.home_title) + " ●").apply { setSpan(android.text.style.ForegroundColorSpan(RED), length - 1, length, 0) }
             textSize = 30f; setTextColor(INK); typeface = Fonts.title
         }, lp(0, -2, wt = 1f))
-        head.addView(pill(act.getString(R.string.settings)) { go(Nav.SETTINGS) })
+        head.addView(pill(act.getString(R.string.settings)) { go(Nav.SETTINGS) }.apply { tag = "settings" })
         v.addView(head, lp(-1, -2, b = 6))
         nowCards().forEach { v.addView(it, lp(-1, -2, t = 6, b = 4)) }
         v.addView(note(act.getString(R.string.home_note)), lp(-1, -2, b = 14))
@@ -59,14 +59,15 @@ class HomeScreen(app: MainActivity) : Screen(app) {
             }
             card.addView(TextView(act).apply { text = name; textSize = 20f; setTextColor(INK); typeface = Fonts.bold })
             card.addView(TextView(act).apply { text = Profiles.summary(act, id); textSize = 13f; setTextColor(MUT) }, lp(-1, -2, t = 2))
+            if (col.childCount == 0) card.tag = "schedule"
             col.addView(card, lp(-1, -2, b = 10))
         }
         v.addView(ScrollView(act).apply { addView(col); isVerticalScrollBarEnabled = false }, lp(-1, 0, wt = 1f))
         v.addView(bigButton(act.getString(R.string.new_schedule)) {
             NewScheduleForm(app).show()
-        }, lp(-1, -2, t = 10))
+        }.apply { tag = "new" }, lp(-1, -2, t = 10))
         v.addView(pill(act.getString(R.string.add_widget)) { PinWidget(app).show() }.apply {
-            gravity = Gravity.CENTER; textSize = 15f; setPadding(0, dp(14), 0, dp(14)); background = round(CARD, 28)
+            tag = "widget"; gravity = Gravity.CENTER; textSize = 15f; setPadding(0, dp(14), 0, dp(14)); background = round(CARD, 28)
         }, lp(-1, -2, t = 8))
         applyFont(v)
     }

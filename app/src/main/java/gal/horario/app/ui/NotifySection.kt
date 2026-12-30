@@ -12,7 +12,7 @@ import android.widget.*
 /** Axustes › Avisos e horario principal. */
 class NotifySection(app: MainActivity, private val render: () -> Unit) : AppUi(app) {
     fun addTo(col: LinearLayout) {
-        col.addView(sectionHead(act.getString(R.string.notify_section)), lp(-1, -2, b = 6))
+        col.addView(sectionHead(act.getString(R.string.notify_section)).apply { tag = "notify" }, lp(-1, -2, b = 6))
         val on = Settings.notify.get(act)
         col.addView(toggle(act.getString(R.string.notify_toggle), on) { v ->
             Settings.notify.set(act, v)

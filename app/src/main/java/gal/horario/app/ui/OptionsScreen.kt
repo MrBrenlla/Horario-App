@@ -25,6 +25,7 @@ class OptionsScreen(app: MainActivity) : Screen(app) {
                 override fun onTextChanged(a: CharSequence?, st: Int, bf: Int, cn: Int) {}
             })
         }
+        et.tag = "config"
         col.addView(et, lp(-1, -2, b = 24))
         val config = Profiles.config(act, sid)
         ScheduleFields(app, config, isMain = config.main) { Profiles.configure(act, sid, it); Refresh.all(act); render() }.addTo(col)
@@ -33,6 +34,7 @@ class OptionsScreen(app: MainActivity) : Screen(app) {
         r1.addView(pill(act.getString(R.string.import_txt)) { app.files.startImport() }, lp(-2, -2, r = 6))
         r1.addView(pill(act.getString(R.string.export_txt)) { app.files.startExport() }, lp(-2, -2, r = 6))
         r1.addView(pill(act.getString(R.string.clear_all)) { confirmClear() })
+        r1.tag = "files"
         col.addView(r1, lp(-1, -2, b = 8))
         val r1b = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL }
         r1b.addView(pill(act.getString(R.string.copy_day)) { copyDayDialog() })

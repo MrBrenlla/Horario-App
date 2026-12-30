@@ -3,11 +3,14 @@ package gal.horario.app
 import android.widget.*
 
 /** Creación dun horario con todas as súas opcións; só o nome é obrigatorio. */
-class NewScheduleForm(app: MainActivity, private val onCreated: (String) -> Unit = {}) : AppUi(app) {
-    private var draft = ScheduleConfig()
+class NewScheduleForm(
+    app: MainActivity, generic: Boolean = false, private val onCancel: () -> Unit = {},
+    private val onCreated: (String) -> Unit = {}
+) : AppUi(app) {
+    private var draft = ScheduleConfig(generic = generic)
 
     fun show() {
-        sheet(act.getString(R.string.new_schedule_title)) { col, close ->
+        sheet(act.getString(R.string.new_schedule_title), onCancel = onCancel) { col, close ->
             val name = EditText(act).apply {
                 hint = act.getString(R.string.name); setSingleLine(); setTextColor(INK); setHintTextColor(MUT)
                 background = round(CARD, 16); setPadding(dp(16), dp(12), dp(16), dp(12))

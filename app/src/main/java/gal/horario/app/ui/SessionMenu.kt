@@ -7,9 +7,9 @@ class SessionMenu(app: MainActivity) : AppUi(app) {
     fun show(idx: Int) {
         val item = items[idx]
         sheet(item.name) { col, close ->
-            col.option(act.getString(term(R.string.edit_subject))) { close(); app.classEditor.open(idx) }
-            col.option(act.getString(R.string.one_day_change)) { close(); changeDates(item) }
-            col.option(act.getString(term(R.string.pending_exams))) { close(); NotesSheet(app, item).show() }
+            col.option(act.getString(term(R.string.edit_subject)), act.getString(term(R.string.edit_detail))) { close(); app.classEditor.open(idx) }
+            col.option(act.getString(R.string.one_day_change), act.getString(R.string.change_detail)) { close(); changeDates(item) }
+            col.option(act.getString(term(R.string.pending_exams)), act.getString(term(R.string.exams_detail))) { close(); NotesSheet(app, item).show() }
         }
     }
 

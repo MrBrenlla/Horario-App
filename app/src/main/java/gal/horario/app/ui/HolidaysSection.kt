@@ -7,7 +7,7 @@ class HolidaysSection(app: MainActivity, private val render: () -> Unit) : AppUi
     private var expanded = false
 
     fun addTo(col: LinearLayout) {
-        col.addView(sectionHead(act.getString(R.string.holidays_section)), lp(-1, -2, b = 8))
+        col.addView(sectionHead(act.getString(R.string.holidays_section)).apply { tag = "holidays" }, lp(-1, -2, b = 8))
         val periods = Holidays.all(act)
         if (periods.isNotEmpty()) {
             val title = if (expanded) act.getString(R.string.holidays_hide) else act.getString(R.string.holidays_show, periods.size)

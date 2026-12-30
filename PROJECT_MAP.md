@@ -84,7 +84,7 @@ Os widgets son **imaxes** (Bitmap debuxado con Canvas) dentro de `res/layout/wid
 | Repetición cada x semanas | `model/Extra.kt::occursOn`, `ui/RepeatPicker.kt` |
 | Primeiro uso | `ui/Onboarding.kt`, `data/SampleSchedule.kt` |
 | Fondo e acento (todos os aspectos) | `render/ThemeColors.kt` |
-| Titorial | `ui/Tutorial.kt` e cadeas `help_*` |
+| Primeiro arranque e guías | `ui/Onboarding.kt`; pasos en `ui/Tours.kt`, `ui/TourGuide.kt`, `ui/CoachOverlay.kt` |
 | Mover unha clase | `ui/ExtraForm.kt`, `data/OneOffs.kt::put/remove` |
 | Exames e notas | `ui/NotesSheet.kt`; datas e horas dunha materia: `ui/SubjectDates.kt` |
 | Formato do txt | `data/TxtFormat.kt` (+ `instrucciones_txt_horario.md`) |
