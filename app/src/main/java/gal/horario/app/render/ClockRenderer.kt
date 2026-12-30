@@ -1,6 +1,7 @@
 package gal.horario.app
 
 import android.graphics.*
+import gal.horario.app.Look.cmarks
 import gal.horario.app.Look.LINE
 import gal.horario.app.Look.nothing
 import gal.horario.app.Look.cshape
