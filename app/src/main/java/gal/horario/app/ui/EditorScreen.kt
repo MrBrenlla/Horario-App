@@ -83,8 +83,13 @@ class EditorScreen(app: MainActivity) : Screen(app) {
             }, lp(0, -2, l = if (col == 0) 0 else 5, wt = 1f))
         }
         list.removeAllViews()
-        if (weekMode && items.isNotEmpty()) { list.addView(WeekView(app).build()); applyFont(list); return }
-        val rows = items.withIndex().filter { it.value.day == day }.sortedBy { it.value.start }
+        val extras = Extras.all(act, sid).filter { it.date >= Holidays.dateIn(0) }
+        if (weekMode && (items.isNotEmpty() || extras.isNotEmpty())) { list.addView(WeekView(app).build()); applyFont(list); return }
+        val weekly = items.withIndex().filter { it.value.day == day }.map { (idx, row) -> row to { SessionMenu(app).show(idx) } }
+        val single = extras.filter { weekdayOf(it.date) == day }.map { e ->
+            e.toItem() to { ExtraForm(app, e) { render() }.show() }
+        }
+        val rows = (weekly + single).sortedWith(compareBy({ it.first.date }, { it.first.start }))
         if (rows.isEmpty()) {
             list.addView(TextView(act).apply {
                 text = if (items.isEmpty()) act.getString(term(R.string.empty_schedule))
@@ -92,27 +97,35 @@ class EditorScreen(app: MainActivity) : Screen(app) {
                 textSize = 15f; setTextColor(MUT); gravity = Gravity.CENTER
             }, lp(-1, -2, t = 50, b = 24))
         }
-        rows.forEach { (idx, row) ->
-            val card = LinearLayout(act).apply {
-                orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-                background = if (row.other) StripeDrawable(Color.TRANSPARENT, CARD2, dp(24).toFloat(), dp(14).toFloat(), dp(9).toFloat()) else round(CARD, 24)
-                setPadding(dp(12), dp(12), dp(16), dp(12))
-                setOnClickListener { SessionMenu(app).show(idx) }
-            }
-            card.addView(View(act).apply { background = round(Colors.color(row.name), 4) },
-                LinearLayout.LayoutParams(dp(6), dp(46)).apply { rightMargin = dp(14) })
-            val tx = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL }
-            tx.addView(TextView(act).apply { text = row.name; textSize = 19f; setTextColor(INK); typeface = Fonts.bold })
-            val sub = listOf(row.detail, roomLabel(row.room, act.getString(term(R.string.room_format))),
-                if (row.every > 1) act.getString(R.string.repeat_every, row.every) else "").filter { s -> s.isNotEmpty() }.joinToString(" · ")
-            if (sub.isNotEmpty()) tx.addView(TextView(act).apply { text = sub; textSize = 13f; setTextColor(MUT) })
-            card.addView(tx, lp(0, -2, wt = 1f))
-            card.addView(TextView(act).apply {
-                text = "${fmtTime(row.start)}\n${fmtTime(row.end)}"; textSize = 13f; setTextColor(MUT); gravity = Gravity.END
-            })
-            list.addView(card, lp(-1, -2, b = 8))
-        }
+        rows.forEach { (row, open) -> list.addView(sessionCard(row, open), lp(-1, -2, b = 8)) }
         applyFont(tabs); applyFont(list)
+    }
+
+    /** Tarxeta dunha sesión; as soltas e movidas levan un bordo descontinuo, a marca e a data. */
+    private fun sessionCard(row: Item, open: () -> Unit): View {
+        val card = LinearLayout(act).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            background = if (row.other) StripeDrawable(Color.TRANSPARENT, CARD2, dp(24).toFloat(), dp(14).toFloat(), dp(9).toFloat()) else round(CARD, 24)
+            if (row.date != 0) background = round(if (row.other) CARD2 else CARD, 24).apply { setStroke(dp(2), RED, dp(6).toFloat(), dp(4).toFloat()) }
+            setPadding(dp(12), dp(12), dp(16), dp(12))
+            setOnClickListener { open() }
+        }
+        card.addView(View(act).apply { background = round(Colors.color(row.name), 4) },
+            LinearLayout.LayoutParams(dp(6), dp(46)).apply { rightMargin = dp(14) })
+        val tx = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL }
+        if (row.date != 0) tx.addView(TextView(act).apply {
+            val kind = act.getString(if (row.moved) R.string.badge_moved else R.string.badge_single)
+            text = "$kind · ${Holidays.format(row.date)}"; textSize = 12f; setTextColor(RED)
+        })
+        tx.addView(TextView(act).apply { text = row.name; textSize = 19f; setTextColor(INK); typeface = Fonts.bold })
+        val sub = listOf(row.detail, roomLabel(row.room, act.getString(term(R.string.room_format))),
+            if (row.every > 1) act.getString(R.string.repeat_every, row.every) else "").filter { s -> s.isNotEmpty() }.joinToString(" · ")
+        if (sub.isNotEmpty()) tx.addView(TextView(act).apply { text = sub; textSize = 13f; setTextColor(MUT) })
+        card.addView(tx, lp(0, -2, wt = 1f))
+        card.addView(TextView(act).apply {
+            text = "${fmtTime(row.start)}\n${fmtTime(row.end)}"; textSize = 13f; setTextColor(MUT); gravity = Gravity.END
+        })
+        return card
     }
 
     fun showUndo(msg: String, snapshot: List<Item>) {

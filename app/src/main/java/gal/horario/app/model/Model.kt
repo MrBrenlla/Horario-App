@@ -9,7 +9,9 @@ data class Item(
     /** 0 = sesión semanal; se non, só existe nesa data (aaaammdd). */
     val date: Int = 0,
     /** Repítese cada `every` semanas, contando desde a do luns `anchor` (aaaammdd). */
-    val every: Int = 1, val anchor: Int = 0
+    val every: Int = 1, val anchor: Int = 0,
+    /** Sesión solta que ven de mover unha clase. */
+    val moved: Boolean = false
 )
 
 /** Nomes usados no formato txt: non se traducen. Os que se amosan están en `res/values/strings.xml`. */

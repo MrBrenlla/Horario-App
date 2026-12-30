@@ -118,6 +118,8 @@ class ClassEditor(app: MainActivity) : AppUi(app) {
     private fun moveExtras(oldName: String?, newName: String, moves: List<Pair<Item, Item>>) {
         if (oldName == null) return
         Changes.save(act, sid, remapChanges(Changes.all(act, sid), moves))
-        Tasks.save(act, sid, renameTasks(Tasks.all(act, sid), oldName, newName, items.any { it.name == oldName }))
+        val stillUsed = items.any { it.name == oldName }
+        Tasks.save(act, sid, renameTasks(Tasks.all(act, sid), oldName, newName, stillUsed))
+        Extras.save(act, sid, remapExtras(Extras.all(act, sid), moves, oldName, newName, stillUsed))
     }
 }

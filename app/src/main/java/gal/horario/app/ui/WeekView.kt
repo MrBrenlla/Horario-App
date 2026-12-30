@@ -45,11 +45,14 @@ class WeekView(app: MainActivity) : AppUi(app) {
     private fun block(item: Item, changed: Item?, lanes: Int) = TextView(act).apply {
         val shown = changed ?: item
         val title = if (days.size > 3 || lanes > 1) abbreviate(shown.name) else shown.name
-        text = listOf(title, shown.room, if (shown.note.isEmpty()) "" else "●").filter { it.isNotEmpty() }.joinToString("\n")
+        val mark = if (item.date == 0) "" else if (item.moved) "⇄" else "★"
+        text = listOf(mark, title, shown.room, if (shown.note.isEmpty()) "" else "●").filter { it.isNotEmpty() }.joinToString("\n")
         textSize = 11f; setTextColor(Colors.textOn(Colors.color(item.name))); ellipsize = TextUtils.TruncateAt.END
-        background = round(Colors.color(item.name), 10); setPadding(dp(4), dp(3), dp(4), dp(3))
+        background = round(Colors.color(item.name), 10).apply { if (item.date != 0) setStroke(dp(2), INK, dp(4).toFloat(), dp(3).toFloat()) }; setPadding(dp(4), dp(3), dp(4), dp(3))
         alpha = if (changed == null) 0.3f else 1f
-        // as soltas xestiónanse desde «Pendente»
-        setOnClickListener { if (item.date == 0) SessionMenu(app).show(items.indexOf(item)) else AgendaSheet(app).show() }
+        setOnClickListener {
+            if (item.date == 0) SessionMenu(app).show(items.indexOf(item))
+            else Extras.all(act, sid).firstOrNull { it.toItem() == item }?.let { ExtraForm(app, it) { app.editor.render() }.show() }
+        }
     }
 }

@@ -104,6 +104,9 @@ object Profiles {
     fun save(c: Context, id: String, t: String) { ensure(c); P(c).edit().putString("t_$id", t).apply() }
 
     /** As sesións do horario (e deixa cargadas as súas cores para Colors.color). */
-    fun items(c: Context, id: String): List<Item> { Colors.load(c, id); val l = TxtFormat.parse(load(c, id)); Colors.assign(c, id, l); return l }
-    fun saveItems(c: Context, id: String, l: List<Item>) { save(c, id, TxtFormat.serialize(l)); Colors.load(c, id); Colors.assign(c, id, l) }
+    fun items(c: Context, id: String): List<Item> { Colors.load(c, id); val l = TxtFormat.parse(load(c, id)); Colors.assign(c, id, withExtras(c, id, l)); return l }
+    fun saveItems(c: Context, id: String, l: List<Item>) { save(c, id, TxtFormat.serialize(l)); Colors.load(c, id); Colors.assign(c, id, withExtras(c, id, l)) }
+
+    /** As sesións soltas tamén teñen cor: hai que contalas ao repartilas. */
+    private fun withExtras(c: Context, id: String, l: List<Item>) = l + Extras.all(c, id).map { it.toItem() }
 }

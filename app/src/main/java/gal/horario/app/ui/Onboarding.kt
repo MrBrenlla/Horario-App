@@ -20,6 +20,7 @@ class Onboarding(app: MainActivity) : AppUi(app) {
             option(R.string.welcome_create, R.string.welcome_create_note) { NewScheduleForm(app) { Profiles.delete(act, empty) }.show() }
             option(R.string.welcome_import, R.string.welcome_import_note) { openSchedule(empty); app.files.startImport() }
             option(R.string.welcome_example, R.string.welcome_example_note) { showExample(empty) }
+            option(R.string.help_open, R.string.help_open_note) { Tutorial(app).show() }
         }
     }
 

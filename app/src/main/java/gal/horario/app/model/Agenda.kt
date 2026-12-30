@@ -8,5 +8,7 @@ sealed class AgendaEntry(val date: Int, val start: Int) {
 
 /** Cambios e sesións soltas desde `today`, por orde. */
 fun agenda(changes: List<Change>, extras: List<Extra>, today: Int): List<AgendaEntry> =
-    (changes.map { AgendaEntry.Changed(it) } + extras.map { AgendaEntry.Added(it) })
+    // o oco que deixa unha clase movida xa se ve na propia sesión movida
+    (changes.filterNot { c -> extras.any { it.moved && it.cancellation() == c } }.map { AgendaEntry.Changed(it) } +
+        extras.map { AgendaEntry.Added(it) })
         .filter { it.date >= today }.sortedWith(compareBy({ it.date }, { it.start }))

@@ -29,4 +29,15 @@ class AgendaTest {
         val list = agenda(listOf(next, past), listOf(extra), 20270101)
         assertEquals(listOf(20270111, 20270118), list.map { it.date })
     }
+
+    @Test fun claseMovidaSaeUnhaSoaVez() {
+        val moved = extra.copy(movedDate = 20270118, movedStart = 540)
+        val list = agenda(listOf(moved.cancellation()), listOf(moved), 20270101)
+        assertEquals(1, list.size)
+        assertEquals(moved, Extra.decode(moved.encode()))
+    }
+
+    @Test fun leSesionsSoltasAntigas() {
+        assertEquals(extra, Extra.decode("20270111;540;600;Reunión;2"))
+    }
 }

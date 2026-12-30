@@ -11,9 +11,14 @@ class AgendaSheet(app: MainActivity) : AppUi(app) {
             val notes = Tasks.all(act, sid)
 
             fun header(title: Int) = col.addView(sectionHead(act.getString(title)), lp(-1, -2, t = 8, b = 8))
-            fun dated(e: AgendaEntry) = col.entry("${describe(e)}   ✕") {
+            fun dated(e: AgendaEntry) = col.entry(if (e is AgendaEntry.Added) "${describe(e)}   ›" else "${describe(e)}   ✕") {
                 close()
-                confirm(R.string.confirm_delete, describe(e), R.string.delete, ::show) { remove(e); saved(); show() }
+                when (e) {
+                    is AgendaEntry.Added -> ExtraForm(app, e.extra) { app.editor.render(); show() }.show()
+                    is AgendaEntry.Changed -> confirm(R.string.confirm_delete, describe(e), R.string.delete, ::show) {
+                        Changes.save(act, sid, Changes.all(act, sid) - e.change); saved(); show()
+                    }
+                }
             }
 
             if (sessions.isNotEmpty()) { header(R.string.pending_sessions); sessions.forEach { dated(it) } }
@@ -36,7 +41,8 @@ class AgendaSheet(app: MainActivity) : AppUi(app) {
     private fun day(date: Int) = "${act.resources.getStringArray(R.array.days_short)[weekdayOf(date)]} ${Holidays.format(date)}"
 
     private fun describe(e: AgendaEntry) = when (e) {
-        is AgendaEntry.Added -> "${day(e.date)} · ${fmtTime(e.start)}\n${e.extra.name}"
+        is AgendaEntry.Added -> "${day(e.date)} · ${fmtTime(e.start)}\n${e.extra.name}" +
+            if (e.extra.moved) "\n" + act.getString(R.string.moved_from, Holidays.format(e.extra.movedDate)) else ""
         is AgendaEntry.Changed -> {
             val c = e.change
             val what = when (c.type) {
@@ -46,11 +52,6 @@ class AgendaSheet(app: MainActivity) : AppUi(app) {
             }
             "${day(e.date)} · ${fmtTime(e.start)}\n${c.name}: $what"
         }
-    }
-
-    private fun remove(e: AgendaEntry) = when (e) {
-        is AgendaEntry.Added -> Extras.save(act, sid, Extras.all(act, sid) - e.extra)
-        is AgendaEntry.Changed -> Changes.save(act, sid, Changes.all(act, sid) - e.change)
     }
 
     private fun saved() { Refresh.all(act); app.editor.render() }

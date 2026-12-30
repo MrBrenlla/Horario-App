@@ -35,14 +35,25 @@ class SessionMenu(app: MainActivity) : AppUi(app) {
     private fun actions(item: Item, sessions: List<Item>, dates: Set<Int>) {
         fun apply(type: Int?, value: String = "") {
             Changes.save(act, sid, bulkChange(Changes.all(act, sid), sessions, dates, type, value.replace(";", ",")))
+            // quitar os cambios tamén devolve as clases movidas
+            if (type == null) Extras.all(act, sid).filter { it.movedDate in dates && it.name == item.name }
+                .forEach { Extras.remove(act, sid, it) }
             saved()
         }
         sheet(act.resources.getQuantityString(R.plurals.selected_dates, dates.size, dates.size)) { col, close ->
             col.option(act.getString(term(R.string.no_class_day))) { close(); apply(Change.CANCEL) }
             col.option(act.getString(term(R.string.other_room))) { close(); ask(act.getString(term(R.string.other_room)), item.room) { apply(Change.ROOM, it) } }
             col.option(act.getString(term(R.string.exam))) { close(); ask(act.getString(term(R.string.exam)), act.getString(term(R.string.exam))) { apply(Change.EXAM, it) } }
+            if (dates.size == 1) col.option(act.getString(R.string.move_session)) { close(); move(item, sessions, dates.first()) }
             col.option(act.getString(R.string.remove_changes)) { close(); apply(null) }
         }
+    }
+
+    /** Leva a clase desa data a outra data e hora. */
+    private fun move(item: Item, sessions: List<Item>, date: Int) {
+        val thatDay = sessions.filter { it.day == weekdayOf(date) && occursOn(it, date, ALWAYS) }
+        val source = thatDay.firstOrNull { it == item } ?: thatDay.firstOrNull() ?: return
+        ExtraForm(app, movedFrom = date to source) { app.editor.render() }.show()
     }
 
     private fun tasks(subject: String) {

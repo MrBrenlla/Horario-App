@@ -26,6 +26,8 @@ class SettingsScreen(app: MainActivity) : Screen(app) {
             Settings.iconAuto.set(act, i == 1); Icon.sync(act); render()
         }, lp(-1, -2, b = 6))
         col.addView(note(act.getString(R.string.icon_note)))
+        col.addView(sectionHead(act.getString(R.string.help_section)), lp(-1, -2, t = 24, b = 8))
+        col.addView(pill(act.getString(R.string.help_open)) { Tutorial(app).show() }, lp(-2, -2))
         col.addView(sectionHead(act.getString(R.string.backup_section)), lp(-1, -2, t = 24, b = 8))
         val bk = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL }
         bk.addView(pill(act.getString(R.string.backup_export)) {
