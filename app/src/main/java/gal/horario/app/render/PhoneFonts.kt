@@ -37,11 +37,15 @@ object PhoneFonts {
 
     /** A letra oficial de Nothing OS, se o teléfono a ten: de puntos para números, NType para textos. */
     fun nothing(numbers: Boolean): String? {
-        val wanted = if (numbers) listOf("ndot57", "ndot55", "ndot") else listOf("ntype82", "ntype")
-        val found = wanted.firstNotNullOfOrNull { w ->
-            families.keys.filter { it.lowercase().replace("-", "").startsWith(w) && !it.contains("mono", true) }.minByOrNull { it.length }
-        }
-        return found?.let { PREFIX + it }
+        val (prefix, versions) = if (numbers) "ndot" to listOf("57", "55") else "ntype" to listOf("82")
+        // os nomes dos ficheiros cambian entre móbiles (NDot57, NDot-57, Ndot_57...): compáranse só letras e números
+        val found = families.keys
+            .map { it to it.lowercase().filter { ch -> ch.isLetterOrDigit() } }
+            .filter { (_, plain) -> plain.startsWith(prefix) && "mono" !in plain }
+            .minWithOrNull(compareBy({ (_, plain) ->
+                versions.indexOfFirst { it in plain }.let { i -> if (i < 0) versions.size else i }
+            }, { (_, plain) -> plain.length }))
+        return found?.let { PREFIX + it.first }
     }
 
     fun typeface(key: String, bold: Boolean): Typeface? {

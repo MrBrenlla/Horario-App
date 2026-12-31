@@ -39,7 +39,7 @@ object Fonts {
         regular = make(c, Settings.font(c, Settings.fontMain, "fontMain"), false)
         bold = make(c, Settings.font(c, Settings.fontMain, "fontMain"), true)
         boldItalic = Typeface.create(bold, Typeface.ITALIC)
-        dot = make(c, Settings.font(c, Settings.fontNum, "fontNum"), true)
+        dot = make(c, Settings.font(c, Settings.fontNum, "fontNum"), false) // sen negra: os puntos emborránanse
         title = if (Settings.look(c) == Style.NOTHING) dot else bold
     }
 
