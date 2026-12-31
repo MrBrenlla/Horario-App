@@ -27,8 +27,9 @@ class ConfigActivity : Activity() {
         fun lp(b: Int) = LinearLayout.LayoutParams(-1, -2).apply { setMargins(0, 0, 0, dp(b)) }
 
         val root = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL; fitsSystemWindows = true; setBackgroundColor(bg)
+            orientation = LinearLayout.VERTICAL; setBackgroundColor(bg)
             setPadding(dp(18), dp(18), dp(18), dp(18))
+            padForSystemBars()
         }
         root.addView(TextView(this).apply { text = getString(R.string.config_title); textSize = 26f; setTextColor(ink); typeface = Fonts.bold }, lp(6))
         root.addView(TextView(this).apply {

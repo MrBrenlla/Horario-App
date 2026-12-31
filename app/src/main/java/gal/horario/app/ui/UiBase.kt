@@ -61,8 +61,9 @@ open class UiBase(protected val act: Activity) {
     }
 
     protected fun screenView() = LinearLayout(act).apply {
-        orientation = LinearLayout.VERTICAL; fitsSystemWindows = true; setBackgroundColor(BG)
+        orientation = LinearLayout.VERTICAL; setBackgroundColor(BG)
         setPadding(dp(18), dp(14), dp(18), dp(10)); visibility = View.GONE
+        padForSystemBars()
     }
 
     protected fun seg(opts: List<String>, sel: Int, pick: (Int) -> Unit): LinearLayout {

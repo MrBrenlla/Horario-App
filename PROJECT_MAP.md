@@ -87,6 +87,8 @@ Os widgets son **imaxes** (Bitmap debuxado con Canvas) dentro de `res/layout/wid
 | Primeiro arranque e guías | `ui/Onboarding.kt`; pasos en `ui/Tours.kt`, `ui/TourGuide.kt`, `ui/CoachOverlay.kt` |
 | Mover unha clase | `ui/ExtraForm.kt`, `data/OneOffs.kt::put/remove` |
 | Exames e notas | `ui/NotesSheet.kt`; datas e horas dunha materia: `ui/SubjectDates.kt` |
+| Pantalla de exames | `model/Exams.kt`, `ui/ExamsScreen.kt` |
+| Recheo para barras do sistema (Android 15+) | `ui/Insets.kt` |
 | Formato do txt | `data/TxtFormat.kt` (+ `instrucciones_txt_horario.md`) |
 | Cores das materias | `data/Colors.kt` (UI: swatches en `ui/ClassEditor.kt`) |
 | Campos dunha sesión | `model/Model.kt::Item`, `data/TxtFormat.kt`, `ui/ClassEditor.kt`, e os debuxantes |

@@ -7,11 +7,11 @@ base { archivesName.set("Puntual") }
 
 android {
     namespace = "gal.horario.app"
-    compileSdk = 34
+    compileSdk = 36
     defaultConfig {
         applicationId = "gal.horario.app"
         minSdk = 29
-        targetSdk = 34
+        targetSdk = 36
         versionCode = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
         versionName = "1.0"
     }

@@ -9,4 +9,5 @@ object Nav {
     const val OPTIONS = 2
     const val SETTINGS = 3
     const val CUSTOMIZE = 4
+    const val EXAMS = 5
 }

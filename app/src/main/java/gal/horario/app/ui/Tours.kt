@@ -13,6 +13,7 @@ object Tours {
             Step("new", R.string.tour_new_title, R.string.tour_new),
             Step("widget", R.string.tour_widget_title, R.string.tour_widget),
             Step("settings", R.string.tour_settings_title, R.string.tour_settings),
+            Step("exams", R.string.sec_exams, R.string.tour_exams),
             Step("schedule", R.string.tour_schedule_title, R.string.tour_schedule, tap = true, teaches = Nav.EDITOR)
         )
         Nav.EDITOR -> listOf(

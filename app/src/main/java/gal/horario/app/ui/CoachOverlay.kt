@@ -17,7 +17,9 @@ class CoachOverlay(act: Activity, private val accent: Int) : FrameLayout(act) {
     private val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = accent }
     private val radius = 20f * resources.displayMetrics.density
 
-    init { setWillNotDraw(false); isClickable = true }
+    init { setWillNotDraw(false); isClickable = true; padForSystemBars() }
+
+    override fun onAttachedToWindow() { super.onAttachedToWindow(); requestApplyInsets() }
 
     fun focus(area: RectF, tap: (() -> Unit)?) {
         hole = area; onHole = tap

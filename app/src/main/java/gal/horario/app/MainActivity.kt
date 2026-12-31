@@ -2,7 +2,10 @@ package gal.horario.app
 
 import android.app.Activity
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
+import android.window.OnBackInvokedCallback
+import android.window.OnBackInvokedDispatcher
 import android.view.View
 import android.widget.FrameLayout
 
@@ -22,10 +25,11 @@ class MainActivity : Activity() {
     lateinit var options: OptionsScreen
     lateinit var settings: SettingsScreen
     lateinit var customize: CustomizeScreen
+    lateinit var exams: ExamsScreen
     lateinit var classEditor: ClassEditor
     lateinit var files: FileIo
     lateinit var guide: TourGuide
-    private val screens: List<Screen> get() = listOf(home, editor, options, settings, customize)
+    private val screens: List<Screen> get() = listOf(home, editor, options, settings, customize, exams)
 
     companion object { var reopen = -1 }
 
@@ -34,15 +38,40 @@ class MainActivity : Activity() {
         screens.forEachIndexed { i, sc -> sc.view.visibility = if (i == s) View.VISIBLE else View.GONE }
         screens[s].render()
         guide.onScreen(s, screens[s].view)
+        syncBack()
     }
 
-    override fun onBackPressed() {
+    /** Pantalla á que leva «atrás»; null se toca saír da app. */
+    private fun backTarget(): Int? = when (current) {
+        Nav.OPTIONS -> Nav.EDITOR
+        Nav.CUSTOMIZE -> Nav.SETTINGS
+        Nav.EDITOR, Nav.SETTINGS, Nav.EXAMS -> Nav.HOME
+        else -> null
+    }
+
+    private fun handleBack() {
         if (guide.active) return // a guía non se pode saltar
-        when (current) {
-            Nav.OPTIONS -> go(Nav.EDITOR)
-            Nav.CUSTOMIZE -> go(Nav.SETTINGS)
-            Nav.EDITOR, Nav.SETTINGS -> go(Nav.HOME)
-            else -> super.onBackPressed()
+        backTarget()?.let { go(it) } ?: finish()
+    }
+
+    /** Ata Android 12. */
+    @Deprecated("Android 13 usa OnBackInvokedCallback")
+    override fun onBackPressed() = handleBack()
+
+    private var backCallback: Any? = null
+
+    /** Desde Android 13: só interceptamos «atrás» cando hai a onde volver, para non perder a animación do sistema. */
+    private fun syncBack() {
+        if (Build.VERSION.SDK_INT < 33) return
+        val needed = guide.active || backTarget() != null
+        val registered = backCallback as OnBackInvokedCallback?
+        if (needed && registered == null) {
+            val callback = OnBackInvokedCallback { handleBack() }
+            onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, callback)
+            backCallback = callback
+        } else if (!needed && registered != null) {
+            onBackInvokedDispatcher.unregisterOnBackInvokedCallback(registered)
+            backCallback = null
         }
     }
 
@@ -58,7 +87,7 @@ class MainActivity : Activity() {
         Icon.sync(this)
 
         home = HomeScreen(this); editor = EditorScreen(this); options = OptionsScreen(this); settings = SettingsScreen(this)
-        customize = CustomizeScreen(this); classEditor = ClassEditor(this); files = FileIo(this); guide = TourGuide(this)
+        customize = CustomizeScreen(this); exams = ExamsScreen(this); classEditor = ClassEditor(this); files = FileIo(this); guide = TourGuide(this)
         val frame = FrameLayout(this)
         screens.forEach { frame.addView(it.view, FrameLayout.LayoutParams(-1, -1)) }
         setContentView(frame)

@@ -47,6 +47,8 @@ class HomeScreen(app: MainActivity) : Screen(app) {
             text = android.text.SpannableString(act.getString(R.string.home_title) + " ●").apply { setSpan(android.text.style.ForegroundColorSpan(RED), length - 1, length, 0) }
             textSize = 30f; setTextColor(INK); typeface = Fonts.title
         }, lp(0, -2, wt = 1f))
+        val words = Terms.of(act, Settings.mainId(act))
+        head.addView(pill(act.getString(words.id(R.string.sec_exams))) { go(Nav.EXAMS) }.apply { tag = "exams" }, lp(-2, -2, r = 6))
         head.addView(pill(act.getString(R.string.settings)) { go(Nav.SETTINGS) }.apply { tag = "settings" })
         v.addView(head, lp(-1, -2, b = 6))
         nowCards().forEach { v.addView(it, lp(-1, -2, t = 6, b = 4)) }

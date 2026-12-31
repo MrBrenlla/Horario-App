@@ -347,7 +347,6 @@
     <string name="confirm_done">Dar por feita?</string>
     <string name="done">Feita</string>
     <string name="add_weekly">Cada semana</string>
-    <string name="pending_sessions">Sesións soltas e cambios</string>
     <string name="pending_exams">Exames e notas</string>
     <string name="pending_exams_gen">Probas e notas</string>
     <string name="new_schedule_title">Novo horario</string>
@@ -447,4 +446,22 @@
     <string name="tour_notify">Un aviso antes de cada sesión e, se queres, o móbil en silencio mentres dura. Pedirache permiso ao activalo.</string>
     <string name="tour_help_title">Se dubidas</string>
     <string name="tour_help">Desde aquí podes repetir esta guía.</string>
+    <string name="sec_exams">Exames</string>
+    <string name="sec_exams_gen">Probas</string>
+    <string name="sec_notes">Notas</string>
+    <string name="sec_cancelled">Clases anuladas</string>
+    <string name="sec_cancelled_gen">Actividades anuladas</string>
+    <string name="sec_moved">Clases movidas</string>
+    <string name="sec_moved_gen">Sesións movidas</string>
+    <string name="sec_rooms">Cambios de aula</string>
+    <string name="sec_rooms_gen">Cambios de espazo</string>
+    <string name="sec_single">Sesións soltas</string>
+    <string name="tour_exams">Todos os exames que veñen, ordenados por data.</string>
+    <string name="tour_exams_gen">Todas as probas que veñen, ordenadas por data.</string>
+    <string name="due_today">hoxe</string>
+    <string name="due_tomorrow">mañá</string>
+    <plurals name="due_in_days">
+        <item quantity="one">en %1$d día</item>
+        <item quantity="other">en %1$d días</item>
+    </plurals>
 </resources>

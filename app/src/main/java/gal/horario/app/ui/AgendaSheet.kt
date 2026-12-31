@@ -5,10 +5,8 @@ package gal.horario.app
 class AgendaSheet(app: MainActivity) : AppUi(app) {
     fun show() {
         sheet(act.getString(R.string.pending)) { col, close ->
-            val (exams, sessions) = agenda(Changes.all(act, sid), Extras.all(act, sid), Holidays.dateIn(0))
-                .partition { it is AgendaEntry.Changed && it.change.type == Change.EXAM }
+            val entries = agenda(Changes.all(act, sid), Extras.all(act, sid), Holidays.dateIn(0))
             val notes = Tasks.all(act, sid)
-
             fun header(title: Int) = col.addView(sectionHead(act.getString(title)), lp(-1, -2, t = 8, b = 8))
             fun dated(e: AgendaEntry) = col.option(if (e is AgendaEntry.Added) "${describe(e)}   ›" else "${describe(e)}   ✕") {
                 close()
@@ -20,16 +18,25 @@ class AgendaSheet(app: MainActivity) : AppUi(app) {
                 }
             }
 
-            if (sessions.isNotEmpty()) { header(R.string.pending_sessions); sessions.forEach { dated(it) } }
-            if (exams.isNotEmpty() || notes.isNotEmpty()) header(term(R.string.pending_exams))
-            exams.forEach { dated(it) }
+            fun section(title: Int, belongs: (AgendaEntry) -> Boolean) {
+                val list = entries.filter(belongs)
+                if (list.isNotEmpty()) { header(term(title)); list.forEach { dated(it) } }
+            }
+            fun changeOf(type: Int): (AgendaEntry) -> Boolean = { it is AgendaEntry.Changed && it.change.type == type }
+
+            section(R.string.sec_exams, changeOf(Change.EXAM))
+            if (notes.isNotEmpty()) header(R.string.sec_notes)
             notes.forEach { n ->
                 col.option("✓   ${n.subject}: ${n.text}") {
                     close()
                     confirm(R.string.confirm_done, "${n.subject}: ${n.text}", R.string.done, ::show) { Tasks.save(act, sid, notes - n); saved(); show() }
                 }
             }
-            if (sessions.isEmpty() && exams.isEmpty() && notes.isEmpty()) col.addView(note(act.getString(R.string.nothing_pending)), lp(-1, -2, b = 8))
+            section(R.string.sec_cancelled, changeOf(Change.CANCEL))
+            section(R.string.sec_moved) { it is AgendaEntry.Added && it.extra.moved }
+            section(R.string.sec_rooms, changeOf(Change.ROOM))
+            section(R.string.sec_single) { it is AgendaEntry.Added && !it.extra.moved }
+            if (entries.isEmpty() && notes.isEmpty()) col.addView(note(act.getString(R.string.nothing_pending)), lp(-1, -2, b = 8))
         }
     }
 
