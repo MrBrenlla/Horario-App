@@ -31,7 +31,11 @@ class MainActivity : Activity() {
     lateinit var guide: TourGuide
     private val screens: List<Screen> get() = listOf(home, editor, options, settings, customize, exams)
 
-    companion object { var reopen = -1 }
+    private companion object {
+        const val STATE_SCREEN = "screen"
+        const val STATE_SID = "sid"
+        const val STATE_DAY = "day"
+    }
 
     fun go(s: Int) {
         current = s
@@ -91,15 +95,37 @@ class MainActivity : Activity() {
         val frame = FrameLayout(this)
         screens.forEach { frame.addView(it.view, FrameLayout.LayoutParams(-1, -1)) }
         setContentView(frame)
-        if (reopen >= 0) { val r = reopen; reopen = -1; go(r) } else go(Nav.HOME)
+        restore(s)
         val openingFile = intent?.action == Intent.ACTION_VIEW
-        handleIntent(intent)
+        // ao recrearse (xiro, tema) o intent xa se atendeu: non volver importar nin cambiar de horario
+        if (s == null) handleIntent(intent)
         if (!openingFile) Onboarding(this).showIfFirstRun()
+    }
+
+    override fun onSaveInstanceState(out: Bundle) {
+        super.onSaveInstanceState(out)
+        out.putInt(STATE_SCREEN, current)
+        out.putString(STATE_SID, sid)
+        out.putInt(STATE_DAY, day)
+    }
+
+    /** Volve á pantalla na que se estaba antes de recrear a actividade. */
+    private fun restore(state: Bundle?) {
+        val screen = state?.getInt(STATE_SCREEN, Nav.HOME) ?: Nav.HOME
+        val id = state?.getString(STATE_SID).orEmpty()
+        val exists = Profiles.all(this).any { it.first == id }
+        if (exists) {
+            sid = id
+            items = Profiles.items(this, id).toMutableList()
+            day = state?.getInt(STATE_DAY) ?: 0
+        }
+        // o editor e as opcións precisan un horario aberto
+        go(if (!exists && (screen == Nav.EDITOR || screen == Nav.OPTIONS)) Nav.HOME else screen)
     }
 
     override fun onResume() {
         super.onResume()
-        if (current == Nav.HOME || current == Nav.SETTINGS) go(current)
+        if (current == Nav.HOME || current == Nav.SETTINGS || current == Nav.EXAMS) go(current)
     }
 
     override fun onRequestPermissionsResult(req: Int, perms: Array<out String>, results: IntArray) {

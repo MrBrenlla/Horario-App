@@ -48,6 +48,8 @@ open class UiBase(protected val act: Activity) {
     protected fun pill(t: String, fn: () -> Unit) = TextView(act).apply {
         text = t; textSize = 13f; setTextColor(INK); background = round(CARD, 20)
         setPadding(dp(14), dp(9), dp(14), dp(9)); setOnClickListener { fn() }
+        // zona táctil cómoda
+        gravity = Gravity.CENTER; minHeight = dp(44); minWidth = dp(44)
     }
 
     protected fun sectionHead(t: String) = TextView(act).apply { text = t; textSize = 16f; setTextColor(INK); typeface = Fonts.bold }

@@ -19,7 +19,7 @@ class CustomizeScreen(app: MainActivity) : Screen(app) {
     private lateinit var refreshIcon: ImageView
 
     /** Cambios que afectan tamén á app: actualizar os widgets e volver crear a pantalla. */
-    private fun restyle() { Fonts.reload(act); Refresh.all(act); MainActivity.reopen = Nav.CUSTOMIZE; act.recreate() }
+    private fun restyle() { Fonts.reload(act); Refresh.all(act); act.recreate() }
 
     private fun fontRow(label: String, cur: String, pick: (String) -> Unit): View {
         val r = LinearLayout(act).apply {
