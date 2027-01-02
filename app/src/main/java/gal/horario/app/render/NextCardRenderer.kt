@@ -42,7 +42,7 @@ object NextCardRenderer {
         if (bot - top > 14f * u) {
             c.drawRoundRect(RectF(pad, top, pad + 4f * u, bot), 2f * u, 2f * u, paint(Colors.color(it0.name)))
             val ip = paint(INK)
-            cellText(c, ip, RectF(pad + 11f * u, top, w - pad, bot), it0.name,
+            cellText(c, ip, RectF(pad + 11f * u, top, w - pad, bot), Timeline.names(Timeline.on(items, dow, nx?.second ?: 0, rule), it0, if (cur != null) now else null),
                 listOf(detailOf(it0), roomOf(it0)).filter { s -> s.isNotEmpty() }, minOf((bot - top) * 0.5f, 26f * u), true)
         }
         return b

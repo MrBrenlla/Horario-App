@@ -89,6 +89,8 @@ Os widgets son **imaxes** (Bitmap debuxado con Canvas) dentro de `res/layout/wid
 | Exames e notas | `ui/NotesSheet.kt`; datas e horas dunha materia: `ui/SubjectDates.kt` |
 | Pantalla de exames | `model/Exams.kt`, `ui/ExamsScreen.kt` |
 | Recheo para barras do sistema (Android 15+) | `ui/Insets.kt` |
+| Editor de materias | `ui/ClassEditor.kt` (diálogo), `ui/ClassForm.kt` (campos), `ui/TypeSelector.kt` |
+| Probas da interface | `app/src/test/java/gal/horario/app/ui/` (Robolectric) |
 | Formato do txt | `data/TxtFormat.kt` (+ `instrucciones_txt_horario.md`) |
 | Cores das materias | `data/Colors.kt` (UI: swatches en `ui/ClassEditor.kt`) |
 | Campos dunha sesión | `model/Model.kt::Item`, `data/TxtFormat.kt`, `ui/ClassEditor.kt`, e os debuxantes |

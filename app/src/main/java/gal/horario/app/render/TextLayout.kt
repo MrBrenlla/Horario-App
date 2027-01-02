@@ -25,6 +25,8 @@ private val NUMBER = Regex("[0-9]+|[IVX]+")
 
 /** "Lingua Galega e Literatura" -> "LGL"; "Matemáticas II" -> "Mat. II". */
 fun abbreviate(name: String): String {
+    // sesións coincidentes: cada nome por separado
+    if (" / " in name) return name.split(" / ").joinToString("/") { abbreviate(it) }
     val all = name.split(" ", "-").filter { it.isNotEmpty() }
     val numbers = all.filter { NUMBER.matches(it) }
     val words = all.filter { !NUMBER.matches(it) && it.lowercase() !in SKIP }

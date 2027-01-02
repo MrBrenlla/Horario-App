@@ -44,4 +44,10 @@ class TimelineTest {
         val g = Timeline.gap(Timeline.on(items, 0, 0), 595)!!
         assertEquals(590, g.first); assertEquals("B", g.second.name)
     }
+
+    @Test fun nomeaTodasAsCoincidentes() {
+        val day = listOf(Item(0, 540, 590, "A", ""), Item(0, 540, 590, "B", ""))
+        assertEquals("A / B", Timeline.names(day, day[0]))
+        assertEquals("A / B", Timeline.names(day, day[0], 560))
+    }
 }

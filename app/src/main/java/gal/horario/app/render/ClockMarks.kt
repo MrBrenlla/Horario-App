@@ -49,69 +49,93 @@ private fun ClockScene.inGap(t: Int) = gap != null && t >= gap.first && t < now
 
 /** Aspecto Nothing: puntos, raias ou arcos segundo Axustes › Personalizar. */
 internal fun ClockScene.marks() {
-    if (useMarks) {
-        val n = if (cshape == 1) 72 else 60
-        val dr = m * 0.0105f
-        val dot = paint(INK)
-        val hollow = paint(INK).apply { style = Paint.Style.STROKE; strokeWidth = dr * 0.55f }
-        val tick = paint(INK).apply { style = Paint.Style.STROKE; strokeWidth = dr * 0.9f; strokeCap = Paint.Cap.ROUND }
-        val lineY = top + m * 0.93f
-        val lineHalf = rad * 1.15f
-        fun posAt(f: Float): FloatArray =
-            if (line) floatArrayOf(cx - lineHalf + 2f * lineHalf * f, lineY, 0f, -1f)
-            else {
-                val a = Math.toRadians((A0 + SP * f).toDouble())
-                val s0 = Math.sin(a).toFloat(); val c0 = Math.cos(a).toFloat()
-                floatArrayOf(cx + rad * s0, cy - rad * c0, s0, -c0)
-            }
-        fun frac(t: Int) = (t - S).toFloat() / (E - S)
-        fun withAlpha(col: Int, al: Int) = Color.argb(al, Color.red(col), Color.green(col), Color.blue(col))
-        if (cmarks == 2) {
-            val seg = paint(INK).apply { style = Paint.Style.STROKE; strokeWidth = dr * 1.8f }
-            today.forEach { s ->
-                val al = if (live && s.end <= now) 80 else 255
-                seg.pathEffect = if (s.other) DashPathEffect(floatArrayOf(dr * 1.6f, dr * 1.6f), 0f) else null
-                fun part(t0: Int, t1: Int, col: Int) {
-                    if (t1 <= t0) return
-                    seg.color = withAlpha(col, al)
-                    if (line) { val p0 = posAt(frac(t0)); val p1 = posAt(frac(t1)); c.drawLine(p0[0], p0[1], p1[0], p1[1], seg) }
-                    else { val a0 = A0 + SP * frac(t0); val a1 = A0 + SP * frac(t1); c.drawArc(oval, a0 - 90f, a1 - a0, false, seg) }
-                }
-                if (live && s === cur) { part(s.start, now, RED); part(now, s.end, tone(s)) } else part(s.start, s.end, tone(s))
-            }
-        } else {
-            for (i in 0 until n) {
-                val f = if (cshape == 1 && !line) i.toFloat() / n else i.toFloat() / (n - 1)
-                val t = S + (((i + 0.5f) / n) * (E - S)).toInt()
-                val p = posAt(f)
-                val slot = today.firstOrNull { s -> t >= s.start && t < s.end }
-                if (cmarks == 1) {
-                    val len = if (slot == null) dr * 1.4f else if (slot.other) dr * 2.0f else dr * 3.4f
-                    tick.color = if (slot == null) (if (inGap(t)) RED else LINE) else {
-                        val bc = if (live && slot === cur && t < now) RED else tone(slot)
-                        withAlpha(bc, if (live && slot.end <= now) 80 else 255)
-                    }
-                    c.drawLine(p[0] - p[2] * len / 2f, p[1] - p[3] * len / 2f, p[0] + p[2] * len / 2f, p[1] + p[3] * len / 2f, tick)
-                } else {
-                    if (slot == null) { dot.color = if (inGap(t)) RED else LINE; c.drawCircle(p[0], p[1], dr * 0.45f, dot); continue }
-                    val bc = if (live && slot === cur && t < now) RED else tone(slot)
-                    val col = withAlpha(bc, if (live && slot.end <= now) 80 else 255)
-                    if (slot.other) { hollow.color = col; c.drawCircle(p[0], p[1], dr * 0.85f, hollow) }
-                    else { dot.color = col; c.drawCircle(p[0], p[1], dr, dot) }
-                }
-            }
-        }
-        if (live && now in S..E) {
-            val p = posAt(frac(now))
-            if (cmarks == 1) {
-                tick.color = RED
-                c.drawLine(p[0] - p[2] * dr * 2.8f, p[1] - p[3] * dr * 2.8f, p[0] + p[2] * dr * 2.8f, p[1] + p[3] * dr * 2.8f, tick)
-            } else {
-                val mk = paint(RED).apply { style = Paint.Style.STROKE; strokeWidth = dr * 0.6f }
-                c.drawCircle(p[0], p[1], dr * 2.1f, mk)
-            }
-        }
+    if (!useMarks) return
+    val size = m * 0.0105f // radio dun punto; o resto das marcas escálase con el
+    when (cmarks) {
+        2 -> markArcs(size)
+        1 -> forEachStep { i -> dash(i, size) }
+        else -> forEachStep { i -> dot(i, size) }
     }
+    if (live && now in S..E) markNow(size)
+}
+
+/** Posición e dirección cara fóra (x, y, dx, dy) dun punto do percorrido, de 0 a 1. */
+private fun ClockScene.posAt(f: Float): FloatArray {
+    if (line) {
+        val half = rad * 1.15f
+        return floatArrayOf(cx - half + 2f * half * f, top + m * 0.93f, 0f, -1f)
+    }
+    val a = Math.toRadians((A0 + SP * f).toDouble())
+    val sin = Math.sin(a).toFloat(); val cos = Math.cos(a).toFloat()
+    return floatArrayOf(cx + rad * sin, cy - rad * cos, sin, -cos)
+}
+
+private fun ClockScene.frac(t: Int) = (t - S).toFloat() / (E - S)
+
+/** Cor dunha marca: acento no xa pasado da sesión en curso; apagada se a sesión rematou. */
+private fun ClockScene.markColor(slot: Item, t: Int): Int {
+    val base = if (live && slot === cur && t < now) RED else tone(slot)
+    val alpha = if (live && slot.end <= now) 80 else 255
+    return Color.argb(alpha, Color.red(base), Color.green(base), Color.blue(base))
+}
+
+/** Un punto do percorrido: a súa posición, o minuto que representa e a sesión que o ocupa. */
+private class Mark(val p: FloatArray, val t: Int, val slot: Item?)
+
+private fun ClockScene.forEachStep(draw: (Mark) -> Unit) {
+    val n = if (cshape == 1) 72 else 60
+    for (i in 0 until n) {
+        val f = if (cshape == 1 && !line) i.toFloat() / n else i.toFloat() / (n - 1)
+        val t = S + (((i + 0.5f) / n) * (E - S)).toInt()
+        draw(Mark(posAt(f), t, today.firstOrNull { t >= it.start && t < it.end }))
+    }
+}
+
+private fun ClockScene.stroke(color: Int, width: Float) =
+    paint(color).apply { style = Paint.Style.STROKE; strokeWidth = width }
+
+private fun ClockScene.dash(mark: Mark, size: Float) {
+    val slot = mark.slot
+    val half = size * (if (slot == null) 0.7f else if (slot.other) 1f else 1.7f)
+    val color = if (slot != null) markColor(slot, mark.t) else if (inGap(mark.t)) RED else LINE
+    val tick = stroke(color, size * 0.9f).apply { strokeCap = Paint.Cap.ROUND }
+    radial(mark.p, half, tick)
+}
+
+private fun ClockScene.radial(p: FloatArray, half: Float, paint: Paint) =
+    c.drawLine(p[0] - p[2] * half, p[1] - p[3] * half, p[0] + p[2] * half, p[1] + p[3] * half, paint)
+
+private fun ClockScene.dot(mark: Mark, size: Float) {
+    val slot = mark.slot
+    val p = mark.p
+    when {
+        slot == null -> c.drawCircle(p[0], p[1], size * 0.45f, paint(if (inGap(mark.t)) RED else LINE))
+        slot.other -> c.drawCircle(p[0], p[1], size * 0.85f, stroke(markColor(slot, mark.t), size * 0.55f))
+        else -> c.drawCircle(p[0], p[1], size, paint(markColor(slot, mark.t)))
+    }
+}
+
+private fun ClockScene.markArcs(size: Float) {
+    val seg = stroke(INK, size * 1.8f)
+    today.forEach { s ->
+        val alpha = if (live && s.end <= now) 80 else 255
+        seg.pathEffect = if (s.other) DashPathEffect(floatArrayOf(size * 1.6f, size * 1.6f), 0f) else null
+        fun part(t0: Int, t1: Int, color: Int) {
+            if (t1 <= t0) return
+            seg.color = Color.argb(alpha, Color.red(color), Color.green(color), Color.blue(color))
+            if (line) {
+                val a = posAt(frac(t0)); val b = posAt(frac(t1))
+                c.drawLine(a[0], a[1], b[0], b[1], seg)
+            } else c.drawArc(oval, A0 + SP * frac(t0) - 90f, SP * (frac(t1) - frac(t0)), false, seg)
+        }
+        if (live && s === cur) { part(s.start, now, RED); part(now, s.end, tone(s)) } else part(s.start, s.end, tone(s))
+    }
+}
+
+private fun ClockScene.markNow(size: Float) {
+    val p = posAt(frac(now))
+    if (cmarks == 1) radial(p, size * 2.8f, stroke(RED, size * 0.9f).apply { strokeCap = Paint.Cap.ROUND })
+    else c.drawCircle(p[0], p[1], size * 2.1f, stroke(RED, size * 0.6f))
 }
 
 /** Agulla e punto da hora actual (os aspectos Lucent e Cores). */

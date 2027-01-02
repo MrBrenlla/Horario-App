@@ -48,9 +48,10 @@ object ScheduleClassic {
         }
         val cp = Paint(Paint.ANTI_ALIAS_FLAG)
         val ip = paint(DARK).apply { textAlign = Paint.Align.CENTER }
-        items.filter { it.day in days }.forEach {
-            val x0 = lw + days.indexOf(it.day) * cw + 2
-            val r = RectF(x0, y(it.start) + 1, x0 + cw - 4, y(it.end) - 1)
+        items.filter { it.day in days }.groupBy { it.day }.values.flatMap { placements(it) }.forEach { (it, lane, lanes) ->
+            val laneWidth = cw / lanes // as coincidentes repártense a columna
+            val x0 = lw + days.indexOf(it.day) * cw + lane * laneWidth + 2
+            val r = RectF(x0, y(it.start) + 1, x0 + laneWidth - 4, y(it.end) - 1)
             cp.color = Colors.color(it.name)
             if (lucent) {
                 val col = cp.color
@@ -64,7 +65,7 @@ object ScheduleClassic {
                 ip.color = if (lucent || it.other) INK else Colors.textOn(cp.color)
                 if (it.other) ip.setShadowLayer(4f, 0f, 0f, SH) else ip.clearShadowLayer()
                 cellText(c, ip, r, it.name, listOf(detailOf(it), roomOf(it)).filter { s -> s.isNotEmpty() },
-                    minOf(r.height() * 0.45f, cw * 0.22f))
+                    minOf(r.height() * 0.45f, laneWidth * 0.22f))
             }
         }
         if (today in days && now in S..E) {

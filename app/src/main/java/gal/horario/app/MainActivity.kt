@@ -2,6 +2,7 @@ package gal.horario.app
 
 import android.app.Activity
 import android.content.Intent
+import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
 import android.window.OnBackInvokedCallback
@@ -100,6 +101,12 @@ class MainActivity : Activity() {
         // ao recrearse (xiro, tema) o intent xa se atendeu: non volver importar nin cambiar de horario
         if (s == null) handleIntent(intent)
         if (!openingFile) Onboarding(this).showIfFirstRun()
+    }
+
+    /** Ao xirar non se recrea a actividade, para non pechar os diálogos; só se redebuxa o que depende do tamaño. */
+    override fun onConfigurationChanged(config: Configuration) {
+        super.onConfigurationChanged(config)
+        if (current == Nav.CUSTOMIZE || guide.active) go(current)
     }
 
     override fun onSaveInstanceState(out: Bundle) {

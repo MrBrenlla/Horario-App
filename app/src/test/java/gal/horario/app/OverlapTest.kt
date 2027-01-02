@@ -15,4 +15,9 @@ class OverlapTest {
     @Test fun seguidasNonContanComoSolapadas() {
         assertEquals(2, overlapGroups(listOf(item(540, 600), item(600, 660))).size)
     }
+
+    @Test fun colocaEnCarrisAsCoincidentes() {
+        val p = placements(listOf(item(540, 600), item(540, 600), item(700, 750)))
+        assertEquals(listOf(2, 2, 1), p.map { it.lanes })
+    }
 }

@@ -18,3 +18,10 @@ fun overlapGroups(day: List<Item>): List<OverlapGroup> {
     close()
     return out
 }
+
+/** Onde vai unha sesión dentro da súa columna: carril `lane` de `lanes`. */
+data class Placed(val item: Item, val lane: Int, val lanes: Int)
+
+fun placements(day: List<Item>): List<Placed> = overlapGroups(day).flatMap { group ->
+    group.lanes.flatMapIndexed { lane, list -> list.map { Placed(it, lane, group.lanes.size) } }
+}

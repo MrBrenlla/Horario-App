@@ -21,7 +21,7 @@ private fun ClockScene.gapCenter(next: Item) {
     fit(big, time, rad * 1.45f, rad * 0.5f)
     c.drawText(time, cx, cy + rad * 0.2f, big)
     val sp = paint(MUT).apply { textAlign = Paint.Align.CENTER }
-    val name = shortName(sp, next.name, rad * 1.4f, rad * 0.17f)
+    val name = shortName(sp, Timeline.names(today, next), rad * 1.4f, rad * 0.17f)
     fit(sp, name, rad * 1.4f, rad * 0.17f)
     c.drawText(name, cx, cy + rad * 0.52f, sp)
 }
@@ -35,7 +35,7 @@ internal fun ClockScene.center() {
         if (cur != null) {
             val left = cur.end - now
             val lt = if (left >= 60) str(R.string.hours_minutes, left / 60, left % 60) else str(R.string.minutes_short, left)
-            val name = shortName(tp, cur.name, rad * 1.4f, rad * 0.26f)
+            val name = shortName(tp, Timeline.names(today, cur, now), rad * 1.4f, rad * 0.26f)
             fit(tp, name, rad * 1.4f, rad * 0.26f)
             c.drawText(name, cx, cy - rad * 0.28f, tp)
             val dp1 = paint(INK).apply { textAlign = Paint.Align.CENTER; typeface = Fonts.dot }
@@ -60,7 +60,7 @@ internal fun ClockScene.center() {
     val tp = paint(INK).apply { textAlign = Paint.Align.CENTER; typeface = Fonts.bold }
     val sp = paint(MUT).apply { textAlign = Paint.Align.CENTER }
     val title = when {
-        cur != null -> shortName(tp, cur.name, rad * 1.5f, rad * 0.3f)
+        cur != null -> shortName(tp, Timeline.names(today, cur, now), rad * 1.5f, rad * 0.3f)
         holiday -> str(term(R.string.no_classes))
         live && now < S -> str(term(R.string.before_class))
         live && now >= E -> str(R.string.finished)
@@ -89,8 +89,9 @@ internal fun ClockScene.nextStrip() {
         fun line(n: String) = str(R.string.next_line, "$pre${fmtTime(ni.start)} $n") + (if (rl.isEmpty()) "" else " · $rl")
         val np2 = paint(INK).apply { textAlign = Paint.Align.CENTER }
         val maxW = (if (wide) m else w.toFloat()) * 0.94f
-        val full = line(ni.name)
-        val txt = if (shortName(np2, full, maxW, m * 0.065f) == full) full else line(abbreviate(ni.name))
+        val names = Timeline.names(Timeline.on(items, dow, k, rule), ni)
+        val full = line(names)
+        val txt = if (shortName(np2, full, maxW, m * 0.065f) == full) full else line(abbreviate(names))
         fit(np2, txt, maxW, m * 0.065f)
         c.drawText(txt, cx, top + m * 1.1f, np2)
     }

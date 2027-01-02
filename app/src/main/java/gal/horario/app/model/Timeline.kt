@@ -31,6 +31,13 @@ object Timeline {
     fun current(items: List<Item>, dow: Int, now: Int, days: Collection<Int>, rule: Rule = asIs): Item? =
         if (dow !in days) null else on(items, dow, 0, rule).firstOrNull { now >= it.start && now < it.end }
 
+    /** As sesións que coinciden con `item`: en curso en `now` ou, se é null, as que empezan á vez. */
+    fun together(day: List<Item>, item: Item, now: Int? = null): List<Item> =
+        day.filter { if (now != null) now >= it.start && now < it.end else it.start == item.start }
+
+    fun names(day: List<Item>, item: Item, now: Int? = null): String =
+        together(day, item, now).map { it.name }.distinct().joinToString(" / ")
+
     /** Oco libre en curso entre dúas sesións de hoxe: (minuto no que empezou, sesión que vén). */
     fun gap(today: List<Item>, now: Int): Pair<Int, Item>? {
         if (today.any { now >= it.start && now < it.end }) return null

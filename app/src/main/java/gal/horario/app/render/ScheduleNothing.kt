@@ -53,9 +53,10 @@ object ScheduleNothing {
         val ip = paint(INK).apply { textAlign = Paint.Align.CENTER }
         val rad = minOf(cw * 0.16f, 10f * u)
         val mr = Color.red(MUT); val mg = Color.green(MUT); val mb = Color.blue(MUT)
-        items.filter { it.day in days }.forEach {
-            val x0 = left + lw + days.indexOf(it.day) * cw + 1.5f * u
-            val r = RectF(x0, y(it.start) + 1.5f * u, x0 + cw - 3f * u, y(it.end) - 1.5f * u)
+        items.filter { it.day in days }.groupBy { it.day }.values.flatMap { placements(it) }.forEach { (it, lane, lanes) ->
+            val laneWidth = cw / lanes // as coincidentes repártense a columna
+            val x0 = left + lw + days.indexOf(it.day) * cw + lane * laneWidth + 1.5f * u
+            val r = RectF(x0, y(it.start) + 1.5f * u, x0 + laneWidth - 3f * u, y(it.end) - 1.5f * u)
             if (r.height() < 8f * u) return@forEach
             if (it.other) drawStripes(c, r, rad, Color.argb(110, mr, mg, mb), 7f * u, 2.4f * u)
             else c.drawRoundRect(r, rad, rad, cp)
@@ -67,7 +68,7 @@ object ScheduleNothing {
             if (it.other) ip.setShadowLayer(3f * u, 0f, 0f, NBG) else ip.clearShadowLayer()
             cellText(c, ip, RectF(r.left + 9f * u, r.top, r.right, r.bottom),
                 it.name, listOf(detailOf(it), roomOf(it)).filter { s -> s.isNotEmpty() },
-                minOf(r.height() * 0.4f, cw * 0.2f))
+                minOf(r.height() * 0.4f, laneWidth * 0.2f))
         }
 
         // liña da hora actual

@@ -18,7 +18,7 @@ class ExtraForm(
     private var date = existing?.date ?: 0
     private var start = existing?.start ?: source?.start ?: 9 * 60
     private var end = existing?.end ?: source?.end ?: 10 * 60
-    private var other = existing?.other ?: source?.other ?: false
+    private val type = TypeSelector(app, existing?.other ?: source?.other ?: false)
 
     private fun field(hint: Int, value: String) = EditText(act).apply {
         this.hint = act.getString(hint); setSingleLine(); setTextColor(INK); setHintTextColor(MUT); setText(value)
@@ -59,27 +59,20 @@ class ExtraForm(
         val room = field(term(R.string.session_room_hint), existing?.room ?: source?.room ?: "")
         val colors = SubjectColorPicker(app)
         if (name.text.isNotEmpty()) colors.select(name.text.toString())
-        val type = FrameLayout(act)
-        fun drawType() {
-            type.removeAllViews()
-            val options = listOf(act.getString(term(R.string.type_class)), act.getString(term(R.string.type_other)))
-            type.addView(seg(options, if (other) 1 else 0) { other = it == 1; drawType() })
-        }
-        drawType()
         val (startView, paintStart) = time(R.string.start, { start }) { start = it }
         val (endView, paintEnd) = time(R.string.end, { end }) { end = it }
 
         val box = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(20), dp(8), dp(20), 0) }
         if (existing == null && movedFrom == null) addSubjectChips(box) { s ->
-            name.setText(s.name); detail.setText(s.detail); room.setText(s.room); other = s.other
+            name.setText(s.name); detail.setText(s.detail); room.setText(s.room); type.other = s.other
             end = start + (s.end - s.start)
-            colors.select(s.name); drawType(); paintStart(); paintEnd()
+            colors.select(s.name); paintStart(); paintEnd()
         }
         box.addView(name); box.addView(detail); box.addView(room)
         box.addView(dateButton(), lp(-2, -2, t = 8, b = 8))
         box.addView(startView, lp(-2, -2, b = 8))
         box.addView(endView, lp(-2, -2, b = 8))
-        box.addView(type, lp(-1, -2, b = 8))
+        box.addView(type.view, lp(-1, -2, b = 8))
         box.addView(colors.view)
         applyFont(box)
 
@@ -125,7 +118,7 @@ class ExtraForm(
             else -> null
         }
         if (error != null) { toast(act.getString(error)); return false }
-        Extras.put(act, sid, existing, Extra(date, start, end, name, room, detail, other, movedDate, movedStart))
+        Extras.put(act, sid, existing, Extra(date, start, end, name, room, detail, type.other, movedDate, movedStart))
         colors.save(name)
         return true
     }

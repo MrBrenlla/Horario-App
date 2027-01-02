@@ -15,9 +15,14 @@ class HomeScreen(app: MainActivity) : Screen(app) {
         val ds = Profiles.days(act, id)
         val rule = rules.scheduled
         val notes = Tasks.all(act, id)
-        val current = Timeline.current(its, dow, now, ds, rule)?.let { classCard(id, it, act.getString(R.string.label_now), true, notes) }
-        val next = Timeline.nextItem(its, dow, now, ds, rule)?.let { (item, k) -> classCard(id, item, nextLabel(k, item.day), false, notes) }
-        return listOfNotNull(current, next)
+        // se coinciden varias, unha tarxeta para cada unha
+        val current = Timeline.current(its, dow, now, ds, rule)?.let { first ->
+            Timeline.together(Timeline.on(its, dow, 0, rule), first, now).map { classCard(id, it, act.getString(R.string.label_now), true, notes) }
+        }
+        val next = Timeline.nextItem(its, dow, now, ds, rule)?.let { (first, k) ->
+            Timeline.together(Timeline.on(its, dow, k, rule), first).map { classCard(id, it, nextLabel(k, it.day), false, notes) }
+        }
+        return current.orEmpty() + next.orEmpty()
     }
 
     private fun nextLabel(k: Int, day: Int) = when (k) {
